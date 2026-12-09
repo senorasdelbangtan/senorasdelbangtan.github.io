@@ -52,6 +52,15 @@ svg.map.lejos .enc,svg.map:not(.lejos) .clu,svg.map:not(.lejos) .cl{display:none
 @keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .pin:not(.on):not(:hover) .hs{animation:late 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pin .hs{transition:none;animation:none!important}}
+.pin.tu path{fill:#E0619F}
+.extra{display:flex;justify-content:center;margin:10px 0 0}
+.extra[hidden]{display:none}
+.chip{all:unset;cursor:pointer;background:#fff;color:#6B3FD0;border-radius:999px;padding:6px 16px;font:500 15px Fredoka,sans-serif;box-shadow:0 3px 10px rgba(91,47,192,.12)}
+.chip:hover{background:#F1E9FF}
+.chip:focus-visible,.ficha .copiar:focus-visible{outline:3px solid #7B4FD6}
+.curioso{text-align:center;color:#8A73C4;font-size:14px;margin:10px 0 0}
+.ficha .copiar{all:unset;cursor:pointer;display:inline-block;margin-top:8px;background:#F7F2FF;color:#8A73C4;border-radius:999px;padding:3px 12px;font:500 13px Fredoka,sans-serif}
+.ficha .copiar:hover{background:#F1E9FF;color:#5B2FC0}
 </style></head><body><div class="wrap">
 <div class="eyew"><span class="eye"><i></i>Señoras del Bangtan<i></i></span></div>
 <h1><span class="sp s1">✦</span>Mapa de <em>ARMYgas</em><span class="sp s2">✦</span></h1>
@@ -97,6 +106,8 @@ svg.map.lejos .enc,svg.map:not(.lejos) .clu,svg.map:not(.lejos) .cl{display:none
 <g id="pins"></g><g id="labs"></g></svg></div>
 <p class="hint">Acerca con + y −, pellizcando o con doble clic, y arrastra para moverte</p>
 <div class="ficha" id="ficha" aria-live="polite"><span>Toca un símbolo para ver quiénes están ahí</span></div>
+<div class="extra" id="extra" hidden><button class="chip" id="cerca">📍 Cerca de mí</button></div>
+<p class="curioso" id="curioso"></p>
 <h2>¿Dónde estamos? <small id="tot"></small></h2><div class="grid" id="grid"></div>
 </div>
 <script>
@@ -112,9 +123,9 @@ const B0=(b=>({x:b.x,y:b.y,w:b.width,h:b.height}))(sv.viewBox.baseVal);let v={..
 let all=[];
 function P(lon,lat){return[(lon-LON0)/(LON1-LON0)*W,(LAT1-lat)/(LAT1-LAT0)*H];}
 function size(n){return n==1?1.2:1.35+0.25*Math.sqrt(n);}
-const FICHA0=f.innerHTML;let sel=null;
+const FICHA0=f.innerHTML;let sel=null,ULT=null;
 function quitar(){sel=null;f.innerHTML=FICHA0;document.querySelectorAll('.pin.on').forEach(g=>g.classList.remove('on'));}
-function show(it){if(sel===it.k){quitar();return;}sel=it.k;const nm=(it.nom||[]).filter(Boolean);f.innerHTML=`<b>${esc(it.c)}</b><span>${it.n} ARMYga${it.n>1?'s':''}</span>`+(nm.length?`<div class="noms">${nm.map(x=>`<i>${esc(x)}</i>`).join('')}</div>`:'')+`<button class="x" aria-label="Cerrar">×</button>`;document.querySelectorAll('.pin').forEach(g=>g.classList.toggle('on',(g.dataset.g!==undefined?'g'+g.dataset.g:+g.dataset.k)===it.k));}
+function show(it){if(sel===it.k){quitar();return;}sel=it.k;const nm=(it.nom||[]).filter(Boolean);ULT={c:it.c,nm};f.innerHTML=`<b>${esc(it.c)}</b><span>${it.n} ARMYga${it.n>1?'s':''}</span>`+(nm.length?`<div class="noms">${nm.map(x=>`<i>${esc(x)}</i>`).join('')}</div>`:'')+(nm.length?`<div><button class="copiar">📋 Copiar lista</button></div>`:'')+`<button class="x" aria-label="Cerrar">×</button>`;document.querySelectorAll('.pin').forEach(g=>g.classList.toggle('on',(g.dataset.g!==undefined?'g'+g.dataset.g:+g.dataset.k)===it.k));}
 const ZC=1.7;
 const CPOS={'Estado de México':[19.4,-100.3],'Puebla':[18.7,-97.75]};
 const LABG={'Estado de México':[-22,22,'end']};
@@ -185,7 +196,32 @@ function abrirGrupo(i,desdeLista){
   const z=Math.min(12,Math.max(ZC+1.3,Math.min(B0.w/(x1-x0+120),B0.h/(y1-y0+90))));
   irA((x0+x1)/2,(y0+y1)/2,z);
 }
-f.addEventListener('click',e=>{if(e.target.closest('.x'))quitar();});
+f.addEventListener('click',e=>{if(e.target.closest('.x')){quitar();return;}const b=e.target.closest('.copiar');if(b&&ULT)copiar(`ARMYgas en ${ULT.c}: ${ULT.nm.join(', ')} 💜`,b);});
+function copiar(txt,b){
+  const ok=()=>{b.textContent='¡Lista copiada! 💜';setTimeout(()=>{b.textContent='📋 Copiar lista';},1800);};
+  const viejo=()=>{const a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{if(document.execCommand('copy'))ok();}catch(_){}a.remove();};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,viejo);else viejo();
+}
+// "Tú estás aquí", "Cerca de mí" y el dato curioso (todo sale solo de los datos)
+function extras(yo){
+  const mio=yo?all.find(p=>p.c===yo):null,ex=document.getElementById('extra');
+  if(mio){
+    if(!mio.f){
+      const g=sv.querySelector(`.pin[data-k="${mio.k}"]`);
+      if(g){g.classList.add('tu');document.getElementById('labs').insertAdjacentHTML('beforeend',etiqueta(mio.x,mio.y,'Tú 💜',32,-26,'end',g.classList.contains('enc')?'enc':''));}
+    }
+    ex.hidden=false;
+    document.getElementById('cerca').onclick=()=>{
+      const i=grupos.findIndex(g=>g.ps.includes(mio));
+      if(i>=0&&grupos[i].ps.length>1&&grupos[i].st!=='Fuera de México'){abrirGrupo(i,true);return;}
+      sel=null;show(mio);if(!mio.f)irA(mio.x,mio.y,Math.max(4,B0.w/v.w));
+    };
+  }else ex.hidden=true;
+  const edos=grupos.filter(g=>g.st!=='Fuera de México'&&g.st!=='Otros lugares'),fuera=grupos.find(g=>g.st==='Fuera de México');
+  let txt='';
+  if(edos.length){txt=`💜 ${edos[0].st} es donde hay más ARMYgas (${edos[0].n}) · estamos en ${edos.length} estado${edos.length>1?'s':''}`;if(fuera)txt+=` y ${fuera.n} fuera de México ✈️`;}
+  document.getElementById('curioso').textContent=txt;
+}
 sv.addEventListener('click',e=>{if(!movio&&!e.target.closest('.pin'))quitar();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')quitar();});
 grid.addEventListener('click',e=>{const h=e.target.closest('.edo-h');if(h){abrirGrupo(+h.dataset.g,true);sv.scrollIntoView({behavior:'smooth',block:'center'});return;}const b=e.target.closest('.item');if(b){const it=all[+b.dataset.k];sel=null;show(it);if(!it.f){irA(it.x,it.y,Math.max(4,B0.w/v.w));}sv.scrollIntoView({behavior:'smooth',block:'center'});}});
@@ -237,7 +273,7 @@ const soltar=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)setTimeout(()=>{movio=fa
 sv.addEventListener('pointerup',soltar);sv.addEventListener('pointercancel',soltar);sv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')soltar(e);});
 // Recibe los datos de la página de afuera (mismo sitio) y le avisa su alto
 function avisarAlto(){try{parent.postMessage({sdbMapaAlto:document.documentElement.scrollHeight},location.origin);}catch(_){}}
-window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.sdbMapa)return;pintar(e.data.sdbMapa);setTimeout(avisarAlto,60);});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.sdbMapa)return;pintar(e.data.sdbMapa);extras(e.data.sdbMapa.yo);setTimeout(avisarAlto,60);});
 new ResizeObserver(avisarAlto).observe(document.body);
 try{parent.postMessage({sdbMapaListo:true},location.origin);}catch(_){}
 }
