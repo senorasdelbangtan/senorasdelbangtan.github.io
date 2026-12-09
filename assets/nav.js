@@ -12,7 +12,7 @@
   var aqui = location.pathname.replace(/index\.html$/, "");
   var items = PAGINAS.map(function (p) {
     var actual = !p.privada && p.url === aqui ? ' aria-current="page"' : "";
-    var candado = p.privada ? ' <span class="candado" title="Solo para Señoras">🔒</span>' : "";
+    var candado = p.privada ? ' <iconify-icon class="candado" icon="solar:lock-keyhole-minimalistic-bold-duotone" title="Solo para Señoras"></iconify-icon>' : "";
     return '<li><a href="' + p.url + '"' + actual + ">" + p.nombre + candado + "</a></li>";
   }).join("");
 
