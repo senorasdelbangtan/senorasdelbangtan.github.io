@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de admins · Señoras del Bangtan ⟭⟬</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+.adm{max-width:640px}
+.adm h1{font-size:clamp(30px,6vw,44px)}
+.caja{background:#fff;border:2px solid var(--borde);border-radius:24px;padding:20px;box-shadow:var(--sombra)}
+.lbl{display:block;font-weight:800;color:var(--morado-txt);margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;padding:11px 18px;border-radius:99px;border:2px solid var(--borde);background:#fff;font-weight:800;font-size:16px;color:var(--morado-txt)}
+.chips input:checked + span{background:linear-gradient(140deg,#8B5CF6,#D6458F);border-color:transparent;color:#fff}
+input[type=password],input[type=search]{width:100%;font:700 18px Manrope,sans-serif;color:var(--morado-txt);background:var(--lila-suave);border:2px solid var(--borde);border-radius:16px;padding:14px;outline:none;-webkit-appearance:none}
+input[type=password]{letter-spacing:.4em;text-align:center;font-size:24px}
+input:focus{border-color:#B79BFF;background:#fff}
+.btn{font-family:inherit;justify-content:center}
+.ancho{width:100%;margin-top:16px}
+.msg{min-height:22px;margin:12px 0 0;font-weight:700;color:#A02A2A;font-size:14px}
+/* Barra de arriba */
+.hola{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:4px 0 16px}
+.hola b{color:var(--morado-osc);font-size:18px}
+.mini{background:none;border:0;color:var(--morado);font:700 14px Manrope,sans-serif;cursor:pointer;padding:8px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--lila-suave);padding:6px;border-radius:18px;position:sticky;top:64px;z-index:5}
+.tabs button{border:0;background:none;border-radius:14px;padding:10px 4px;font:800 13px Manrope,sans-serif;color:var(--gris);cursor:pointer;line-height:1.2}
+.tabs button.on{background:#fff;color:var(--morado);box-shadow:0 2px 8px -2px #6b3fd044}
+.tabs .n{display:block;font-size:20px}
+.lista{display:grid;gap:14px;margin-top:16px}
+.vacio{text-align:center;color:var(--gris);padding:30px 10px;font-weight:700}
+.vacio .g{font-family:'Gochi Hand',cursive;font-size:26px;color:#8A6CCF;display:block}
+/* Tarjeta */
+.tj{background:#fff;border:2px solid var(--borde);border-radius:24px;padding:16px;box-shadow:var(--sombra)}
+.tj .top{display:flex;gap:14px;align-items:center}
+.tj .foto{width:88px;height:88px;border-radius:50%;flex:none;background:var(--lila);overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 2px var(--lila)}
+.tj .foto img{width:100%;height:100%;object-fit:cover}
+.tj h3{margin:0;font-size:19px;color:var(--morado-osc)}
+.tj .sub2{margin:2px 0 0;color:var(--gris);font-size:14px;font-weight:600}
+.req{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:99px;font-weight:800;font-size:13px;background:#E2F6EA;color:#1E7946}
+.req.mal{background:#FAE0E0;color:#A02A2A}
+details{margin-top:12px;background:var(--lila-suave);border-radius:16px;padding:4px 14px}
+summary{cursor:pointer;font-weight:800;color:var(--morado);padding:8px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+dl{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+dt{color:var(--gris);font-weight:700}
+dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.acc .btn{padding:13px 10px;font-size:15px}
+.acc .ok{grid-column:1/-1;background:linear-gradient(140deg,#8B5CF6,#D6458F);color:#fff;border-color:transparent}
+.acc .ok iconify-icon{background:#fff3}
+.btn-gris{background:#fff;color:var(--gris);border-color:var(--borde)}
+.btn-gris iconify-icon,.btn-wa iconify-icon{background:none;box-shadow:none;padding:0;margin:0}
+.btn-wa{background:#25D366;color:#fff;border-color:transparent}
+.btn-wa iconify-icon{color:#fff}
+.hecha{margin-top:12px;padding:12px;border-radius:16px;background:#F1FBF5;border:2px dashed #9BDDB5;color:#1E7946;font-weight:700;font-size:14px}
+.hecha .acc{margin-top:10px}
+.tip{font-size:13px;color:var(--gris);margin:8px 0 0;font-weight:600}
+.cargando{opacity:.55;pointer-events:none}
+.codigo{font-size:40px;font-weight:800;letter-spacing:8px;color:var(--morado);text-align:center;margin:6px 0}
+.res{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--borde)}
+.res:last-child{border-bottom:0}
+.res b{color:var(--morado-osc)}
+.res small{display:block;color:var(--gris)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--morado-osc);color:#fff;font-weight:700;padding:12px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.toast.ver{opacity:1;transform:translateX(-50%)}
+@media (max-width:420px){.tabs button{font-size:11.5px}.tj .foto{width:72px;height:72px}}
+</style>
+</head>
+<body>
+<main class="adm">
+  <span class="eyebrow"><iconify-icon icon="solar:shield-user-bold-duotone"></iconify-icon> Solo admins</span>
+  <h1>Panel de <span class="mano">admins</span> 💜</h1>
+
+  <!-- Entrar -->
+  <section class="caja" id="entrar" hidden>
+    <span class="lbl">¿Quién eres?</span>
+    <div class="chips" id="quien"></div>
+    <label class="lbl" for="codigo">Tu código de admin</label>
+    <input type="password" id="codigo" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="current-password">
+    <button class="btn btn-rosa ancho" id="btnEntrar"><iconify-icon icon="solar:login-3-bold"></iconify-icon> Entrar</button>
+    <p class="msg" id="msgEntrar"></p>
+  </section>
+
+  <!-- Panel -->
+  <section id="panel" hidden>
+    <div class="hola"><span>Hola, <b id="yo"></b> 💜</span>
+      <span><button class="mini" id="recargar"><iconify-icon icon="solar:refresh-bold"></iconify-icon> Actualizar</button><button class="mini" id="salir">Salir</button></span></div>
+    <div class="tabs" id="tabs">
+      <button data-t="revisar" class="on"><span class="n" id="nRevisar">·</span>Por revisar</button>
+      <button data-t="espera"><span class="n" id="nEspera">·</span>En espera</button>
+      <button data-t="nuevas"><span class="n" id="nNuevas">·</span>Bienvenidas</button>
+      <button data-t="codigos"><span class="n">🔑</span>Códigos</button>
+    </div>
+    <div class="lista" id="lista"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+<script src="/assets/nav.js"></script>
+<script>
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbwS2jiRH7rA9ByFu061PkMK0paV94_g5f9YiYh3wHj6yB-G0U7rYLn83CYAbh0ufhM/exec"; // PRUEBA: cambiar por la del archivo real
+  var ADMINS = ["Nataly", "Tanya", "May", "Shelsea"];
+  var $ = function (id) { return document.getElementById(id); };
+  var datos = { revisar: [], espera: [], nuevas: [] }, tab = "revisar", token = "";
+  try { token = localStorage.getItem("sdb_admin") || ""; } catch (e) {}
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function aviso(t) { var x = $("toast"); x.textContent = t; x.classList.add("ver"); clearTimeout(aviso.t); aviso.t = setTimeout(function () { x.classList.remove("ver"); }, 2600); }
+  function api(cuerpo) {
+    cuerpo.token = token;
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (r.salir) { salir(); throw new Error(r.error); } if (!r.ok) throw new Error(r.error || "Algo falló"); return r; });
+  }
+
+  // ── Entrar
+  $("quien").innerHTML = ADMINS.map(function (a) { return '<label><input type="radio" name="quien" value="' + a + '"><span>' + a + "</span></label>"; }).join("");
+  $("codigo").addEventListener("input", function () { this.value = this.value.replace(/\D/g, ""); });
+  $("codigo").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btnEntrar").click(); });
+  $("btnEntrar").addEventListener("click", function () {
+    var q = document.querySelector('input[name="quien"]:checked');
+    if (!q) return ($("msgEntrar").textContent = "Elige tu nombre 💜");
+    if ($("codigo").value.length !== 6) return ($("msgEntrar").textContent = "Tu código tiene 6 números.");
+    $("msgEntrar").textContent = ""; this.classList.add("cargando");
+    var b = this;
+    api({ accion: "admin_entrar", admin: q.value, codigo: $("codigo").value })
+      .then(function (r) { token = r.token; try { localStorage.setItem("sdb_admin", token); } catch (e) {} $("codigo").value = ""; mostrarPanel(); })
+      .catch(function (e) { $("msgEntrar").textContent = e.message; })
+      .then(function () { b.classList.remove("cargando"); });
+  });
+  function salir() { token = ""; try { localStorage.removeItem("sdb_admin"); } catch (e) {} $("panel").hidden = true; $("entrar").hidden = false; }
+  $("salir").addEventListener("click", salir);
+
+  // ── Panel
+  function mostrarPanel() { $("entrar").hidden = true; $("panel").hidden = false; $("yo").textContent = token.split(".")[0]; cargar(); }
+  function cargar() {
+    $("lista").innerHTML = '<p class="vacio">Cargando… ✈️</p>';
+    api({ accion: "admin_lista" }).then(function (r) {
+      datos = r.lista;
+      $("nRevisar").textContent = datos.revisar.length; $("nEspera").textContent = datos.espera.length; $("nNuevas").textContent = datos.nuevas.length;
+      pintar();
+    }).catch(function (e) { $("lista").innerHTML = '<p class="vacio">' + esc(e.message) + "</p>"; });
+  }
+  $("recargar").addEventListener("click", cargar);
+  $("tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    tab = b.dataset.t;
+    document.querySelectorAll("#tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    pintar();
+  });
+
+  function pintar() {
+    if (tab === "codigos") return pintarCodigos();
+    var l = datos[tab] || [];
+    if (!l.length) {
+      var txt = { revisar: ["Todo al día", "No hay pasaportes por revisar."], espera: ["Nadie en espera", "Aquí aparecen las que pongan en lista de espera."], nuevas: ["Sin bienvenidas pendientes", "Aquí aparecen las confirmadas de los últimos 30 días."] }[tab];
+      $("lista").innerHTML = '<p class="vacio"><span class="g">' + txt[0] + " 💜</span>" + txt[1] + "</p>";
+      return;
+    }
+    $("lista").innerHTML = l.map(tarjeta).join("");
+  }
+
+  function tarjeta(t) {
+    var malo = /^⚠/.test(t.requisitos);
+    var h = '<article class="tj" data-id="' + esc(t.id) + '"><div class="top">' +
+      (t.foto ? '<div class="foto"><img src="' + esc(t.foto) + '" alt=""></div>' : "") +
+      "<div><h3>" + esc(t.nombre) + "</h3>" +
+      '<p class="sub2">' + esc([t.edad ? t.edad + " años" : "", [t.ciudad, t.estado].filter(Boolean).join(", ")].filter(Boolean).join(" · ")) + "</p>" +
+      (t.requisitos ? '<span class="req' + (malo ? " mal" : "") + '">' + esc(t.requisitos) + "</span>" : "") +
+      "</div></div>";
+    h += "<details><summary>Ver sus datos</summary><dl>" +
+      fila("WhatsApp", t.whatsapp ? "+" + t.whatsapp : "") + fila("Nacimiento", t.nacimiento) + fila("ARMY desde", t.army) +
+      fila("Bias", t.bias) + fila("Wrecker", t.wrecker) + fila("Se dedica a", t.dedica) + fila("Hobbies", t.hobbies) +
+      fila("Actividades", t.actividades) + fila("Se registró", t.fecha) + fila("Revisó", t.revisado) + "</dl></details>";
+    if (t.estatus === "Confirmada") h += hecha(t);
+    else h += '<div class="acc">' +
+      '<button class="btn ok" data-a="Confirmada"><iconify-icon icon="solar:check-circle-bold"></iconify-icon> Confirmar</button>' +
+      (t.estatus === "En espera" ? "" : '<button class="btn btn-gris" data-a="En espera"><iconify-icon icon="solar:hourglass-bold-duotone"></iconify-icon> En espera</button>') +
+      '<button class="btn btn-gris" data-a="Rechazada"' + (t.estatus === "En espera" ? ' style="grid-column:1/-1"' : "") + '><iconify-icon icon="solar:close-circle-bold-duotone"></iconify-icon> Rechazar</button></div>';
+    return h + "</article>";
+  }
+  function fila(k, v) { return v ? "<dt>" + k + "</dt><dd>" + esc(v) + "</dd>" : ""; }
+  function hecha(t) {
+    return '<div class="hecha">✅ Confirmada' + (t.revisado ? " por " + esc(t.revisado) : "") + (t.numero ? " · " + esc(t.numero) : "") +
+      '<div class="acc">' +
+      '<a class="btn btn-wa" href="' + esc(t.bienvenida) + '" target="_blank" rel="noopener"><iconify-icon icon="solar:chat-round-dots-bold"></iconify-icon> Mandar bienvenida</a>' +
+      '<button class="btn btn-claro" data-copiar="' + esc(t.presentacion) + '"><iconify-icon icon="solar:copy-bold-duotone"></iconify-icon> Copiar presentación</button></div>' +
+      '<p class="tip">1. Mándale la bienvenida. 2. Aprueba su solicitud en la comunidad. 3. Pega la presentación en el General y vuelve a etiquetarla con @.</p></div>';
+  }
+
+  // ── Botones de las tarjetas
+  $("lista").addEventListener("click", function (e) {
+    var cp = e.target.closest("[data-copiar]");
+    if (cp) {
+      var txt = cp.getAttribute("data-copiar");
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { aviso("Presentación copiada 📋 Pégala en el General"); })
+        .catch(function () { window.prompt("Copia la presentación:", txt); });
+      return;
+    }
+    var b = e.target.closest("[data-a]");
+    if (!b) return;
+    var card = b.closest(".tj"), id = card.dataset.id, accion = b.dataset.a, nombre = card.querySelector("h3").textContent;
+    if (accion === "Rechazada" && !confirm("¿Rechazar a " + nombre + "?")) return;
+    card.classList.add("cargando");
+    b.innerHTML = accion === "Confirmada" ? "Sellando su pasaporte… ✈️" : "Guardando…";
+    api({ accion: "admin_estatus", id: id, estatus: accion }).then(function (r) {
+      ["revisar", "espera"].forEach(function (k) { datos[k] = datos[k].filter(function (x) { return x.id !== id; }); });
+      if (accion === "Confirmada") {
+        var foto = card.querySelector(".foto img"); r.tarjeta.foto = foto ? foto.getAttribute("src") : "";
+        datos.nuevas.unshift(r.tarjeta);
+        card.outerHTML = tarjeta(r.tarjeta);
+        aviso("¡" + r.tarjeta.apodo + " ya es Señora! 💜");
+      } else {
+        if (accion === "En espera") datos.espera.push(Object.assign({}, r.tarjeta, { foto: (card.querySelector(".foto img") || {}).src }));
+        card.remove(); aviso(accion === "En espera" ? "Quedó en lista de espera" : "Rechazada");
+        if (!$("lista").children.length) pintar();
+      }
+      $("nRevisar").textContent = datos.revisar.length; $("nEspera").textContent = datos.espera.length; $("nNuevas").textContent = datos.nuevas.length;
+    }).catch(function (e) { card.classList.remove("cargando"); aviso(e.message); pintar(); });
+  });
+
+  // ── Códigos
+  function pintarCodigos() {
+    $("lista").innerHTML = '<div class="caja"><label class="lbl" for="buscar" style="margin-top:0">¿A quién le damos un código nuevo?</label>' +
+      '<input type="search" id="buscar" placeholder="Nombre o número SB" autocomplete="off"><div id="resultados"></div>' +
+      '<p class="tip">Úsalo cuando una Señora olvide su PIN. El anterior deja de servir.</p></div>';
+    var t;
+    $("buscar").addEventListener("input", function () {
+      var q = this.value; clearTimeout(t);
+      t = setTimeout(function () {
+        if (q.trim().length < 2) return ($("resultados").innerHTML = "");
+        api({ accion: "admin_buscar", q: q }).then(function (r) {
+          $("resultados").innerHTML = r.res.length ? r.res.map(function (x) {
+            return '<div class="res"><div><b>' + esc(x.nombre) + "</b><small>" + esc(x.numero + (x.ciudad ? " · " + x.ciudad : "")) + '</small></div><button class="btn btn-claro" data-codigo="' + esc(x.id) + '" data-nombre="' + esc(x.nombre) + '">🔑 Nuevo</button></div>';
+          }).join("") : '<p class="tip">No encontré a nadie confirmada con ese nombre.</p>';
+        }).catch(function (e) { aviso(e.message); });
+      }, 350);
+    });
+    $("resultados").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-codigo]"); if (!b) return;
+      if (!confirm("¿Le hago un código nuevo a " + b.dataset.nombre + "? El anterior deja de servir.")) return;
+      b.textContent = "…";
+      api({ accion: "admin_codigo", id: b.dataset.codigo }).then(function (r) {
+        b.closest(".res").outerHTML = '<div class="hecha" style="text-align:center">Código nuevo de ' + esc(b.dataset.nombre) + '<div class="codigo">' + esc(r.codigo) + "</div>" +
+          '<a class="btn btn-wa ancho" style="margin-top:4px" href="' + esc(r.link) + '" target="_blank" rel="noopener"><iconify-icon icon="solar:chat-round-dots-bold"></iconify-icon> Enviar por WhatsApp</a></div>';
+      }).catch(function (e) { b.textContent = "🔑 Nuevo"; aviso(e.message); });
+    });
+    setTimeout(function () { $("buscar").focus(); }, 50);
+  }
+
+  if (token && Number(token.split(".")[1]) > Date.now()) mostrarPanel(); else { salir(); }
+})();
+</script>
+</body>
+</html>
