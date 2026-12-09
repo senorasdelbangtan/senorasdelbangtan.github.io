@@ -77,6 +77,11 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 .quienes label{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:#F8F4FF;font-weight:700;color:var(--morado-txt);cursor:pointer}
 .quienes label small{margin-left:auto;color:var(--gris);font-weight:600}
 .quienes input{width:18px;height:18px;accent-color:#6B3FD0}
+.nuevo{margin:10px 0 4px;border:2px dashed var(--borde);border-radius:14px;padding:8px 12px}
+.nuevo summary{cursor:pointer;font-weight:800;color:var(--morado);font-size:14px}
+.nuevo .fila2{display:flex;gap:8px;margin-top:10px}
+.nuevo .fila2 input{flex:1;min-width:0;font:700 16px Manrope,sans-serif;color:var(--morado-txt);background:var(--lila-suave);border:2px solid var(--borde);border-radius:14px;padding:11px 12px;outline:none}
+.nuevo .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--gris);font-weight:600;margin:10px 0}
 .conteo{counter-reset:c;display:grid;gap:4px;margin-top:8px}
 .conteo div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#fff;border:2px solid var(--borde);font-weight:700;color:var(--morado-txt)}
 .conteo div:before{counter-increment:c;content:counter(c);width:24px;text-align:center;color:var(--gris);font-weight:800}
@@ -285,6 +290,10 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
     $("lista").innerHTML =
       '<div class="caja"><label class="lbl" style="margin-top:0">1. ¿Qué sellito damos?</label><div class="sch" id="sCat">' +
         sell.cat.map(function (c) { return '<button data-id="' + esc(c.id) + '"' + (sellElegido === c.id ? ' class="on"' : "") + ">" + esc(c.e + " " + c.n) + "</button>"; }).join("") + "</div>" +
+      '<details class="nuevo" id="sNuevo"><summary>＋ Nuevo sellito (para una actividad nueva)</summary>' +
+        '<div class="fila2"><input id="nNom" placeholder="Tae Day" maxlength="40" autocomplete="off"><input id="nEmo" placeholder="🐯" maxlength="8" style="max-width:74px;text-align:center"></div>' +
+        '<label class="chk"><input type="checkbox" id="nRep"> Se puede ganar varias veces (como las watch parties)</label>' +
+        '<button class="btn btn-claro ancho" id="nCrear">Crear sellito</button></details>' +
       '<label class="lbl" for="sBus">2. ¿A quiénes?</label><input type="search" id="sBus" placeholder="Busca por nombre o número" autocomplete="off">' +
       '<div class="quienes" id="sQuienes"></div>' +
       '<button class="btn btn-rosa ancho" id="sDar"' + (sellElegido && n ? "" : " disabled") + ">🛂 Dar sellito" + (n ? " a " + n : "") + "</button>" +
@@ -305,6 +314,14 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
     $("sBus").addEventListener("input", lista);
     $("sCat").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; sellElegido = b.dataset.id; [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); }); boton(); });
     $("sQuienes").addEventListener("change", function (e) { if (e.target.checked) sellQuienes[e.target.value] = true; else delete sellQuienes[e.target.value]; boton(); });
+    $("nCrear").addEventListener("click", function () {
+      var b = this, nom = $("nNom").value.trim();
+      if (nom.length < 2) return aviso("Escribe el nombre del sellito");
+      b.disabled = true; b.textContent = "Creando…";
+      api({ accion: "admin_nuevo_sellito", nombre: nom, emoji: $("nEmo").value.trim(), repite: $("nRep").checked }).then(function (r) {
+        aviso("Listo: " + nom + " ya existe. Ahora marca quiénes participaron 💜"); sellElegido = r.id; pintarSellitos(true);
+      }).catch(function (e) { aviso(e.message); b.disabled = false; b.textContent = "Crear sellito"; });
+    });
     $("sDar").addEventListener("click", function () {
       var b = this, nums = Object.keys(sellQuienes);
       b.disabled = true; b.textContent = "Dando sellitos…";
