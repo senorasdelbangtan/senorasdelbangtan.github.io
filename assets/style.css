@@ -108,3 +108,13 @@ footer .sym{color:var(--morado);font-weight:700}
   .rejilla .privado{grid-column:1/-1}
   .juegos{grid-template-columns:1fr}
 }
+
+/* Iconos (Solar dos tonos) */
+iconify-icon{display:inline-block;width:1em;height:1em;vertical-align:-.15em;color:var(--morado)}
+.tarjeta .ico,.privado .ico{width:52px;height:52px;border-radius:16px;background:var(--lila-suave);display:grid;place-items:center;font-size:32px;margin-bottom:10px;flex:none}
+.privado .ico{margin-bottom:0}
+.eyebrow iconify-icon{color:#fff;font-size:16px}
+.btn iconify-icon{font-size:18px;color:var(--morado-osc)}
+.bloque h2 iconify-icon{font-size:24px}
+.menu .candado{font-size:14px;opacity:1}
+.menu a[aria-current="page"] iconify-icon{color:#fff}
