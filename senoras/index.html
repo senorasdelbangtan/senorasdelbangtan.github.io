@@ -191,7 +191,7 @@
   // El mapa es el de siempre (con la mascotita), dentro de un marco; aquí solo le pasamos los datos
   function pintarMapa() {
     if (!datos || !mapaListo) return;
-    try { $("mapa").contentWindow.postMessage({ sdbMapa: { pins: datos.pins || [] } }, location.origin); } catch (e) {}
+    try { $("mapa").contentWindow.postMessage({ sdbMapa: { pins: datos.pins || [], yo: datos.yo || "" } }, location.origin); } catch (e) {}
   }
   $("mapa").addEventListener("load", function () { mapaListo = true; pintarMapa(); });
   window.addEventListener("message", function (e) {
