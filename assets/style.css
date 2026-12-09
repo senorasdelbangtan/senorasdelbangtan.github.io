@@ -118,3 +118,17 @@ iconify-icon{display:inline-block;width:1em;height:1em;vertical-align:-.15em;col
 .bloque h2 iconify-icon{font-size:24px}
 .menu .candado{font-size:14px;opacity:1}
 .menu a[aria-current="page"] iconify-icon{color:#fff}
+
+/* Iconos con degradado (estilo E) */
+.tarjeta .ico,.privado .ico{--g1:#9B6BFF;--g2:#C79BFF;background:linear-gradient(140deg,var(--g1),var(--g2));box-shadow:0 6px 14px -6px var(--g1)}
+.tarjeta .ico iconify-icon,.privado .ico iconify-icon{color:#fff}
+.rejilla > :nth-child(8n+2) .ico{--g1:#FF7EB9;--g2:#FFB3D6}
+.rejilla > :nth-child(8n+3) .ico{--g1:#7B8CFF;--g2:#B49BFF}
+.rejilla > :nth-child(8n+4) .ico{--g1:#FF9AA8;--g2:#FFC2A8}
+.rejilla > :nth-child(8n+5) .ico{--g1:#B06BFF;--g2:#FF8FC8}
+.rejilla > :nth-child(8n+6) .ico{--g1:#FF8FC8;--g2:#FFB98F}
+.rejilla > :nth-child(8n+7) .ico{--g1:#8F7BFF;--g2:#7FC8FF}
+.rejilla > :nth-child(8n+8) .ico{--g1:#D47BFF;--g2:#FF9AD5}
+.btn iconify-icon{box-sizing:content-box;font-size:17px;padding:7px;border-radius:50%;background:linear-gradient(140deg,#6B3FD0,#D6458F);color:#fff;box-shadow:0 3px 8px -2px #8a3fd0aa;margin:-4px -10px -4px 2px}
+.btn-claro iconify-icon{background:none;box-shadow:none;color:var(--morado);padding:0;margin:0}
+.bloque h2 iconify-icon{color:#D6458F}
