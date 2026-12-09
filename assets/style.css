@@ -129,6 +129,6 @@ iconify-icon{display:inline-block;width:1em;height:1em;vertical-align:-.15em;col
 .rejilla > :nth-child(8n+6) .ico{--g1:#FF8FC8;--g2:#FFB98F}
 .rejilla > :nth-child(8n+7) .ico{--g1:#8F7BFF;--g2:#7FC8FF}
 .rejilla > :nth-child(8n+8) .ico{--g1:#D47BFF;--g2:#FF9AD5}
-.btn iconify-icon{box-sizing:content-box;font-size:17px;padding:7px;border-radius:50%;background:linear-gradient(140deg,#6B3FD0,#D6458F);color:#fff;box-shadow:0 3px 8px -2px #8a3fd0aa;margin:-4px -10px -4px 2px}
+.btn iconify-icon{box-sizing:content-box;font-size:17px;padding:7px;border-radius:50%;background:linear-gradient(140deg,#6B3FD0,#D6458F);color:#fff;box-shadow:0 3px 8px -2px #8a3fd0aa;margin:-4px -2px}
 .btn-claro iconify-icon{background:none;box-shadow:none;color:var(--morado);padding:0;margin:0}
 .bloque h2 iconify-icon{color:#D6458F}
