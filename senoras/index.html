@@ -32,11 +32,27 @@
 .hola{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px}
 .hola b{color:var(--morado-osc);font-size:19px}
 .mini{background:none;border:0;color:var(--morado);font:700 14px Manrope,sans-serif;cursor:pointer;padding:8px}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--lila-suave);padding:6px;border-radius:18px}
-.tabs button{border:0;background:none;border-radius:14px;padding:11px 4px;font:800 14px Manrope,sans-serif;color:var(--gris);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-.tabs button iconify-icon{font-size:18px}
-.tabs button.on{background:#fff;color:var(--morado);box-shadow:0 2px 8px -2px #6b3fd044}
-.vista{margin-top:16px}
+.rincon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rincon a{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:#fff;border:2px solid var(--borde);border-radius:24px;padding:18px 16px;box-shadow:var(--sombra);transition:transform .15s ease,border-color .15s ease}
+.rincon a:hover{transform:translateY(-2px);border-color:#B79BFF}
+.rincon .ico{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:26px;color:#fff;background:linear-gradient(140deg,#9B6BFF,#FF8FC8)}
+.rincon b{color:var(--morado-osc);font-size:18px}
+.rincon small{color:var(--gris);font-weight:600;font-size:13.5px;line-height:1.35}
+@media (max-width:420px){.rincon{gap:10px}.rincon a{padding:14px 12px}.rincon b{font-size:16px}}
+.volver{display:inline-flex;align-items:center;gap:6px;color:var(--morado);font-weight:800;text-decoration:none;font-size:15px;margin-bottom:6px}
+.vista h2{margin:4px 0 12px;font-size:24px;color:var(--morado-osc)}
+/* Mi pasaporte */
+.pasa{position:relative;overflow:hidden;border-radius:26px;padding:22px 20px;color:#fff;background:linear-gradient(140deg,#6B3FD0,#9B6BFF 55%,#E48BC6);box-shadow:0 16px 30px -18px #5b2fc0}
+.pasa:after{content:"⟭⟬";position:absolute;right:-6px;bottom:-26px;font-size:120px;opacity:.12;font-weight:800}
+.pasa .tit{font-size:12px;letter-spacing:.22em;font-weight:800;opacity:.85}
+.pasa .numero{font-size:30px;font-weight:800;margin:4px 0 2px}
+.pasa .quien{font-size:17px;font-weight:700;opacity:.95}
+.datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.dato{background:#fff;border:2px solid var(--borde);border-radius:18px;padding:10px 12px}
+.dato small{display:block;color:var(--gris);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.dato b{color:var(--morado-txt);font-size:15.5px}
+.sellos{margin-top:12px;border:2px dashed #C9B4FF;border-radius:20px;padding:16px;text-align:center;color:var(--gris);font-weight:600;background:#FBF8FF}
+.sellos b{display:block;color:var(--morado);font-size:17px;margin-bottom:2px}
 /* Mapa */
 #mapa{display:block;width:100%;height:640px;border:0;border-radius:22px;background:transparent}
 .leaflet-popup-content{font:600 14px Manrope,sans-serif;color:var(--morado-txt)}
@@ -72,7 +88,7 @@
   <section class="caja entrar" id="entrar" hidden>
     <div class="candado"><iconify-icon icon="solar:passport-bold-duotone"></iconify-icon></div>
     <h2>¡Hola, Señora!</h2>
-    <p>Entra con tu número de pasaporte y tu PIN.</p>
+    <p id="entrarTxt">Entra con tu número de pasaporte y tu PIN.</p>
     <div class="campo"><label for="num">Tu número</label>
       <div class="num"><span>SdB-</span><input id="num" inputmode="numeric" maxlength="4" placeholder="0001" autocomplete="username"></div></div>
     <div class="campo"><label for="pin">Tu PIN o código</label>
@@ -86,19 +102,33 @@
   <!-- Adentro -->
   <section id="adentro" hidden>
     <div class="hola"><span>Hola, <b id="yo"></b> 💜</span><button class="mini" id="salir">Salir</button></div>
-    <div class="tabs" id="tabs">
-      <button data-t="mapa" class="on"><iconify-icon icon="solar:map-point-wave-bold-duotone"></iconify-icon> Mapa</button>
-      <button data-t="cumples"><iconify-icon icon="solar:cake-bold-duotone"></iconify-icon> Cumpleaños</button>
-      <button data-t="pin"><iconify-icon icon="solar:key-bold-duotone"></iconify-icon> Mi PIN</button>
+    <!-- Inicio del rincón -->
+    <div class="vista" id="v-inicio">
+      <nav class="rincon">
+        <a href="#mapa"><span class="ico"><iconify-icon icon="solar:map-point-wave-bold-duotone"></iconify-icon></span><b>Mapa</b><small>¿Dónde estamos las Señoras?</small></a>
+        <a href="#cumples"><span class="ico"><iconify-icon icon="solar:cake-bold-duotone"></iconify-icon></span><b>Cumpleaños</b><small>Quién cumple este mes y el próximo</small></a>
+        <a href="#pasaporte"><span class="ico"><iconify-icon icon="solar:passport-bold-duotone"></iconify-icon></span><b>Mi pasaporte</b><small>Tu número y tus datos de Señora</small></a>
+        <a href="#pin"><span class="ico"><iconify-icon icon="solar:key-bold-duotone"></iconify-icon></span><b>Mi PIN</b><small>Cámbialo cuando quieras</small></a>
+      </nav>
     </div>
 
-    <div class="vista" id="v-mapa">
+    <div class="vista" id="v-mapa" hidden>
+      <a class="volver" href="#">← Nuestro rincón</a>
       <iframe id="mapa" src="/senoras/mapa.html" title="Mapa de ARMYgas"></iframe>
     </div>
 
-    <div class="vista" id="v-cumples" hidden><div class="mes" id="cumples"></div></div>
+    <div class="vista" id="v-cumples" hidden>
+      <a class="volver" href="#">← Nuestro rincón</a>
+      <div class="mes" id="cumples"></div>
+    </div>
+
+    <div class="vista" id="v-pasaporte" hidden>
+      <a class="volver" href="#">← Nuestro rincón</a>
+      <div id="pasaporte"></div>
+    </div>
 
     <div class="vista" id="v-pin" hidden>
+      <a class="volver" href="#">← Nuestro rincón</a>
       <div class="caja">
         <h2 style="font-size:22px">Cambia tu PIN 🔑</h2>
         <p style="color:var(--gris);margin:4px 0 0">Elige 4 números que recuerdes. No uses el de tu tarjeta.</p>
@@ -139,7 +169,7 @@
           { c: "Mérida", lat: 20.97, lon: -89.62, n: 2, nom: ["Lili", "Nadia"] },
           { c: "Tijuana", lat: 32.51, lon: -117.04, n: 1, nom: ["Moni"] },
           { c: "Puebla", lat: 19.04, lon: -98.2, n: 2, nom: ["Cris", "Yaz"] }
-        ], cumples: [
+        ], pasaporte: { numero: "SdB-0007", nombre: "Ana López", ciudad: "Monterrey", estado: "Nuevo León", bias: "Jimin", army: "2017", nac: "03-14", desde: "2025-06-02" }, cumples: [
           { n: "Lupita", d: hoy.getDate(), m: m }, { n: "Vale", d: 3, m: m }, { n: "Rocío", d: 18, m: m }, { n: "Nadia", d: 27, m: m },
           { n: "Karla", d: 2, m: m2 }, { n: "Moni", d: 14, m: m2 }
         ] });
@@ -167,7 +197,7 @@
       .catch(function (e) { $("msg").textContent = e.message; })
       .then(function () { b.disabled = false; b.innerHTML = '<iconify-icon icon="solar:login-3-bold"></iconify-icon> Entrar'; });
   });
-  function salir() { token = ""; datos = null; try { localStorage.removeItem("sdb_senora"); } catch (e) {} $("adentro").hidden = true; $("entrar").hidden = false; }
+  function salir() { token = ""; datos = null; try { localStorage.removeItem("sdb_senora"); } catch (e) {} $("adentro").hidden = true; $("entrar").hidden = false; textoEntrar(); }
   $("salir").addEventListener("click", salir);
 
   // ── Adentro
@@ -176,16 +206,40 @@
     $("yo").textContent = "…";
     api({ accion: "senora_datos" }).then(function (r) {
       datos = r; $("yo").textContent = r.nombre;
-      ver((location.hash || "#mapa").slice(1));
+      ver(pagina());
     }).catch(function (e) { $("yo").textContent = ""; alert(e.message); });
   }
-  $("tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { history.replaceState(null, "", "#" + b.dataset.t); ver(b.dataset.t); } });
+  var VISTAS = ["inicio", "mapa", "cumples", "pasaporte", "pin"];
+  function pagina() { var t = location.hash.slice(1); return VISTAS.indexOf(t) > 0 ? t : "inicio"; }
+  window.addEventListener("hashchange", function () { if (datos) { ver(pagina()); window.scrollTo(0, 0); } else textoEntrar(); });
   function ver(t) {
-    if (["mapa", "cumples", "pin"].indexOf(t) < 0) t = "mapa";
-    document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); });
-    ["mapa", "cumples", "pin"].forEach(function (k) { $("v-" + k).hidden = k !== t; });
+    VISTAS.forEach(function (k) { $("v-" + k).hidden = k !== t; });
     if (t === "mapa") pintarMapa();
     if (t === "cumples") pintarCumples();
+    if (t === "pasaporte") pintarPasaporte();
+  }
+  // Si llega directo a una parte (por link o desde el menú) le decimos qué va a ver al entrar
+  function textoEntrar() {
+    var q = { mapa: "ver el mapa", cumples: "ver los cumpleaños", pasaporte: "ver tu pasaporte", pin: "cambiar tu PIN" }[pagina()];
+    $("entrarTxt").textContent = q ? "Esta parte es solo para Señoras 🔒 Entra con tu número y tu PIN para " + q + "." : "Entra con tu número de pasaporte y tu PIN.";
+  }
+
+  function fechaBonita(iso) { if (!iso) return ""; var p = iso.split("-").map(Number); return p[2] + " de " + MESES[p[1] - 1] + " de " + p[0]; }
+  function pintarPasaporte() {
+    var p = (datos && datos.pasaporte) || {};
+    var nac = p.nac ? p.nac.split("-").map(Number) : null;
+    function dato(t, v) { return v ? '<div class="dato"><small>' + t + "</small><b>" + esc(v) + "</b></div>" : ""; }
+    $("pasaporte").innerHTML =
+      '<div class="pasa"><div class="tit">PURPLE PASSPORT</div><div class="numero">' + esc(p.numero || "") + '</div><div class="quien">' + esc(p.nombre || datos.nombre) + "</div></div>" +
+      '<div class="datos">' +
+        dato("Vive en", [p.ciudad, p.estado].filter(Boolean).join(", ")) +
+        dato("Su bias", p.bias) +
+        dato("Cumpleaños", nac ? nac[1] + " de " + MESES[nac[0] - 1] : "") +
+        dato("ARMY desde", p.army) +
+        dato("Señora desde", fechaBonita(p.desde)) +
+      "</div>" +
+      '<div class="sellos"><b>Tus sellitos ✈️</b>Muy pronto vas a poder ir llenando tu pasaporte con sellitos 💜</div>' +
+      '<p class="ayuda" style="text-align:center">¿Algún dato no está bien? Escríbele a una admin.</p>';
   }
 
   // El mapa es el de siempre (con la mascotita), dentro de un marco; aquí solo le pasamos los datos
