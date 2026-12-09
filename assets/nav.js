@@ -5,8 +5,8 @@
     { nombre: "Juegos",      url: "/juegos/" },
     { nombre: "Actividades", url: "/actividades/" },
     { nombre: "Reglas",      url: "/reglas/" },
-    { nombre: "Cumpleaños",  url: "/#solo-senoras", privada: true },
-    { nombre: "Mapa",        url: "/#solo-senoras", privada: true }
+    { nombre: "Cumpleaños",  url: "/senoras/#cumples", privada: true },
+    { nombre: "Mapa",        url: "/senoras/#mapa", privada: true }
   ];
 
   var aqui = location.pathname.replace(/index\.html$/, "");
