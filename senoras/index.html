@@ -329,7 +329,7 @@
     var n = ICONOS[s.id] ? "solar:" + ICONOS[s.id] + "-bold" : (/^[a-z-]+:[a-z0-9-]+$/.test(s.e) ? s.e : "");
     return n ? '<iconify-icon icon="' + n + '"></iconify-icon>' : '<span class="emo">' + esc(s.e) + "</span>";
   }
-  var hojaActual = 0, recienEstampado = "";
+  var hojaActual = 0, recienEstampado = "", nTinta = 0;
   function giro(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; return (h % 21) - 10; }
   function fechaCorta(iso) { if (!iso) return ""; var p = iso.split("-").map(Number); return p[2] + " " + MESES[p[1] - 1].slice(0, 3).toUpperCase() + " " + String(p[0]).slice(2); }
   function pintarPasaporte() {
@@ -355,9 +355,9 @@
       if (T.t === "Cariño") extra = '<div class="regalar"><small>Te quedan <b>' + S.quedan + "</b> de " + S.alMes + " para regalar este mes</small>" +
         '<button class="btn btn-rosa" data-regalar="1"' + (S.quedan ? "" : " disabled") + '>💌 Regalar</button></div>';
       hojas.push({ titulo: T.t, mrz: T.mrz, html: '<p class="etq">' + esc(T.t) + "<span>" + esc(T.en) + '</span></p><p class="como">' + T.como + "</p>" + extra +
-        '<div class="sellitos">' + lista.map(function (s, i) {
+        '<div class="sellitos">' + (nTinta = 0, lista).map(function (s, i) {
           var m = S.mios[s.id], cls = "sello" + (i % 3 === 1 ? " r" : "") + (m ? " si" : "") + (s.c === "Ella" ? " puede" : "") + (recienEstampado === s.id ? " estampa" : "");
-          var tinta = m ? (i % 2 ? "#D2649F" : "#7A4BCB") : "";
+          var tinta = m ? (nTinta++ % 2 ? "#D2649F" : "#7A4BCB") : "";
           return '<button class="' + cls + '" data-s="' + esc(s.id) + '" style="' + (tinta ? "--tinta:" + tinta + ";" : "") + "--giro:" + giro(s.id) + 'deg" aria-label="' + esc(s.n) + (m ? " (lo tienes)" : "") + '">' +
             '<span class="em">' + icono(s) + '</span><span class="nm">' + esc(s.n) + "</span>" +
             (m ? '<span class="fe">' + fechaCorta(m.f) + "</span>" : "") +
