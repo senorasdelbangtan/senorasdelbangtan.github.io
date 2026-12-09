@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 .sen{max-width:760px}
 .caja{background:#fff;border:2px solid var(--borde);border-radius:26px;padding:24px 20px;box-shadow:var(--sombra)}
@@ -39,7 +38,7 @@
 .tabs button.on{background:#fff;color:var(--morado);box-shadow:0 2px 8px -2px #6b3fd044}
 .vista{margin-top:16px}
 /* Mapa */
-#mapa{height:min(62vh,520px);border-radius:22px;overflow:hidden;border:2px solid var(--borde);box-shadow:var(--sombra);background:linear-gradient(160deg,#F6F0FF,#FFE9F4)}
+#mapa{display:block;width:100%;height:640px;border:0;border-radius:22px;background:transparent}
 .leaflet-popup-content{font:600 14px Manrope,sans-serif;color:var(--morado-txt)}
 .leaflet-popup-content b{color:var(--morado)}
 .pinsdb{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:linear-gradient(140deg,#8B5CF6,#D6458F);border:3px solid #fff;box-shadow:0 4px 10px -2px #6b3fd099;display:grid;place-items:center}
@@ -94,8 +93,7 @@
     </div>
 
     <div class="vista" id="v-mapa">
-      <div id="mapa"></div>
-      <div class="lugares" id="lugares"></div>
+      <iframe id="mapa" src="/senoras/mapa.html" title="Mapa de ARMYgas"></iframe>
     </div>
 
     <div class="vista" id="v-cumples" hidden><div class="mes" id="cumples"></div></div>
@@ -116,7 +114,6 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/assets/nav.js"></script>
 <script>
 (function () {
@@ -124,7 +121,7 @@
   var EJEMPLO = API.indexOf("PEGAR") === 0; // vista previa sin script
   var $ = function (id) { return document.getElementById(id); };
   var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  var token = "", datos = null, mapa = null;
+  var token = "", datos = null, mapaListo = false;
   try { token = localStorage.getItem("sdb_senora") || ""; } catch (e) {}
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
@@ -191,21 +188,15 @@
     if (t === "cumples") pintarCumples();
   }
 
+  // El mapa es el de siempre (con la mascotita), dentro de un marco; aquí solo le pasamos los datos
   function pintarMapa() {
-    if (!datos) return;
-    var pins = datos.pins || [];
-    $("lugares").innerHTML = pins.map(function (p) { return "<span>" + esc(p.c) + " <b>" + p.n + "</b></span>"; }).join("");
-    if (mapa) { setTimeout(function () { mapa.invalidateSize(); }, 50); return; }
-    mapa = L.map("mapa", { zoomControl: true, attributionControl: true }).setView([23.6, -102.5], 5);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 12, attribution: "© OpenStreetMap" }).addTo(mapa);
-    var grupo = [];
-    pins.forEach(function (p) {
-      var icono = L.divIcon({ className: "", html: '<div class="pinsdb"><span>' + p.n + "</span></div>", iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -30] });
-      var mk = L.marker([p.lat, p.lon], { icon: icono }).addTo(mapa).bindPopup("<b>" + esc(p.c) + "</b><br>" + esc((p.nom || []).join(", ")));
-      if (!p.f) grupo.push(mk.getLatLng()); // las de fuera de México no mueven el zoom
-    });
-    if (grupo.length > 1) mapa.fitBounds(grupo, { padding: [30, 30] });
+    if (!datos || !mapaListo) return;
+    try { $("mapa").contentWindow.postMessage({ sdbMapa: { pins: datos.pins || [] } }, location.origin); } catch (e) {}
   }
+  $("mapa").addEventListener("load", function () { mapaListo = true; pintarMapa(); });
+  window.addEventListener("message", function (e) {
+    if (e.origin === location.origin && e.data && e.data.sdbMapaAlto) $("mapa").style.height = (e.data.sdbMapaAlto + 4) + "px";
+  });
 
   function pintarCumples() {
     if (!datos) return;
