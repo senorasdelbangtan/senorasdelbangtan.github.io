@@ -51,8 +51,65 @@
 .dato{background:#fff;border:2px solid var(--borde);border-radius:18px;padding:10px 12px}
 .dato small{display:block;color:var(--gris);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .dato b{color:var(--morado-txt);font-size:15.5px}
-.sellos{margin-top:12px;border:2px dashed #C9B4FF;border-radius:20px;padding:16px;text-align:center;color:var(--gris);font-weight:600;background:#FBF8FF}
-.sellos b{display:block;color:var(--morado);font-size:17px;margin-bottom:2px}
+/* Libreta de sellitos */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:2px solid var(--borde);background:#fff;color:var(--gris);border-radius:99px;padding:6px 12px;font:800 13px Manrope,sans-serif;cursor:pointer}
+.chips button.on{background:var(--morado);border-color:var(--morado);color:#fff}
+.libreta{position:relative;background:#7A4BD6;border-radius:26px;padding:10px 10px 10px 18px;box-shadow:0 18px 34px -20px #4b2a86}
+.libreta:before{content:"";position:absolute;left:8px;top:18px;bottom:18px;width:3px;border-radius:3px;background:repeating-linear-gradient(#fff6 0 6px,transparent 6px 14px)}
+.hoja{background:#FFFDF8;border-radius:18px;min-height:380px;padding:18px 14px 14px;position:relative;
+  background-image:radial-gradient(#E9DFFB 1px,transparent 1px);background-size:18px 18px;box-shadow:inset 0 0 0 1px #EFE6FF}
+.hoja.va{animation:hojaVa .35s ease}
+@keyframes hojaVa{from{opacity:0;transform:translateX(18px) rotateY(-8deg)}to{opacity:1;transform:none}}
+.hoja h3{margin:0;color:var(--morado-osc);font-size:20px;display:flex;align-items:center;gap:8px}
+.hoja .como{color:var(--gris);font-size:13.5px;font-weight:600;margin:4px 0 14px}
+.hoja .pag{position:absolute;right:14px;bottom:10px;font-size:11px;font-weight:800;color:#C3B3E6;letter-spacing:.1em}
+.sellitos{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:24px 8px;justify-items:center;padding-bottom:26px}
+.sello{all:unset;cursor:pointer;width:96px;height:96px;border-radius:50%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;
+  border:2.5px dashed #D9CCF2;color:#B6A8D3;transition:transform .15s}
+.sello:focus-visible{outline:3px solid #7B4FD6;outline-offset:3px}
+.sello .em{font-size:28px;line-height:1;filter:grayscale(1);opacity:.35}
+.sello .nm{font-size:9.5px;font-weight:800;line-height:1.15;text-transform:uppercase;letter-spacing:.03em;margin-top:4px;padding:0 9px}
+.sello .fe{font-size:8.5px;font-weight:800;letter-spacing:.08em;margin-top:2px;opacity:.85}
+.sello.r{border-radius:22px}
+.sello.si{--tinta:#7B4FD6;border:3px solid var(--tinta);color:var(--tinta);background:color-mix(in srgb,var(--tinta) 6%,transparent);
+  box-shadow:inset 0 0 0 3px #FFFDF8,inset 0 0 0 4.5px var(--tinta);transform:rotate(var(--giro));opacity:.93}
+.sello.si .em{filter:none;opacity:1}
+.sello.si:hover{transform:rotate(var(--giro)) scale(1.04)}
+.sello .x{position:absolute;top:-6px;right:-4px;background:var(--tinta);color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:2px 7px;box-shadow:0 2px 6px -2px #0004}
+.sello .de{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%) rotate(calc(var(--giro) * -1));white-space:nowrap;font-size:10.5px;font-weight:700;color:var(--gris);max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.sello.puede:not(.si){border-color:#C9B4FF;color:#9C86D6}
+.sello.puede:not(.si) .em{opacity:.55}
+.sello.estampa{animation:estampa .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes estampa{0%{transform:rotate(var(--giro)) scale(1.9);opacity:0}60%{transform:rotate(var(--giro)) scale(.92);opacity:1}100%{transform:rotate(var(--giro)) scale(1)}}
+.nav-hoja{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.nav-hoja button{border:0;background:#fff;color:var(--morado);width:44px;height:44px;border-radius:50%;font:800 20px Manrope,sans-serif;cursor:pointer;box-shadow:var(--sombra)}
+.nav-hoja button:disabled{opacity:.35;cursor:default}
+.nav-hoja span{font-weight:800;color:var(--gris);font-size:13px}
+.regalar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF0F7;border:2px dashed #FFADD6;border-radius:16px;padding:10px 12px;margin:-4px 0 16px}
+.regalar small{color:#B0477F;font-weight:700}
+.regalar .btn{padding:8px 14px;font-size:13px;white-space:nowrap;flex:none}
+/* Hojita de abajo (confirmar / regalar) */
+.velo{position:fixed;inset:0;background:#2a1f3d66;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.velo[hidden]{display:none}
+.hojita{background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px 18px 26px;max-height:86vh;overflow:auto;animation:sube .25s ease}
+@keyframes sube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.hojita h3{margin:0 0 4px;color:var(--morado-osc)}
+.hojita p{color:var(--gris);margin:4px 0 14px;font-weight:600}
+.hojita .fila{display:flex;gap:8px}
+.hojita .fila .btn{flex:1}
+.btn-gris{background:#F3EEFB;color:var(--morado-osc);border-color:#F3EEFB;box-shadow:none}
+.amigas{display:grid;gap:6px;max-height:34vh;overflow:auto;margin:8px 0 12px}
+.amigas button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:#F8F4FF;font-weight:700;color:var(--morado-txt)}
+.amigas button small{color:var(--gris);font-weight:600}
+.amigas button.on{background:var(--morado);color:#fff}
+.amigas button.on small{color:#E9DDFF}
+.buscar{width:100%;box-sizing:border-box;border:2px solid var(--borde);border-radius:14px;padding:11px 12px;font:700 15px Manrope,sans-serif;color:var(--morado-txt);outline:none}
+.buscar:focus{border-color:#B79BFF}
+.cariños{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.cariños button{border:2px solid #FFD1E8;background:#FFF5FA;border-radius:99px;padding:7px 12px;font:800 13px Manrope,sans-serif;color:#B0477F;cursor:pointer}
+.cariños button.on{background:#E0619F;border-color:#E0619F;color:#fff}
 /* Mapa */
 #mapa{display:block;width:100%;height:640px;border:0;border-radius:22px;background:transparent}
 .leaflet-popup-content{font:600 14px Manrope,sans-serif;color:var(--morado-txt)}
@@ -140,6 +197,7 @@
       </div>
     </div>
   </section>
+  <div class="velo" id="velo" hidden><div class="hojita" id="hojita" role="dialog" aria-modal="true"></div></div>
   <p class="nota-ej" id="notaEj" hidden>Vista previa con datos de ejemplo.</p>
 </main>
 
@@ -156,11 +214,22 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   // ── Datos de ejemplo (solo para la vista previa)
+  var SELLOS_EJ = { quedan: 3, alMes: 4, cat: [
+    ["bienvenida","¡Bienvenida a bordo!","💜","Hitos","Automático"],["velitas","Soplé velitas con las Señoras","🎂","Hitos","Automático"],["aniversario","Aniversario de Señora","🌙","Hitos","Automático"],
+    ["watch","Watch party","🎬","Comunidad","Admins"],["stream","Streaming party","🎧","Comunidad","Admins"],["run","RUN BTS Club","🏃‍♀️","Comunidad","Admins"],["reunion","Reunión presencial","☕","Comunidad","Admins"],["trivia","Ganadora de trivia","🧠","Comunidad","Admins"],["armyga","ARMYga del mes","🏆","Comunidad","Admins"],
+    ["concierto","Vi a BTS en concierto","🎤","Momentos ARMY","Ella"],["album","Compré el álbum del comeback","💿","Momentos ARMY","Ella"],["festa","Celebré FESTA","🎉","Momentos ARMY","Ella"],
+    ["corea","Fui a Corea","🇰🇷","Viajes","Ella"],["persona","Conocí a una Señora en persona","🤝","Viajes","Ella"],
+    ["gracias","Gracias por todo","💌","Cariño","Cariño"],["dia","Me alegraste el día","🌟","Cariño","Cariño"],["reir","Me hiciste reír","😂","Cariño","Cariño"],["porquesi","Porque sí","💜","Cariño","Cariño"]
+  ].map(function (x) { return { id: x[0], n: x[1], e: x[2], t: x[3], c: x[4], r: x[4] !== "Ella" }; }),
+    mios: { bienvenida: { n: 1, f: "2025-06-02", de: [] }, velitas: { n: 1, f: "2026-03-14", de: [] }, aniversario: { n: 1, f: "2026-06-02", de: [] }, watch: { n: 3, f: "2026-11-20", de: [] }, trivia: { n: 1, f: "2026-08-08", de: [] }, concierto: { n: 1, f: "2025-10-01", de: [] }, dia: { n: 2, f: "2026-12-01", de: ["Lupita", "Vale"] } } };
   function ejemplo(cuerpo) {
     return new Promise(function (ok, mal) {
       setTimeout(function () {
         if (cuerpo.accion === "senora_entrar") return cuerpo.pin.length === 4 ? ok({ ok: true, token: "SdB-" + cuerpo.num + ".x.x", nombre: "Ana" }) : mal(new Error("Revisa tu PIN."));
         if (cuerpo.accion === "senora_cambiar_pin") return ok({ ok: true });
+        if (cuerpo.accion === "senora_amigas") return ok({ ok: true, amigas: [{ k: "a", n: "Lupita", c: "CDMX" }, { k: "b", n: "Vale", c: "Monterrey" }, { k: "c", n: "Rocío", c: "Guadalajara" }] });
+        if (cuerpo.accion === "senora_sellar") { if (cuerpo.quitar) delete SELLOS_EJ.mios[cuerpo.id]; else SELLOS_EJ.mios[cuerpo.id] = { n: 1, f: new Date().toISOString().slice(0, 10), de: [] }; return ok({ ok: true, sellos: SELLOS_EJ }); }
+        if (cuerpo.accion === "senora_carino") { SELLOS_EJ.quedan--; return ok({ ok: true, para: "Lupita", sellos: SELLOS_EJ }); }
         var hoy = new Date(), m = hoy.getMonth() + 1, m2 = m % 12 + 1;
         ok({ ok: true, nombre: "Ana", pins: [
           { c: "CDMX", lat: 19.43, lon: -99.13, n: 8, nom: ["Ana", "Lupita", "Caro", "Mich", "Fer", "Sofi", "Gaby", "Pao"] },
@@ -169,7 +238,7 @@
           { c: "Mérida", lat: 20.97, lon: -89.62, n: 2, nom: ["Lili", "Nadia"] },
           { c: "Tijuana", lat: 32.51, lon: -117.04, n: 1, nom: ["Moni"] },
           { c: "Puebla", lat: 19.04, lon: -98.2, n: 2, nom: ["Cris", "Yaz"] }
-        ], pasaporte: { numero: "SdB-0007", nombre: "Ana López", ciudad: "Monterrey", estado: "Nuevo León", bias: "Jimin", army: "2017", nac: "03-14", desde: "2025-06-02" }, cumples: [
+        ], pasaporte: { numero: "SdB-0007", nombre: "Ana López", ciudad: "Monterrey", estado: "Nuevo León", bias: "Jimin", army: "2017", nac: "03-14", desde: "2025-06-02" }, sellos: SELLOS_EJ, cumples: [
           { n: "Lupita", d: hoy.getDate(), m: m }, { n: "Vale", d: 3, m: m }, { n: "Rocío", d: 18, m: m }, { n: "Nadia", d: 27, m: m },
           { n: "Karla", d: 2, m: m2 }, { n: "Moni", d: 14, m: m2 }
         ] });
@@ -225,21 +294,126 @@
   }
 
   function fechaBonita(iso) { if (!iso) return ""; var p = iso.split("-").map(Number); return p[2] + " de " + MESES[p[1] - 1] + " de " + p[0]; }
+  // ── Mi pasaporte: libreta con sellitos
+  var TEMAS = [
+    { t: "Hitos", ico: "🌟", tinta: "#7B4FD6", como: "Salen solitos con tu historia en el grupo." },
+    { t: "Comunidad", ico: "💜", tinta: "#D6458F", como: "Te los dan las admins cuando participas en las actividades." },
+    { t: "Momentos ARMY", ico: "🎤", tinta: "#3E6FD6", como: "Toca un sellito para estamparlo tú misma." },
+    { t: "Viajes", ico: "✈️", tinta: "#1F9A84", como: "Toca un sellito para estamparlo tú misma." },
+    { t: "Cariño", ico: "💌", tinta: "#E0619F", como: "Te los regalan otras Señoras." }
+  ];
+  var hojaActual = 0, recienEstampado = "";
+  function giro(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; return (h % 21) - 10; }
+  function fechaCorta(iso) { if (!iso) return ""; var p = iso.split("-").map(Number); return p[2] + " " + MESES[p[1] - 1].slice(0, 3).toUpperCase() + " " + String(p[0]).slice(2); }
   function pintarPasaporte() {
-    var p = (datos && datos.pasaporte) || {};
+    var p = (datos && datos.pasaporte) || {}, S = datos.sellos || { cat: [], mios: {} };
     var nac = p.nac ? p.nac.split("-").map(Number) : null;
     function dato(t, v) { return v ? '<div class="dato"><small>' + t + "</small><b>" + esc(v) + "</b></div>" : ""; }
-    $("pasaporte").innerHTML =
+    var total = Object.keys(S.mios || {}).reduce(function (s, k) { return s + S.mios[k].n; }, 0);
+    var hojas = [{ titulo: "Mis datos", html:
       '<div class="pasa"><div class="tit">PURPLE PASSPORT</div><div class="numero">' + esc(p.numero || "") + '</div><div class="quien">' + esc(p.nombre || datos.nombre) + "</div></div>" +
       '<div class="datos">' +
         dato("Vive en", [p.ciudad, p.estado].filter(Boolean).join(", ")) +
-        dato("Su bias", p.bias) +
+        dato("Tu bias", p.bias) +
         dato("Cumpleaños", nac ? nac[1] + " de " + MESES[nac[0] - 1] : "") +
         dato("ARMY desde", p.army) +
         dato("Señora desde", fechaBonita(p.desde)) +
+        dato("Sellitos", total + " 🛂") +
       "</div>" +
-      '<div class="sellos"><b>Tus sellitos ✈️</b>Muy pronto vas a poder ir llenando tu pasaporte con sellitos 💜</div>' +
-      '<p class="ayuda" style="text-align:center">¿Algún dato no está bien? Escríbele a una admin.</p>';
+      '<p class="ayuda" style="text-align:center">Pasa la hoja para ver tus sellitos ✈️ · ¿Algún dato no está bien? Escríbele a una admin.</p>' }];
+    TEMAS.forEach(function (T) {
+      var lista = S.cat.filter(function (s) { return s.t === T.t; });
+      if (!lista.length) return;
+      var extra = "";
+      if (T.t === "Cariño") extra = '<div class="regalar"><small>Te quedan <b>' + S.quedan + "</b> de " + S.alMes + " para regalar este mes</small>" +
+        '<button class="btn btn-rosa" data-regalar="1"' + (S.quedan ? "" : " disabled") + '>💌 Regalar</button></div>';
+      hojas.push({ titulo: T.t, html: "<h3>" + T.ico + " " + esc(T.t) + '</h3><p class="como">' + T.como + "</p>" + extra +
+        '<div class="sellitos">' + lista.map(function (s, i) {
+          var m = S.mios[s.id], cls = "sello" + (i % 3 === 1 ? " r" : "") + (m ? " si" : "") + (s.c === "Ella" ? " puede" : "") + (recienEstampado === s.id ? " estampa" : "");
+          return '<button class="' + cls + '" data-s="' + esc(s.id) + '" style="--tinta:' + T.tinta + ";--giro:" + giro(s.id) + 'deg" aria-label="' + esc(s.n) + (m ? " (lo tienes)" : "") + '">' +
+            '<span class="em">' + esc(s.e) + '</span><span class="nm">' + esc(s.n) + "</span>" +
+            (m ? '<span class="fe">' + fechaCorta(m.f) + "</span>" : "") +
+            (m && m.n > 1 ? '<span class="x">×' + m.n + "</span>" : "") +
+            (m && m.de && m.de.length ? '<span class="de">De: ' + esc(m.de.join(", ")) + "</span>" : "") + "</button>";
+        }).join("") + "</div>" });
+    });
+    hojaActual = Math.min(hojaActual, hojas.length - 1);
+    $("pasaporte").innerHTML =
+      '<div class="chips" id="chipsHoja">' + hojas.map(function (h, i) { return '<button data-h="' + i + '"' + (i === hojaActual ? ' class="on"' : "") + ">" + esc(h.titulo) + "</button>"; }).join("") + "</div>" +
+      '<div class="libreta"><div class="hoja va" id="hoja">' + hojas[hojaActual].html + '<span class="pag">PÁG. ' + (hojaActual + 1) + "</span></div></div>" +
+      '<div class="nav-hoja"><button id="hAnt" aria-label="Hoja anterior"' + (hojaActual ? "" : " disabled") + '>‹</button><span>' + (hojaActual + 1) + " de " + hojas.length + '</span><button id="hSig" aria-label="Hoja siguiente"' + (hojaActual < hojas.length - 1 ? "" : " disabled") + ">›</button></div>";
+    recienEstampado = "";
+    var ir = function (n) { hojaActual = n; pintarPasaporte(); };
+    $("hAnt").onclick = function () { ir(hojaActual - 1); };
+    $("hSig").onclick = function () { ir(hojaActual + 1); };
+    $("chipsHoja").onclick = function (e) { var b = e.target.closest("button"); if (b) ir(+b.dataset.h); };
+    var on = $("chipsHoja").querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
+    // Deslizar con el dedo
+    var x0 = null, hoja = $("hoja");
+    hoja.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    hoja.addEventListener("touchend", function (e) {
+      if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (dx < -60 && hojaActual < hojas.length - 1) ir(hojaActual + 1);
+      if (dx > 60 && hojaActual > 0) ir(hojaActual - 1);
+    });
+    hoja.onclick = function (e) {
+      if (e.target.closest("[data-regalar]")) return abrirRegalo();
+      var b = e.target.closest(".sello"); if (!b) return;
+      var s = S.cat.filter(function (x) { return x.id === b.dataset.s; })[0], m = S.mios[s.id];
+      tocarSello(s, m);
+    };
+  }
+
+  // ── Hojita de abajo
+  function hojita(html) { $("hojita").innerHTML = html; $("velo").hidden = false; }
+  function cerrarHojita() { $("velo").hidden = true; $("hojita").innerHTML = ""; }
+  $("velo").addEventListener("click", function (e) { if (e.target === this || e.target.closest("[data-cerrar]")) cerrarHojita(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("velo").hidden) cerrarHojita(); });
+
+  function tocarSello(s, m) {
+    var t = "<h3>" + esc(s.e + " " + s.n) + "</h3>";
+    if (s.c === "Ella") {
+      if (!m) return hojita(t + "<p>¿Lo estampas en tu pasaporte?</p>" +
+        '<div class="fila"><button class="btn btn-gris" data-cerrar="1">Todavía no</button><button class="btn btn-rosa" id="hEst">Estampar 🛂</button></div>'), $("hEst").onclick = function () { sellar(s, false, this); };
+      return hojita(t + "<p>Lo estampaste el " + fechaBonita(m.f) + " 💜</p>" +
+        '<div class="fila"><button class="btn btn-gris" id="hQuit">Quitarlo</button><button class="btn btn-rosa" data-cerrar="1">Listo</button></div>'), $("hQuit").onclick = function () { sellar(s, true, this); };
+    }
+    var txt = { "Automático": "Este sale solito con tu historia en el grupo.", "Admins": "Te lo dan las admins cuando participas.", "Cariño": "Te lo regala otra Señora." }[s.c] || "";
+    if (m) txt = (m.n > 1 ? "Lo tienes " + m.n + " veces. La última: " : "Lo tienes desde el ") + fechaBonita(m.f) + "." + (m.de && m.de.length ? " De: " + m.de.join(", ") + " 💜" : "");
+    hojita(t + "<p>" + esc(txt) + '</p><button class="btn btn-rosa ancho" data-cerrar="1">Listo</button>');
+  }
+  function sellar(s, quitar, b) {
+    b.disabled = true; b.textContent = quitar ? "Quitando…" : "Estampando…";
+    api({ accion: "senora_sellar", id: s.id, quitar: quitar }).then(function (r) {
+      datos.sellos = r.sellos; cerrarHojita(); if (!quitar) recienEstampado = s.id; pintarPasaporte();
+    }).catch(function (e) { b.disabled = false; b.textContent = "Intentar otra vez"; alert(e.message); });
+  }
+
+  var amigas = null;
+  function abrirRegalo() {
+    var S = datos.sellos, carinos = S.cat.filter(function (s) { return s.c === "Cariño"; }), elegida = null, sello = null;
+    hojita('<h3>💌 Regalar un sellito</h3><p>Te quedan ' + S.quedan + " este mes. Ella verá que se lo mandaste tú.</p>" +
+      '<input class="buscar" id="rBus" placeholder="Busca a una Señora…" autocomplete="off"><div class="amigas" id="rLista"><p>Cargando…</p></div>' +
+      '<div class="cariños" id="rSel">' + carinos.map(function (s) { return '<button data-id="' + esc(s.id) + '">' + esc(s.e + " " + s.n) + "</button>"; }).join("") + "</div>" +
+      '<div class="fila"><button class="btn btn-gris" data-cerrar="1">Cancelar</button><button class="btn btn-rosa" id="rOk" disabled>Regalar 💌</button></div><p class="msg" id="rMsg"></p>');
+    function listo() { $("rOk").disabled = !(elegida && sello); }
+    function pintarLista() {
+      var q = $("rBus").value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      var l = (amigas || []).filter(function (a) { return (a.n + " " + a.c).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").indexOf(q) > -1; });
+      $("rLista").innerHTML = l.length ? l.map(function (a) { return '<button data-k="' + esc(a.k) + '"' + (elegida === a.k ? ' class="on"' : "") + ">" + esc(a.n) + "<small>" + esc(a.c) + "</small></button>"; }).join("") : "<p>No encontré a nadie con ese nombre.</p>";
+    }
+    $("rBus").oninput = pintarLista;
+    $("rLista").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; elegida = b.dataset.k; pintarLista(); listo(); };
+    $("rSel").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; sello = b.dataset.id; [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); }); listo(); };
+    $("rOk").onclick = function () {
+      var b = this; b.disabled = true; b.textContent = "Mandando…";
+      api({ accion: "senora_carino", para: elegida, id: sello }).then(function (r) {
+        datos.sellos = r.sellos; pintarPasaporte();
+        hojita("<h3>¡Listo! 💌</h3><p>" + esc(r.para) + " ya tiene tu sellito en su pasaporte.</p>" + '<button class="btn btn-rosa ancho" data-cerrar="1">Qué bonito 💜</button>');
+      }).catch(function (e) { $("rMsg").textContent = e.message; b.disabled = false; b.textContent = "Regalar 💌"; });
+    };
+    if (amigas) pintarLista();
+    else api({ accion: "senora_amigas" }).then(function (r) { amigas = r.amigas; if (!$("velo").hidden && $("rLista")) pintarLista(); }).catch(function (e) { $("rLista").innerHTML = "<p>" + esc(e.message) + "</p>"; });
   }
 
   // El mapa es el de siempre (con la mascotita), dentro de un marco; aquí solo le pasamos los datos
