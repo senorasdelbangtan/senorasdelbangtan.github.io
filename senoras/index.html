@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solo para Señoras · Señoras del Bangtan ⟭⟬</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+.sen{max-width:760px}
+.caja{background:#fff;border:2px solid var(--borde);border-radius:26px;padding:24px 20px;box-shadow:var(--sombra)}
+.entrar{max-width:440px;margin:22px auto 0;text-align:center;position:relative;overflow:hidden}
+.entrar .candado{width:74px;height:74px;margin:0 auto 10px;border-radius:24px;display:grid;place-items:center;font-size:40px;background:linear-gradient(140deg,#9B6BFF,#FF8FC8);box-shadow:0 10px 22px -10px #8a3fd0}
+.entrar .candado iconify-icon{color:#fff}
+.entrar h2{margin:0}
+.entrar p{color:var(--gris);margin:6px 0 16px}
+.campo{text-align:left;margin-top:12px}
+.campo label{display:block;font-weight:800;color:var(--morado-txt);margin-bottom:6px}
+.num{display:flex;align-items:center;background:var(--lila-suave);border:2px solid var(--borde);border-radius:16px;overflow:hidden}
+.num span{padding:0 4px 0 14px;font-weight:800;color:var(--morado);font-size:18px}
+.num input,.pin{flex:1;width:100%;font:800 20px Manrope,sans-serif;color:var(--morado-txt);background:transparent;border:0;padding:13px 14px 13px 2px;outline:none}
+.pin{background:var(--lila-suave);border:2px solid var(--borde);border-radius:16px;text-align:center;letter-spacing:.5em;padding:13px}
+.num:focus-within,.pin:focus{border-color:#B79BFF;background:#fff}
+.btn{font-family:inherit;justify-content:center}
+.ancho{width:100%;margin-top:18px}
+.msg{min-height:20px;margin:12px 0 0;font-weight:700;color:#A02A2A;font-size:14px}
+.ayuda{font-size:13px;color:var(--gris);margin-top:14px}
+/* Adentro */
+.hola{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px}
+.hola b{color:var(--morado-osc);font-size:19px}
+.mini{background:none;border:0;color:var(--morado);font:700 14px Manrope,sans-serif;cursor:pointer;padding:8px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--lila-suave);padding:6px;border-radius:18px}
+.tabs button{border:0;background:none;border-radius:14px;padding:11px 4px;font:800 14px Manrope,sans-serif;color:var(--gris);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button iconify-icon{font-size:18px}
+.tabs button.on{background:#fff;color:var(--morado);box-shadow:0 2px 8px -2px #6b3fd044}
+.vista{margin-top:16px}
+/* Mapa */
+#mapa{height:min(62vh,520px);border-radius:22px;overflow:hidden;border:2px solid var(--borde);box-shadow:var(--sombra);background:linear-gradient(160deg,#F6F0FF,#FFE9F4)}
+.leaflet-popup-content{font:600 14px Manrope,sans-serif;color:var(--morado-txt)}
+.leaflet-popup-content b{color:var(--morado)}
+.pinsdb{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:linear-gradient(140deg,#8B5CF6,#D6458F);border:3px solid #fff;box-shadow:0 4px 10px -2px #6b3fd099;display:grid;place-items:center}
+.pinsdb span{transform:rotate(45deg);color:#fff;font:800 13px Manrope,sans-serif}
+.lugares{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lugares span{background:#fff;border:2px solid var(--borde);border-radius:99px;padding:7px 12px;font-weight:700;font-size:14px;color:var(--morado-txt)}
+.lugares b{color:#D6458F}
+/* Cumpleaños */
+.mes{margin-top:4px}
+.mes h3{display:flex;align-items:center;gap:8px;margin:18px 0 10px;color:var(--morado-osc);font-size:20px}
+.mes h3 .em{font-size:22px}
+.cumples{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cum{background:#fff;border:2px solid var(--borde);border-radius:20px;padding:12px;display:flex;align-items:center;gap:10px}
+.cum .dia{width:46px;height:46px;flex:none;border-radius:14px;background:var(--lila-suave);display:grid;place-items:center;font-weight:800;color:var(--morado);font-size:20px;line-height:1}
+.cum b{color:var(--morado-txt);font-size:15px;display:block}
+.cum small{color:var(--gris);font-weight:600}
+.cum.hoy{background:linear-gradient(140deg,#FFE3F1,#EFE4FF);border-color:#FFADD6}
+.cum.hoy .dia{background:linear-gradient(140deg,#8B5CF6,#D6458F);color:#fff}
+.nadie{color:var(--gris);font-weight:600}
+/* Mi PIN */
+.ok{margin-top:14px;padding:12px;border-radius:16px;background:#F1FBF5;border:2px dashed #9BDDB5;color:#1E7946;font-weight:700}
+.nota-ej{font-size:12.5px;color:#9a8cb8;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<main class="sen">
+  <span class="eyebrow"><iconify-icon icon="solar:lock-keyhole-minimalistic-bold-duotone"></iconify-icon> Solo para Señoras</span>
+  <h1>Nuestro <span class="mano">rincón</span> 💜</h1>
+
+  <!-- Entrar -->
+  <section class="caja entrar" id="entrar" hidden>
+    <div class="candado"><iconify-icon icon="solar:passport-bold-duotone"></iconify-icon></div>
+    <h2>¡Hola, Señora!</h2>
+    <p>Entra con tu número de pasaporte y tu PIN.</p>
+    <div class="campo"><label for="num">Tu número</label>
+      <div class="num"><span>SdB-</span><input id="num" inputmode="numeric" maxlength="4" placeholder="0001" autocomplete="username"></div></div>
+    <div class="campo"><label for="pin">Tu PIN o código</label>
+      <input class="pin" id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="current-password"></div>
+    <button class="btn btn-rosa ancho" id="btnEntrar"><iconify-icon icon="solar:login-3-bold"></iconify-icon> Entrar</button>
+    <p class="msg" id="msg"></p>
+    <p class="ayuda">¿No te acuerdas? Escríbele a una admin y te manda un código nuevo 💜</p>
+    <p class="ayuda"><a href="/">← Volver al inicio</a></p>
+  </section>
+
+  <!-- Adentro -->
+  <section id="adentro" hidden>
+    <div class="hola"><span>Hola, <b id="yo"></b> 💜</span><button class="mini" id="salir">Salir</button></div>
+    <div class="tabs" id="tabs">
+      <button data-t="mapa" class="on"><iconify-icon icon="solar:map-point-wave-bold-duotone"></iconify-icon> Mapa</button>
+      <button data-t="cumples"><iconify-icon icon="solar:cake-bold-duotone"></iconify-icon> Cumpleaños</button>
+      <button data-t="pin"><iconify-icon icon="solar:key-bold-duotone"></iconify-icon> Mi PIN</button>
+    </div>
+
+    <div class="vista" id="v-mapa">
+      <div id="mapa"></div>
+      <div class="lugares" id="lugares"></div>
+    </div>
+
+    <div class="vista" id="v-cumples" hidden><div class="mes" id="cumples"></div></div>
+
+    <div class="vista" id="v-pin" hidden>
+      <div class="caja">
+        <h2 style="font-size:22px">Cambia tu PIN 🔑</h2>
+        <p style="color:var(--gris);margin:4px 0 0">Elige 4 números que recuerdes. No uses el de tu tarjeta.</p>
+        <div class="campo"><label for="pinAct">Tu PIN o código actual</label><input class="pin" id="pinAct" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+        <div class="campo"><label for="pinN1">Tu PIN nuevo</label><input class="pin" id="pinN1" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="new-password"></div>
+        <div class="campo"><label for="pinN2">Repítelo</label><input class="pin" id="pinN2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="new-password"></div>
+        <button class="btn btn-rosa ancho" id="btnPin">Guardar mi PIN</button>
+        <p class="msg" id="msgPin"></p>
+      </div>
+    </div>
+  </section>
+  <p class="nota-ej" id="notaEj" hidden>Vista previa con datos de ejemplo.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/assets/nav.js"></script>
+<script>
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbwS2jiRH7rA9ByFu061PkMK0paV94_g5f9YiYh3wHj6yB-G0U7rYLn83CYAbh0ufhM/exec"; // PRUEBA: cambiar por la del archivo real
+  var EJEMPLO = API.indexOf("PEGAR") === 0; // vista previa sin script
+  var $ = function (id) { return document.getElementById(id); };
+  var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  var token = "", datos = null, mapa = null;
+  try { token = localStorage.getItem("sdb_senora") || ""; } catch (e) {}
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  // ── Datos de ejemplo (solo para la vista previa)
+  function ejemplo(cuerpo) {
+    return new Promise(function (ok, mal) {
+      setTimeout(function () {
+        if (cuerpo.accion === "senora_entrar") return cuerpo.pin.length === 4 ? ok({ ok: true, token: "SdB-" + cuerpo.num + ".x.x", nombre: "Ana" }) : mal(new Error("Revisa tu PIN."));
+        if (cuerpo.accion === "senora_cambiar_pin") return ok({ ok: true });
+        var hoy = new Date(), m = hoy.getMonth() + 1, m2 = m % 12 + 1;
+        ok({ ok: true, nombre: "Ana", pins: [
+          { c: "CDMX", lat: 19.43, lon: -99.13, n: 8, nom: ["Ana", "Lupita", "Caro", "Mich", "Fer", "Sofi", "Gaby", "Pao"] },
+          { c: "Monterrey", lat: 25.69, lon: -100.32, n: 6, nom: ["Vale", "Dani", "Karla", "Mari", "Ale", "Isa"] },
+          { c: "Guadalajara", lat: 20.67, lon: -103.35, n: 3, nom: ["Rocío", "Bere", "Tere"] },
+          { c: "Mérida", lat: 20.97, lon: -89.62, n: 2, nom: ["Lili", "Nadia"] },
+          { c: "Tijuana", lat: 32.51, lon: -117.04, n: 1, nom: ["Moni"] },
+          { c: "Puebla", lat: 19.04, lon: -98.2, n: 2, nom: ["Cris", "Yaz"] }
+        ], cumples: [
+          { n: "Lupita", d: hoy.getDate(), m: m }, { n: "Vale", d: 3, m: m }, { n: "Rocío", d: 18, m: m }, { n: "Nadia", d: 27, m: m },
+          { n: "Karla", d: 2, m: m2 }, { n: "Moni", d: 14, m: m2 }
+        ] });
+      }, 600);
+    });
+  }
+  function api(cuerpo) {
+    cuerpo.token = token;
+    if (EJEMPLO) return ejemplo(cuerpo);
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (r.salir) { salir(); throw new Error(r.error); } if (!r.ok) throw new Error(r.error || "Algo falló"); return r; });
+  }
+
+  // ── Entrar
+  ["num", "pin", "pinAct", "pinN1", "pinN2"].forEach(function (id) { $(id).addEventListener("input", function () { this.value = this.value.replace(/\D/g, ""); }); });
+  $("pin").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btnEntrar").click(); });
+  $("btnEntrar").addEventListener("click", function () {
+    var num = $("num").value, pin = $("pin").value, b = this;
+    if (!num) return ($("msg").textContent = "Escribe tu número de pasaporte.");
+    if (pin.length !== 4) return ($("msg").textContent = "Tu PIN tiene 4 números.");
+    $("msg").textContent = ""; b.disabled = true; b.textContent = "Entrando…";
+    api({ accion: "senora_entrar", num: ("000" + num).slice(-4), pin: pin })
+      .then(function (r) { token = r.token; try { localStorage.setItem("sdb_senora", token); } catch (e) {} $("pin").value = ""; abrir(); })
+      .catch(function (e) { $("msg").textContent = e.message; })
+      .then(function () { b.disabled = false; b.innerHTML = '<iconify-icon icon="solar:login-3-bold"></iconify-icon> Entrar'; });
+  });
+  function salir() { token = ""; datos = null; try { localStorage.removeItem("sdb_senora"); } catch (e) {} $("adentro").hidden = true; $("entrar").hidden = false; }
+  $("salir").addEventListener("click", salir);
+
+  // ── Adentro
+  function abrir() {
+    $("entrar").hidden = true; $("adentro").hidden = false; $("notaEj").hidden = !EJEMPLO;
+    $("yo").textContent = "…";
+    api({ accion: "senora_datos" }).then(function (r) {
+      datos = r; $("yo").textContent = r.nombre;
+      ver((location.hash || "#mapa").slice(1));
+    }).catch(function (e) { $("yo").textContent = ""; alert(e.message); });
+  }
+  $("tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { history.replaceState(null, "", "#" + b.dataset.t); ver(b.dataset.t); } });
+  function ver(t) {
+    if (["mapa", "cumples", "pin"].indexOf(t) < 0) t = "mapa";
+    document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); });
+    ["mapa", "cumples", "pin"].forEach(function (k) { $("v-" + k).hidden = k !== t; });
+    if (t === "mapa") pintarMapa();
+    if (t === "cumples") pintarCumples();
+  }
+
+  function pintarMapa() {
+    if (!datos) return;
+    var pins = datos.pins || [];
+    $("lugares").innerHTML = pins.map(function (p) { return "<span>" + esc(p.c) + " <b>" + p.n + "</b></span>"; }).join("");
+    if (mapa) { setTimeout(function () { mapa.invalidateSize(); }, 50); return; }
+    mapa = L.map("mapa", { zoomControl: true, attributionControl: true }).setView([23.6, -102.5], 5);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 12, attribution: "© OpenStreetMap · © CARTO" }).addTo(mapa);
+    var grupo = [];
+    pins.forEach(function (p) {
+      var icono = L.divIcon({ className: "", html: '<div class="pinsdb"><span>' + p.n + "</span></div>", iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -30] });
+      var mk = L.marker([p.lat, p.lon], { icon: icono }).addTo(mapa).bindPopup("<b>" + esc(p.c) + "</b><br>" + esc((p.nom || []).join(", ")));
+      grupo.push(mk.getLatLng());
+    });
+    if (grupo.length > 1) mapa.fitBounds(grupo, { padding: [30, 30] });
+  }
+
+  function pintarCumples() {
+    if (!datos) return;
+    var hoy = new Date(), m = hoy.getMonth() + 1, m2 = m % 12 + 1;
+    function lista(mes, esteMes) {
+      var l = (datos.cumples || []).filter(function (c) { return c.m === mes; }).sort(function (a, b) { return a.d - b.d; });
+      if (!l.length) return '<p class="nadie">Nadie cumple este mes… ¡todavía! 💜</p>';
+      return '<div class="cumples">' + l.map(function (c) {
+        var esHoy = esteMes && c.d === hoy.getDate();
+        return '<div class="cum' + (esHoy ? " hoy" : "") + '"><span class="dia">' + c.d + "</span><span><b>" + esc(c.n) + "</b><small>" + (esHoy ? "¡Hoy! 🎉" : c.d + " de " + MESES[mes - 1]) + "</small></span></div>";
+      }).join("") + "</div>";
+    }
+    $("cumples").innerHTML = '<h3><span class="em">🎂</span> Este mes · ' + MESES[m - 1] + "</h3>" + lista(m, true) +
+      '<h3><span class="em">🎈</span> El próximo · ' + MESES[m2 - 1] + "</h3>" + lista(m2, false);
+  }
+
+  // ── Mi PIN
+  $("btnPin").addEventListener("click", function () {
+    var a = $("pinAct").value, n1 = $("pinN1").value, n2 = $("pinN2").value, b = this;
+    $("msgPin").className = "msg";
+    if (a.length !== 4 || n1.length !== 4) return ($("msgPin").textContent = "Los PIN tienen 4 números.");
+    if (/^(\d)\1{3}$/.test(n1) || ["1234", "4321", "0123"].indexOf(n1) > -1) return ($("msgPin").textContent = "Ese PIN es muy fácil de adivinar. Elige otro 🔒");
+    if (n1 !== n2) return ($("msgPin").textContent = "Los dos PIN nuevos no son iguales.");
+    b.disabled = true; b.textContent = "Guardando…";
+    api({ accion: "senora_cambiar_pin", actual: a, nuevo: n1 }).then(function (r) {
+      if (r.token) { token = r.token; try { localStorage.setItem("sdb_senora", token); } catch (e) {} }
+      ["pinAct", "pinN1", "pinN2"].forEach(function (id) { $(id).value = ""; });
+      $("msgPin").textContent = "¡Listo! Desde ahora entras con tu PIN nuevo 💜"; $("msgPin").className = "ok";
+    }).catch(function (e) { $("msgPin").textContent = e.message; })
+      .then(function () { b.disabled = false; b.textContent = "Guardar mi PIN"; });
+  });
+
+  if (token && (EJEMPLO || Number(token.split(".")[1]) > Date.now())) abrir(); else salir();
+})();
+</script>
+</body>
+</html>
