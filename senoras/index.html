@@ -56,31 +56,32 @@
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:2px solid var(--borde);background:#fff;color:var(--gris);border-radius:99px;padding:6px 12px;font:800 13px Manrope,sans-serif;cursor:pointer}
 .chips button.on{background:var(--morado);border-color:var(--morado);color:#fff}
-.libreta{position:relative;background:#7A4BD6;border-radius:26px;padding:10px 10px 10px 18px;box-shadow:0 18px 34px -20px #4b2a86}
-.libreta:before{content:"";position:absolute;left:8px;top:18px;bottom:18px;width:3px;border-radius:3px;background:repeating-linear-gradient(#fff6 0 6px,transparent 6px 14px)}
-.hoja{background:#FFFDF8;border-radius:18px;min-height:380px;padding:18px 14px 14px;position:relative;
-  background-image:radial-gradient(#E9DFFB 1px,transparent 1px);background-size:18px 18px;box-shadow:inset 0 0 0 1px #EFE6FF}
+.libreta{background:#fff;border:2px solid var(--borde);border-radius:26px;overflow:hidden;box-shadow:var(--sombra)}
+.hoja{position:relative;min-height:380px;padding:0 16px 18px;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='36' viewBox='0 0 120 36'%3E%3Cpath d='M0 18 Q15 4 30 18 T60 18 T90 18 T120 18' fill='none' stroke='%23F1EAFF' stroke-width='1.3'/%3E%3Cpath d='M0 27 Q15 13 30 27 T60 27 T90 27 T120 27' fill='none' stroke='%23F7F2FF' stroke-width='1'/%3E%3C/svg%3E")}
+.hoja:after{content:"⟭⟬";position:absolute;right:10px;bottom:-30px;font-size:150px;font-weight:800;color:#6B3FD0;opacity:.04;pointer-events:none}
 .hoja.va{animation:hojaVa .35s ease}
-@keyframes hojaVa{from{opacity:0;transform:translateX(18px) rotateY(-8deg)}to{opacity:1;transform:none}}
-.hoja h3{margin:0;color:var(--morado-osc);font-size:20px;display:flex;align-items:center;gap:8px}
-.hoja .como{color:var(--gris);font-size:13.5px;font-weight:600;margin:4px 0 14px}
-.hoja .pag{position:absolute;right:14px;bottom:10px;font-size:11px;font-weight:800;color:#C3B3E6;letter-spacing:.1em}
-.sellitos{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:24px 8px;justify-items:center;padding-bottom:26px}
+@keyframes hojaVa{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.cinta{display:flex;justify-content:space-between;align-items:center;margin:0 -16px 16px;padding:9px 16px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.18em;background:linear-gradient(140deg,#6B3FD0,#9B6BFF 55%,#E48BC6)}
+.hoja h3{margin:0;color:var(--morado-osc);font-size:20px;display:flex;align-items:center;gap:10px}
+.hoja h3 .ico{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:22px;color:#fff;background:linear-gradient(140deg,#9B6BFF,#FF8FC8);flex:none}
+.hoja .como{color:var(--gris);font-size:13.5px;font-weight:600;margin:6px 0 16px}
+.sellitos{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:24px 8px;justify-items:center;padding-bottom:10px}
 .sello{all:unset;cursor:pointer;width:96px;height:96px;border-radius:50%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;
-  border:2.5px dashed #D9CCF2;color:#B6A8D3;transition:transform .15s}
+  border:2px dashed #DCD0F4;color:#B3A5D4;background:#fff;transition:transform .15s;--tinta:#CDBFEA}
 .sello:focus-visible{outline:3px solid #7B4FD6;outline-offset:3px}
-.sello .em{font-size:28px;line-height:1;filter:grayscale(1);opacity:.35}
+.sello .em{font-size:30px;line-height:1;color:var(--tinta);display:block}
+.sello .em iconify-icon{display:block}
+.sello .emo{color:transparent;text-shadow:0 0 0 var(--tinta);font-size:26px}
 .sello .nm{font-size:9.5px;font-weight:800;line-height:1.15;text-transform:uppercase;letter-spacing:.03em;margin-top:4px;padding:0 9px}
 .sello .fe{font-size:8.5px;font-weight:800;letter-spacing:.08em;margin-top:2px;opacity:.85}
 .sello.r{border-radius:22px}
-.sello.si{--tinta:#7B4FD6;border:3px solid var(--tinta);color:var(--tinta);background:color-mix(in srgb,var(--tinta) 6%,transparent);
+.sello.si{border:3px solid var(--tinta);color:var(--tinta);background:color-mix(in srgb,var(--tinta) 5%,#fff);
   box-shadow:inset 0 0 0 3px #FFFDF8,inset 0 0 0 4.5px var(--tinta);transform:rotate(var(--giro));opacity:.93}
-.sello.si .em{filter:none;opacity:1}
 .sello.si:hover{transform:rotate(var(--giro)) scale(1.04)}
 .sello .x{position:absolute;top:-6px;right:-4px;background:var(--tinta);color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:2px 7px;box-shadow:0 2px 6px -2px #0004}
 .sello .de{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%) rotate(calc(var(--giro) * -1));white-space:nowrap;font-size:10.5px;font-weight:700;color:var(--gris);max-width:120px;overflow:hidden;text-overflow:ellipsis}
-.sello.puede:not(.si){border-color:#C9B4FF;color:#9C86D6}
-.sello.puede:not(.si) .em{opacity:.55}
+.sello.puede:not(.si){border-color:#C4AEF5;color:#9580CF;--tinta:#B9A3EE}
 .sello.estampa{animation:estampa .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes estampa{0%{transform:rotate(var(--giro)) scale(1.9);opacity:0}60%{transform:rotate(var(--giro)) scale(.92);opacity:1}100%{transform:rotate(var(--giro)) scale(1)}}
 .nav-hoja{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
@@ -96,6 +97,11 @@
 .hojita{background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px 18px 26px;max-height:86vh;overflow:auto;animation:sube .25s ease}
 @keyframes sube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .hojita h3{margin:0 0 4px;color:var(--morado-osc)}
+.tit-s{display:flex;align-items:center;gap:10px}
+.tit-s .em{width:42px;height:42px;border-radius:50%;border:2.5px solid #D6458F;color:#D6458F;display:grid;place-items:center;font-size:24px;flex:none;--tinta:#D6458F}
+.cariños button iconify-icon,.cariños button .emo{vertical-align:-3px;font-size:16px;margin-right:4px}
+.cariños button .emo{--tinta:#B0477F}
+.cariños button.on .emo{--tinta:#fff}
 .hojita p{color:var(--gris);margin:4px 0 14px;font-weight:600}
 .hojita .fila{display:flex;gap:8px}
 .hojita .fila .btn{flex:1}
@@ -296,12 +302,22 @@
   function fechaBonita(iso) { if (!iso) return ""; var p = iso.split("-").map(Number); return p[2] + " de " + MESES[p[1] - 1] + " de " + p[0]; }
   // ── Mi pasaporte: libreta con sellitos
   var TEMAS = [
-    { t: "Hitos", ico: "🌟", tinta: "#7B4FD6", como: "Salen solitos con tu historia en el grupo." },
-    { t: "Comunidad", ico: "💜", tinta: "#D6458F", como: "Te los dan las admins cuando participas en las actividades." },
-    { t: "Momentos ARMY", ico: "🎤", tinta: "#3E6FD6", como: "Toca un sellito para estamparlo tú misma." },
-    { t: "Viajes", ico: "✈️", tinta: "#1F9A84", como: "Toca un sellito para estamparlo tú misma." },
-    { t: "Cariño", ico: "💌", tinta: "#E0619F", como: "Te los regalan otras Señoras." }
+    { t: "Hitos", ico: "solar:medal-ribbons-star-bold-duotone", tinta: "#6B3FD0", como: "Salen solitos con tu historia en el grupo." },
+    { t: "Comunidad", ico: "solar:users-group-rounded-bold-duotone", tinta: "#D6458F", como: "Te los dan las admins cuando participas en las actividades." },
+    { t: "Momentos ARMY", ico: "solar:music-notes-bold-duotone", tinta: "#8B5CF6", como: "Toca un sellito para estamparlo tú misma." },
+    { t: "Viajes", ico: "solar:globus-bold-duotone", tinta: "#B0477F", como: "Toca un sellito para estamparlo tú misma." },
+    { t: "Cariño", ico: "solar:letter-bold-duotone", tinta: "#E0619F", como: "Te los regalan otras Señoras." }
   ];
+  // Ícono de cada sellito (los nuevos de la hoja usan su emoji, pintado del color de la tinta)
+  var ICONOS = { bienvenida: "heart", velitas: "cake", aniversario: "moon-stars", watch: "tv", stream: "headphones-round-sound", run: "running-round",
+    reunion: "cup-hot", virtual: "laptop-minimalistic", regalos: "gift", photocards: "gallery", trivia: "lightbulb-bolt", armyga: "crown-star",
+    concierto: "microphone-large", solista: "microphone-3", album: "vinyl-record", cine: "clapperboard-play", festa: "confetti",
+    corea: "flag", viaje: "airplane", persona: "users-group-two-rounded", otroestado: "map",
+    gracias: "letter", dia: "sun-2", reir: "emoji-funny-circle", apoyo: "hand-heart", porquesi: "hearts" };
+  function icono(s) {
+    var n = ICONOS[s.id] ? "solar:" + ICONOS[s.id] + "-bold-duotone" : (/^[a-z-]+:[a-z0-9-]+$/.test(s.e) ? s.e : "");
+    return n ? '<iconify-icon icon="' + n + '"></iconify-icon>' : '<span class="emo">' + esc(s.e) + "</span>";
+  }
   var hojaActual = 0, recienEstampado = "";
   function giro(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; return (h % 21) - 10; }
   function fechaCorta(iso) { if (!iso) return ""; var p = iso.split("-").map(Number); return p[2] + " " + MESES[p[1] - 1].slice(0, 3).toUpperCase() + " " + String(p[0]).slice(2); }
@@ -327,11 +343,11 @@
       var extra = "";
       if (T.t === "Cariño") extra = '<div class="regalar"><small>Te quedan <b>' + S.quedan + "</b> de " + S.alMes + " para regalar este mes</small>" +
         '<button class="btn btn-rosa" data-regalar="1"' + (S.quedan ? "" : " disabled") + '>💌 Regalar</button></div>';
-      hojas.push({ titulo: T.t, html: "<h3>" + T.ico + " " + esc(T.t) + '</h3><p class="como">' + T.como + "</p>" + extra +
+      hojas.push({ titulo: T.t, html: '<h3><span class="ico"><iconify-icon icon="' + T.ico + '"></iconify-icon></span>' + esc(T.t) + '</h3><p class="como">' + T.como + "</p>" + extra +
         '<div class="sellitos">' + lista.map(function (s, i) {
           var m = S.mios[s.id], cls = "sello" + (i % 3 === 1 ? " r" : "") + (m ? " si" : "") + (s.c === "Ella" ? " puede" : "") + (recienEstampado === s.id ? " estampa" : "");
           return '<button class="' + cls + '" data-s="' + esc(s.id) + '" style="--tinta:' + T.tinta + ";--giro:" + giro(s.id) + 'deg" aria-label="' + esc(s.n) + (m ? " (lo tienes)" : "") + '">' +
-            '<span class="em">' + esc(s.e) + '</span><span class="nm">' + esc(s.n) + "</span>" +
+            '<span class="em">' + icono(s) + '</span><span class="nm">' + esc(s.n) + "</span>" +
             (m ? '<span class="fe">' + fechaCorta(m.f) + "</span>" : "") +
             (m && m.n > 1 ? '<span class="x">×' + m.n + "</span>" : "") +
             (m && m.de && m.de.length ? '<span class="de">De: ' + esc(m.de.join(", ")) + "</span>" : "") + "</button>";
@@ -340,7 +356,7 @@
     hojaActual = Math.min(hojaActual, hojas.length - 1);
     $("pasaporte").innerHTML =
       '<div class="chips" id="chipsHoja">' + hojas.map(function (h, i) { return '<button data-h="' + i + '"' + (i === hojaActual ? ' class="on"' : "") + ">" + esc(h.titulo) + "</button>"; }).join("") + "</div>" +
-      '<div class="libreta"><div class="hoja va" id="hoja">' + hojas[hojaActual].html + '<span class="pag">PÁG. ' + (hojaActual + 1) + "</span></div></div>" +
+      '<div class="libreta"><div class="hoja va" id="hoja"><div class="cinta"><span>PURPLE PASSPORT ⟭⟬</span><span>' + (hojaActual ? "SELLOS" : "DATOS") + " · " + String(hojaActual + 1).padStart(2, "0") + "</span></div>" + hojas[hojaActual].html + "</div></div>" +
       '<div class="nav-hoja"><button id="hAnt" aria-label="Hoja anterior"' + (hojaActual ? "" : " disabled") + '>‹</button><span>' + (hojaActual + 1) + " de " + hojas.length + '</span><button id="hSig" aria-label="Hoja siguiente"' + (hojaActual < hojas.length - 1 ? "" : " disabled") + ">›</button></div>";
     recienEstampado = "";
     var ir = function (n) { hojaActual = n; pintarPasaporte(); };
@@ -371,7 +387,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("velo").hidden) cerrarHojita(); });
 
   function tocarSello(s, m) {
-    var t = "<h3>" + esc(s.e + " " + s.n) + "</h3>";
+    var t = '<h3 class="tit-s"><span class="em">' + icono(s) + "</span>" + esc(s.n) + "</h3>";
     if (s.c === "Ella") {
       if (!m) return hojita(t + "<p>¿Lo estampas en tu pasaporte?</p>" +
         '<div class="fila"><button class="btn btn-gris" data-cerrar="1">Todavía no</button><button class="btn btn-rosa" id="hEst">Estampar 🛂</button></div>'), $("hEst").onclick = function () { sellar(s, false, this); };
@@ -392,9 +408,9 @@
   var amigas = null;
   function abrirRegalo() {
     var S = datos.sellos, carinos = S.cat.filter(function (s) { return s.c === "Cariño"; }), elegida = null, sello = null;
-    hojita('<h3>💌 Regalar un sellito</h3><p>Te quedan ' + S.quedan + " este mes. Ella verá que se lo mandaste tú.</p>" +
+    hojita('<h3>Regalar un sellito 💌</h3><p>Te quedan ' + S.quedan + " este mes. Ella verá que se lo mandaste tú.</p>" +
       '<input class="buscar" id="rBus" placeholder="Busca a una Señora…" autocomplete="off"><div class="amigas" id="rLista"><p>Cargando…</p></div>' +
-      '<div class="cariños" id="rSel">' + carinos.map(function (s) { return '<button data-id="' + esc(s.id) + '">' + esc(s.e + " " + s.n) + "</button>"; }).join("") + "</div>" +
+      '<div class="cariños" id="rSel">' + carinos.map(function (s) { return '<button data-id="' + esc(s.id) + '">' + icono(s) + esc(s.n) + "</button>"; }).join("") + "</div>" +
       '<div class="fila"><button class="btn btn-gris" data-cerrar="1">Cancelar</button><button class="btn btn-rosa" id="rOk" disabled>Regalar 💌</button></div><p class="msg" id="rMsg"></p>');
     function listo() { $("rOk").disabled = !(elegida && sello); }
     function pintarLista() {
