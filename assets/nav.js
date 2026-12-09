@@ -4,6 +4,7 @@
     { nombre: "Inicio",      url: "/" },
     { nombre: "Juegos",      url: "/juegos/" },
     { nombre: "Actividades", url: "/actividades/" },
+    { nombre: "Reglas",      url: "/reglas/" },
     { nombre: "Cumpleaños",  url: "/#solo-senoras", privada: true },
     { nombre: "Mapa",        url: "/#solo-senoras", privada: true }
   ];
