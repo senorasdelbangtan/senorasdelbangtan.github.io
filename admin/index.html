@@ -29,7 +29,7 @@ input:focus{border-color:#B79BFF;background:#fff}
 .hola{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:4px 0 16px}
 .hola b{color:var(--morado-osc);font-size:18px}
 .mini{background:none;border:0;color:var(--morado);font:700 14px Manrope,sans-serif;cursor:pointer;padding:8px}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--lila-suave);padding:6px;border-radius:18px;position:sticky;top:64px;z-index:5}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--lila-suave);padding:6px;border-radius:18px;position:sticky;top:64px;z-index:5}
 .tabs button{border:0;background:none;border-radius:14px;padding:10px 4px;font:800 13px Manrope,sans-serif;color:var(--gris);cursor:pointer;line-height:1.2}
 .tabs button.on{background:#fff;color:var(--morado);box-shadow:0 2px 8px -2px #6b3fd044}
 .tabs .n{display:block;font-size:20px}
@@ -70,6 +70,18 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 .res small{display:block;color:var(--gris)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--morado-osc);color:#fff;font-weight:700;padding:12px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:50;max-width:90vw;text-align:center}
 .toast.ver{opacity:1;transform:translateX(-50%)}
+.sch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.sch button{border:2px solid var(--borde);background:#fff;border-radius:99px;padding:7px 11px;font:800 13px Manrope,sans-serif;color:var(--morado-txt);cursor:pointer}
+.sch button.on{background:var(--morado);border-color:var(--morado);color:#fff}
+.quienes{max-height:300px;overflow:auto;display:grid;gap:4px;margin:8px 0;padding:2px}
+.quienes label{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:#F8F4FF;font-weight:700;color:var(--morado-txt);cursor:pointer}
+.quienes label small{margin-left:auto;color:var(--gris);font-weight:600}
+.quienes input{width:18px;height:18px;accent-color:#6B3FD0}
+.conteo{counter-reset:c;display:grid;gap:4px;margin-top:8px}
+.conteo div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#fff;border:2px solid var(--borde);font-weight:700;color:var(--morado-txt)}
+.conteo div:before{counter-increment:c;content:counter(c);width:24px;text-align:center;color:var(--gris);font-weight:800}
+.conteo div:nth-child(1):before{content:"🥇"}.conteo div:nth-child(2):before{content:"🥈"}.conteo div:nth-child(3):before{content:"🥉"}
+.conteo b{margin-left:auto;color:#D6458F}
 @media (max-width:420px){.tabs button{font-size:11.5px}.tj .foto{width:72px;height:72px}}
 </style>
 </head>
@@ -96,6 +108,7 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
       <button data-t="revisar" class="on"><span class="n" id="nRevisar">·</span>Por revisar</button>
       <button data-t="espera"><span class="n" id="nEspera">·</span>En espera</button>
       <button data-t="nuevas"><span class="n" id="nNuevas">·</span>Bienvenidas</button>
+      <button data-t="sellitos"><span class="n">🛂</span>Sellitos</button>
       <button data-t="codigos"><span class="n">🔑</span>Códigos</button>
     </div>
     <div class="lista" id="lista"></div>
@@ -163,6 +176,7 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 
   function pintar() {
     if (tab === "codigos") return pintarCodigos();
+    if (tab === "sellitos") return pintarSellitos();
     var l = datos[tab] || [];
     if (!l.length) {
       var txt = { revisar: ["Todo al día", "No hay pasaportes por revisar."], espera: ["Nadie en espera", "Aquí aparecen las que pongan en lista de espera."], nuevas: ["Sin bienvenidas pendientes", "Aquí aparecen las confirmadas de los últimos 30 días."] }[tab];
@@ -258,6 +272,46 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
       }).catch(function (e) { b.textContent = "🔑 Nuevo"; aviso(e.message); });
     });
     setTimeout(function () { $("buscar").focus(); }, 50);
+  }
+
+  // ── Sellitos: dar sellitos de comunidad y ver el conteo del año
+  var sell = null, sellElegido = "", sellQuienes = {};
+  function pintarSellitos(recargar) {
+    if (!sell || recargar) {
+      $("lista").innerHTML = '<p class="vacio">Cargando sellitos… 🛂</p>';
+      return api({ accion: "admin_sellitos" }).then(function (r) { sell = r; pintarSellitos(); }).catch(function (e) { $("lista").innerHTML = '<p class="vacio">' + esc(e.message) + "</p>"; });
+    }
+    var n = Object.keys(sellQuienes).length;
+    $("lista").innerHTML =
+      '<div class="caja"><label class="lbl" style="margin-top:0">1. ¿Qué sellito damos?</label><div class="sch" id="sCat">' +
+        sell.cat.map(function (c) { return '<button data-id="' + esc(c.id) + '"' + (sellElegido === c.id ? ' class="on"' : "") + ">" + esc(c.e + " " + c.n) + "</button>"; }).join("") + "</div>" +
+      '<label class="lbl" for="sBus">2. ¿A quiénes?</label><input type="search" id="sBus" placeholder="Busca por nombre o número" autocomplete="off">' +
+      '<div class="quienes" id="sQuienes"></div>' +
+      '<button class="btn btn-rosa ancho" id="sDar"' + (sellElegido && n ? "" : " disabled") + ">🛂 Dar sellito" + (n ? " a " + n : "") + "</button>" +
+      '<p class="tip">Para agregar sellitos nuevos, escribe una fila en la pestaña "Sellitos" de la hoja.</p></div>' +
+      '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">🏆 Conteo ' + sell.anio + "</label>" +
+      '<p class="tip" style="margin-top:0">Cuentan los de comunidad, los de cariño que reciben y los automáticos. Las Señoras no ven esta lista.</p>' +
+      '<div class="conteo" id="sConteo">' + sell.senoras.filter(function (s) { return s.n > 0; }).slice(0, 15).map(function (s) {
+        return "<div>" + esc(s.apodo) + ' <small style="color:var(--gris);font-weight:600">' + esc(s.num) + "</small><b>" + s.n + "</b></div>";
+      }).join("") + "</div></div>";
+    function lista() {
+      var q = $("sBus").value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      $("sQuienes").innerHTML = sell.senoras.filter(function (s) { return (s.nombre + " " + s.num).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").indexOf(q) > -1; })
+        .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, "es"); })
+        .map(function (s) { return '<label><input type="checkbox" value="' + esc(s.num) + '"' + (sellQuienes[s.num] ? " checked" : "") + ">" + esc(s.nombre) + "<small>" + esc(s.num) + "</small></label>"; }).join("");
+    }
+    function boton() { var k = Object.keys(sellQuienes).length; $("sDar").disabled = !(sellElegido && k); $("sDar").textContent = "🛂 Dar sellito" + (k ? " a " + k : ""); }
+    lista();
+    $("sBus").addEventListener("input", lista);
+    $("sCat").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; sellElegido = b.dataset.id; [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); }); boton(); });
+    $("sQuienes").addEventListener("change", function (e) { if (e.target.checked) sellQuienes[e.target.value] = true; else delete sellQuienes[e.target.value]; boton(); });
+    $("sDar").addEventListener("click", function () {
+      var b = this, nums = Object.keys(sellQuienes);
+      b.disabled = true; b.textContent = "Dando sellitos…";
+      api({ accion: "admin_dar_sellito", id: sellElegido, nums: nums }).then(function (r) {
+        aviso("Listo: " + r.sellito + " a " + r.n + " 💜"); sellQuienes = {}; pintarSellitos(true);
+      }).catch(function (e) { aviso(e.message); boton(); });
+    });
   }
 
   if (token && Number(token.split(".")[1]) > Date.now()) mostrarPanel(); else { salir(); }
