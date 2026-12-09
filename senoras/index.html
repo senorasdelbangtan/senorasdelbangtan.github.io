@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Fredoka:wght@500;600&family=Gochi+Hand&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 <style>
 .sen{max-width:760px}
@@ -35,7 +35,8 @@
 .rincon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .rincon a{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:#fff;border:2px solid var(--borde);border-radius:24px;padding:18px 16px;box-shadow:var(--sombra);transition:transform .15s ease,border-color .15s ease}
 .rincon a:hover{transform:translateY(-2px);border-color:#B79BFF}
-.rincon .ico{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:26px;color:#fff;background:linear-gradient(140deg,#9B6BFF,#FF8FC8)}
+.rincon .ico{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:25px;color:#7A4BCB;background:#F1E9FF}
+.rincon a:nth-child(even) .ico{color:#D2649F;background:#FDEBF4}
 .rincon b{color:var(--morado-osc);font-size:18px}
 .rincon small{color:var(--gris);font-weight:600;font-size:13.5px;line-height:1.35}
 @media (max-width:420px){.rincon{gap:10px}.rincon a{padding:14px 12px}.rincon b{font-size:16px}}
@@ -56,39 +57,49 @@
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:2px solid var(--borde);background:#fff;color:var(--gris);border-radius:99px;padding:6px 12px;font:800 13px Manrope,sans-serif;cursor:pointer}
 .chips button.on{background:var(--morado);border-color:var(--morado);color:#fff}
-.libreta{background:#fff;border:2px solid var(--borde);border-radius:26px;overflow:hidden;box-shadow:var(--sombra)}
-.hoja{position:relative;min-height:380px;padding:0 16px 18px;
-  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='36' viewBox='0 0 120 36'%3E%3Cpath d='M0 18 Q15 4 30 18 T60 18 T90 18 T120 18' fill='none' stroke='%23F1EAFF' stroke-width='1.3'/%3E%3Cpath d='M0 27 Q15 13 30 27 T60 27 T90 27 T120 27' fill='none' stroke='%23F7F2FF' stroke-width='1'/%3E%3C/svg%3E")}
-.hoja:after{content:"⟭⟬";position:absolute;right:10px;bottom:-30px;font-size:150px;font-weight:800;color:#6B3FD0;opacity:.04;pointer-events:none}
+.libreta{border:4px solid #fff;border-radius:26px;overflow:hidden;box-shadow:0 16px 30px -20px #5b2fc0;font-family:Fredoka,Manrope,sans-serif}
+.hoja{position:relative;min-height:400px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='44' viewBox='0 0 160 44'%3E%3Cpath d='M0 22 Q20 6 40 22 T80 22 T120 22 T160 22' fill='none' stroke='%23DCCCFA' stroke-width='1.2' opacity='.8'/%3E%3C/svg%3E"),linear-gradient(170deg,#ECE2FF,#F2E6FB 55%,#F8E5F1)}
 .hoja.va{animation:hojaVa .35s ease}
 @keyframes hojaVa{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-.cinta{display:flex;justify-content:space-between;align-items:center;margin:0 -16px 16px;padding:9px 16px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.18em;background:linear-gradient(140deg,#6B3FD0,#9B6BFF 55%,#E48BC6)}
-.hoja h3{margin:0;color:var(--morado-osc);font-size:20px;display:flex;align-items:center;gap:10px}
-.hoja h3 .ico{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:22px;color:#fff;background:linear-gradient(140deg,#9B6BFF,#FF8FC8);flex:none}
-.hoja .como{color:var(--gris);font-size:13.5px;font-weight:600;margin:6px 0 16px}
-.sellitos{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:24px 8px;justify-items:center;padding-bottom:10px}
-.sello{all:unset;cursor:pointer;width:96px;height:96px;border-radius:50%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;
-  border:2px dashed #DCD0F4;color:#B3A5D4;background:#fff;transition:transform .15s;--tinta:#CDBFEA}
+.chispa{position:absolute;color:#fff;font-size:14px;pointer-events:none;text-shadow:0 0 6px #fff}
+.cinta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px 16px;background:#7A4BCB;color:#fff;border-radius:0 0 22px 22px / 0 0 10px 10px}
+.cinta b{display:block;font-size:20px;font-weight:600;letter-spacing:.06em;line-height:1.1}
+.cinta small{display:block;font-size:11px;font-weight:500;opacity:.85;letter-spacing:.04em}
+.cinta .pg{text-align:right}.cinta .pg small{font-size:9.5px;letter-spacing:.14em}.cinta .pg b{font-size:18px}
+.cuerpo{padding:16px 16px 12px;position:relative}
+.etq{margin:0;font-size:12px;font-weight:600;letter-spacing:.16em;color:#7A4BCB;text-transform:uppercase}
+.etq span{color:#B9A6E8;margin-left:8px}
+.hoja .como{color:#8A73C4;font-size:13.5px;font-weight:500;margin:4px 0 16px}
+.mrz{background:#ffffffa6;color:#B3A0E6;font:600 11.5px/1.5 "Courier New",monospace;letter-spacing:.12em;padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.sellitos{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:26px 8px;justify-items:center;align-items:center;padding:4px 0 12px}
+.hoja .datos .dato{background:none;border:0;padding:0}
+.hoja .datos .dato small{color:#7A4BCB;font-size:10.5px;letter-spacing:.14em;font-weight:600}
+.hoja .datos .dato b{display:block;background:#fff;border-radius:99px;padding:7px 14px;margin-top:3px;font-weight:600;color:#3D2470;box-shadow:0 2px 8px -4px #7a4bcb66}
+.sello{all:unset;cursor:pointer;width:104px;height:104px;border-radius:50%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;
+  font-family:Fredoka,Manrope,sans-serif;border:2px dashed #CDBBF3;background:#ffffff59;color:#B5A2E4;transition:transform .15s;--tinta:#C4B1EE}
+.sello.r{border-radius:16px;width:116px;height:84px}
 .sello:focus-visible{outline:3px solid #7B4FD6;outline-offset:3px}
-.sello .em{font-size:30px;line-height:1;color:var(--tinta);display:block}
+.sello .em{font-size:26px;line-height:1;color:var(--tinta);display:block}
 .sello .em iconify-icon{display:block}
-.sello .emo{color:transparent;text-shadow:0 0 0 var(--tinta);font-size:26px}
-.sello .nm{font-size:9.5px;font-weight:800;line-height:1.15;text-transform:uppercase;letter-spacing:.03em;margin-top:4px;padding:0 9px}
-.sello .fe{font-size:8.5px;font-weight:800;letter-spacing:.08em;margin-top:2px;opacity:.85}
-.sello.r{border-radius:22px}
-.sello.si{border:3px solid var(--tinta);color:var(--tinta);background:color-mix(in srgb,var(--tinta) 5%,#fff);
-  box-shadow:inset 0 0 0 3px #FFFDF8,inset 0 0 0 4.5px var(--tinta);transform:rotate(var(--giro));opacity:.93}
-.sello.si:hover{transform:rotate(var(--giro)) scale(1.04)}
-.sello .x{position:absolute;top:-6px;right:-4px;background:var(--tinta);color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:2px 7px;box-shadow:0 2px 6px -2px #0004}
-.sello .de{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%) rotate(calc(var(--giro) * -1));white-space:nowrap;font-size:10.5px;font-weight:700;color:var(--gris);max-width:120px;overflow:hidden;text-overflow:ellipsis}
-.sello.puede:not(.si){border-color:#C4AEF5;color:#9580CF;--tinta:#B9A3EE}
+.sello .emo{color:transparent;text-shadow:0 0 0 var(--tinta);font-size:24px}
+.sello .nm{font-size:10px;font-weight:600;line-height:1.15;text-transform:uppercase;letter-spacing:.05em;margin-top:4px;padding:0 10px}
+.sello .fe{font-size:9px;font-weight:600;letter-spacing:.14em;margin-top:2px}
+.sello.si{border:3px solid var(--tinta);background:#ffffffc9;color:var(--tinta);transform:rotate(var(--giro));box-shadow:0 6px 14px -10px var(--tinta)}
+.sello.si:before{content:"";position:absolute;inset:5px;border:1.5px dotted var(--tinta);border-radius:inherit;opacity:.8;pointer-events:none}
+.sello.si:after{content:"✦";position:absolute;top:-4px;left:6px;font-size:13px;color:var(--tinta)}
+.sello.si:hover{transform:rotate(var(--giro)) scale(1.05)}
+.sello .x{position:absolute;top:-8px;right:-6px;background:var(--tinta);color:#fff;border-radius:99px;font-size:11px;font-weight:600;padding:2px 8px;box-shadow:0 2px 6px -2px #0004}
+.sello .de{position:absolute;bottom:-19px;left:50%;transform:translateX(-50%) rotate(calc(var(--giro) * -1));white-space:nowrap;font-size:11px;font-weight:600;color:#8A73C4;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.sello.puede:not(.si){border-color:#E9AACF;color:#D88AB6;--tinta:#E9AACF}
+.sello.puede:not(.si):after{content:"toca para sellar";position:absolute;bottom:-17px;font-size:9.5px;font-weight:600;color:#D88AB6;white-space:nowrap}
 .sello.estampa{animation:estampa .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes estampa{0%{transform:rotate(var(--giro)) scale(1.9);opacity:0}60%{transform:rotate(var(--giro)) scale(.92);opacity:1}100%{transform:rotate(var(--giro)) scale(1)}}
 .nav-hoja{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
 .nav-hoja button{border:0;background:#fff;color:var(--morado);width:44px;height:44px;border-radius:50%;font:800 20px Manrope,sans-serif;cursor:pointer;box-shadow:var(--sombra)}
 .nav-hoja button:disabled{opacity:.35;cursor:default}
 .nav-hoja span{font-weight:800;color:var(--gris);font-size:13px}
-.regalar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF0F7;border:2px dashed #FFADD6;border-radius:16px;padding:10px 12px;margin:-4px 0 16px}
+.regalar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffffb3;border:2px dashed #E9AACF;border-radius:16px;padding:10px 12px;margin:-4px 0 20px;font-family:Manrope,sans-serif}
 .regalar small{color:#B0477F;font-weight:700}
 .regalar .btn{padding:8px 14px;font-size:13px;white-space:nowrap;flex:none}
 /* Hojita de abajo (confirmar / regalar) */
@@ -302,11 +313,11 @@
   function fechaBonita(iso) { if (!iso) return ""; var p = iso.split("-").map(Number); return p[2] + " de " + MESES[p[1] - 1] + " de " + p[0]; }
   // ── Mi pasaporte: libreta con sellitos
   var TEMAS = [
-    { t: "Hitos", ico: "solar:medal-ribbons-star-bold-duotone", tinta: "#6B3FD0", como: "Salen solitos con tu historia en el grupo." },
-    { t: "Comunidad", ico: "solar:users-group-rounded-bold-duotone", tinta: "#D6458F", como: "Te los dan las admins cuando participas en las actividades." },
-    { t: "Momentos ARMY", ico: "solar:music-notes-bold-duotone", tinta: "#8B5CF6", como: "Toca un sellito para estamparlo tú misma." },
-    { t: "Viajes", ico: "solar:globus-bold-duotone", tinta: "#B0477F", como: "Toca un sellito para estamparlo tú misma." },
-    { t: "Cariño", ico: "solar:letter-bold-duotone", tinta: "#E0619F", como: "Te los regalan otras Señoras." }
+    { t: "Hitos", en: "Milestones", mrz: "HITOS", como: "Salen solitos con tu historia en el grupo." },
+    { t: "Comunidad", en: "Community", mrz: "COMUNIDAD", como: "Te los dan las admins cuando participas en las actividades." },
+    { t: "Momentos ARMY", en: "ARMY moments", mrz: "MOMENTOS<ARMY", como: "Toca un sellito para estamparlo tú misma." },
+    { t: "Viajes", en: "Travels", mrz: "VIAJES", como: "Toca un sellito para estamparlo tú misma." },
+    { t: "Cariño", en: "With love", mrz: "CARINO", como: "Te los regalan otras Señoras." }
   ];
   // Ícono de cada sellito (los nuevos de la hoja usan su emoji, pintado del color de la tinta)
   var ICONOS = { bienvenida: "heart", velitas: "cake", aniversario: "moon-stars", watch: "tv", stream: "headphones-round-sound", run: "running-round",
@@ -315,7 +326,7 @@
     corea: "flag", viaje: "airplane", persona: "users-group-two-rounded", otroestado: "map",
     gracias: "letter", dia: "sun-2", reir: "emoji-funny-circle", apoyo: "hand-heart", porquesi: "hearts" };
   function icono(s) {
-    var n = ICONOS[s.id] ? "solar:" + ICONOS[s.id] + "-bold-duotone" : (/^[a-z-]+:[a-z0-9-]+$/.test(s.e) ? s.e : "");
+    var n = ICONOS[s.id] ? "solar:" + ICONOS[s.id] + "-bold" : (/^[a-z-]+:[a-z0-9-]+$/.test(s.e) ? s.e : "");
     return n ? '<iconify-icon icon="' + n + '"></iconify-icon>' : '<span class="emo">' + esc(s.e) + "</span>";
   }
   var hojaActual = 0, recienEstampado = "";
@@ -326,27 +337,28 @@
     var nac = p.nac ? p.nac.split("-").map(Number) : null;
     function dato(t, v) { return v ? '<div class="dato"><small>' + t + "</small><b>" + esc(v) + "</b></div>" : ""; }
     var total = Object.keys(S.mios || {}).reduce(function (s, k) { return s + S.mios[k].n; }, 0);
-    var hojas = [{ titulo: "Mis datos", html:
+    var hojas = [{ titulo: "Mis datos", mrz: "DATOS", html: '<p class="etq" style="margin-bottom:12px">Página de datos<span>Data page</span></p>' +
       '<div class="pasa"><div class="tit">PURPLE PASSPORT</div><div class="numero">' + esc(p.numero || "") + '</div><div class="quien">' + esc(p.nombre || datos.nombre) + "</div></div>" +
       '<div class="datos">' +
-        dato("Vive en", [p.ciudad, p.estado].filter(Boolean).join(", ")) +
-        dato("Tu bias", p.bias) +
-        dato("Cumpleaños", nac ? nac[1] + " de " + MESES[nac[0] - 1] : "") +
-        dato("ARMY desde", p.army) +
-        dato("Señora desde", fechaBonita(p.desde)) +
-        dato("Sellitos", total + " 🛂") +
+        dato("Vive en · City", [p.ciudad, p.estado].filter(Boolean).join(", ")) +
+        dato("Tu bias · Bias", p.bias) +
+        dato("Cumpleaños · Birthday", nac ? nac[1] + " de " + MESES[nac[0] - 1] : "") +
+        dato("ARMY desde · Since", p.army) +
+        dato("Señora desde · Member", fechaBonita(p.desde)) +
+        dato("Sellitos · Stamps", String(total)) +
       "</div>" +
-      '<p class="ayuda" style="text-align:center">Pasa la hoja para ver tus sellitos ✈️ · ¿Algún dato no está bien? Escríbele a una admin.</p>' }];
+      '<p class="ayuda" style="text-align:center;font-family:Manrope,sans-serif">Pasa la hoja para ver tus sellitos ✈️ · ¿Algún dato no está bien? Escríbele a una admin.</p>' }];
     TEMAS.forEach(function (T) {
       var lista = S.cat.filter(function (s) { return s.t === T.t; });
       if (!lista.length) return;
       var extra = "";
       if (T.t === "Cariño") extra = '<div class="regalar"><small>Te quedan <b>' + S.quedan + "</b> de " + S.alMes + " para regalar este mes</small>" +
         '<button class="btn btn-rosa" data-regalar="1"' + (S.quedan ? "" : " disabled") + '>💌 Regalar</button></div>';
-      hojas.push({ titulo: T.t, html: '<h3><span class="ico"><iconify-icon icon="' + T.ico + '"></iconify-icon></span>' + esc(T.t) + '</h3><p class="como">' + T.como + "</p>" + extra +
+      hojas.push({ titulo: T.t, mrz: T.mrz, html: '<p class="etq">' + esc(T.t) + "<span>" + esc(T.en) + '</span></p><p class="como">' + T.como + "</p>" + extra +
         '<div class="sellitos">' + lista.map(function (s, i) {
           var m = S.mios[s.id], cls = "sello" + (i % 3 === 1 ? " r" : "") + (m ? " si" : "") + (s.c === "Ella" ? " puede" : "") + (recienEstampado === s.id ? " estampa" : "");
-          return '<button class="' + cls + '" data-s="' + esc(s.id) + '" style="--tinta:' + T.tinta + ";--giro:" + giro(s.id) + 'deg" aria-label="' + esc(s.n) + (m ? " (lo tienes)" : "") + '">' +
+          var tinta = m ? (i % 2 ? "#D2649F" : "#7A4BCB") : "";
+          return '<button class="' + cls + '" data-s="' + esc(s.id) + '" style="' + (tinta ? "--tinta:" + tinta + ";" : "") + "--giro:" + giro(s.id) + 'deg" aria-label="' + esc(s.n) + (m ? " (lo tienes)" : "") + '">' +
             '<span class="em">' + icono(s) + '</span><span class="nm">' + esc(s.n) + "</span>" +
             (m ? '<span class="fe">' + fechaCorta(m.f) + "</span>" : "") +
             (m && m.n > 1 ? '<span class="x">×' + m.n + "</span>" : "") +
@@ -356,7 +368,10 @@
     hojaActual = Math.min(hojaActual, hojas.length - 1);
     $("pasaporte").innerHTML =
       '<div class="chips" id="chipsHoja">' + hojas.map(function (h, i) { return '<button data-h="' + i + '"' + (i === hojaActual ? ' class="on"' : "") + ">" + esc(h.titulo) + "</button>"; }).join("") + "</div>" +
-      '<div class="libreta"><div class="hoja va" id="hoja"><div class="cinta"><span>PURPLE PASSPORT ⟭⟬</span><span>' + (hojaActual ? "SELLOS" : "DATOS") + " · " + String(hojaActual + 1).padStart(2, "0") + "</span></div>" + hojas[hojaActual].html + "</div></div>" +
+      '<div class="libreta"><div class="hoja va" id="hoja"><div class="cinta"><div><b>PURPLE PASSPORT</b><small>Señoras del Bangtan · ' + (hojaActual ? "Sellos" : "Datos") + '</small></div><div class="pg"><small>PÁGINA · PAGE</small><b>' + String(hojaActual + 1).padStart(2, "0") + "</b></div></div>" +
+        '<span class="chispa" style="top:74px;right:22px">✦</span><span class="chispa" style="top:46%;left:10px;font-size:11px">✦</span><span class="chispa" style="bottom:52px;right:38%">✦</span>' +
+        '<div class="cuerpo">' + hojas[hojaActual].html + "</div>" +
+        '<div class="mrz">P&lt;SDB&lt;' + hojas[hojaActual].mrz + "&lt;&lt;SENORAS&lt;DEL&lt;BANGTAN" + "&lt;".repeat(30) + "<br>PURPLE&lt;PASSPORT&lt;&lt;MEX&lt;&lt;&lt;&lt;&lt;BORAHAE" + "&lt;".repeat(30) + "</div></div></div>" +
       '<div class="nav-hoja"><button id="hAnt" aria-label="Hoja anterior"' + (hojaActual ? "" : " disabled") + '>‹</button><span>' + (hojaActual + 1) + " de " + hojas.length + '</span><button id="hSig" aria-label="Hoja siguiente"' + (hojaActual < hojas.length - 1 ? "" : " disabled") + ">›</button></div>";
     recienEstampado = "";
     var ir = function (n) { hojaActual = n; pintarPasaporte(); };
