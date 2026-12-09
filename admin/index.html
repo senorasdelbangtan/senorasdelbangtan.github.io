@@ -108,7 +108,6 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 <script>
 (function () {
   var API = "https://script.google.com/macros/s/AKfycbwS2jiRH7rA9ByFu061PkMK0paV94_g5f9YiYh3wHj6yB-G0U7rYLn83CYAbh0ufhM/exec"; // PRUEBA: cambiar por la del archivo real
-  var ADMINS = ["Nataly", "Tanya", "May", "Shelsea"];
   var $ = function (id) { return document.getElementById(id); };
   var datos = { revisar: [], espera: [], nuevas: [] }, tab = "revisar", token = "";
   try { token = localStorage.getItem("sdb_admin") || ""; } catch (e) {}
@@ -123,7 +122,11 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
   }
 
   // ── Entrar
-  $("quien").innerHTML = ADMINS.map(function (a) { return '<label><input type="radio" name="quien" value="' + a + '"><span>' + a + "</span></label>"; }).join("");
+  // Los nombres salen de la pestaña oculta "Admins" de la hoja
+  $("quien").innerHTML = '<span class="tip">Cargando…</span>';
+  api({ accion: "admin_nombres" }).then(function (r) {
+    $("quien").innerHTML = r.nombres.map(function (a) { return '<label><input type="radio" name="quien" value="' + esc(a) + '"><span>' + esc(a) + "</span></label>"; }).join("");
+  }).catch(function () { $("quien").innerHTML = '<span class="tip">No pude cargar los nombres. Recarga la página.</span>'; });
   $("codigo").addEventListener("input", function () { this.value = this.value.replace(/\D/g, ""); });
   $("codigo").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btnEntrar").click(); });
   $("btnEntrar").addEventListener("click", function () {
