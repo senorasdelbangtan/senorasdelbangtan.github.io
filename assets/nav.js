@@ -71,7 +71,7 @@
       android: "<li>Toca <b>Instalar</b> aquí abajo.</li><li>Si no sale, abre el menú <b>⋮</b> de Chrome.</li><li>Elige <b>“Instalar app”</b> o <b>“Agregar a pantalla principal”</b>.</li><li>¡Listo! 💜</li>"
     };
     cont.innerHTML =
-      '<div class="app-tarjeta"><div class="app-cab"><img src="/assets/app/apple-touch-icon.png" alt=""><div><b>Instala la app de Señoras del Bangtan</b>' +
+      '<div class="app-tarjeta"><div class="app-cab"><img class="app-masc" src="/assets/mascota/celular.webp" alt=""><div><b>Instala la app de Señoras del Bangtan</b>' +
       "<small>Tenla en tu pantalla de inicio y entra a Nuestro rincón con un toque.</small></div></div>" +
       '<div class="app-tabs"><button data-so="ios">iPhone</button><button data-so="android">Android</button></div>' +
       '<ol class="app-pasos"></ol>' +

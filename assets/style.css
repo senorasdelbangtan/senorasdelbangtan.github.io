@@ -150,3 +150,4 @@ iconify-icon{display:inline-block;width:1em;height:1em;vertical-align:-.15em;col
 /* Enlace al panel de admins, discreto al final del menú */
 .menu .admins a{color:var(--gris);font-weight:600}
 @media (max-width:760px){.menu li.admins{border-top:2px dashed var(--borde);margin-top:4px;padding-top:4px}.menu .admins a{font-size:13.5px}}
+.app-cab img.app-masc{width:auto;height:110px;border-radius:0;box-shadow:none}
