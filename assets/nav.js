@@ -63,7 +63,8 @@
   function tarjetaApp() {
     var cont = document.getElementById("instalarApp");
     if (!cont || esApp) return;
-    try { if (localStorage.getItem("sdb_app_visto")) return; } catch (e) {}
+    // Si tocó "Ahora no", se le vuelve a ofrecer a las 24 horas
+    try { if (Date.now() - Number(localStorage.getItem("sdb_app_visto") || 0) < 864e5) return; } catch (e) {}
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     var pasos = {
       ios: "<li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadrito con la flecha ⬆️).</li><li>Elige <b>“Agregar a inicio”</b>.</li><li>Toca <b>Agregar</b> y listo 💜</li>",
@@ -88,7 +89,7 @@
       pedido.userChoice.then(function () { pedido = null; cont.innerHTML = ""; });
     };
     document.getElementById("appListo").onclick = function () {
-      try { localStorage.setItem("sdb_app_visto", "1"); } catch (e) {}
+      try { localStorage.setItem("sdb_app_visto", String(Date.now())); } catch (e) {}
       cont.innerHTML = "";
     };
   }
