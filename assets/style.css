@@ -99,6 +99,8 @@ a.juego:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 2px 0 #E4D8
 /* Pie */
 footer{text-align:center;padding:26px 18px 34px;color:#8a7aa8;font-size:13px}
 footer .sym{color:var(--morado);font-weight:700}
+footer .pie-sdb{display:block;font-weight:800;font-size:15px;color:#6B3FD0}
+footer .pie-miia{display:block;margin-top:4px;font-size:12px;font-weight:600}
 
 @media (max-width:560px){
   .rejilla{grid-template-columns:1fr 1fr;gap:12px}
