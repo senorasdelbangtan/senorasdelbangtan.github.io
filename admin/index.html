@@ -106,8 +106,6 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 
   <!-- Entrar -->
   <section class="caja" id="entrar" hidden>
-    <span class="lbl">¿Quién eres?</span>
-    <div class="chips" id="quien"></div>
     <label class="lbl" for="codigo">Tu código de admin</label>
     <input type="password" id="codigo" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="current-password">
     <button class="btn btn-rosa ancho" id="btnEntrar"><iconify-icon icon="solar:login-3-bold"></iconify-icon> Entrar</button>
@@ -149,20 +147,14 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
   }
 
   // ── Entrar
-  // Los nombres salen de la pestaña oculta "Admins" de la hoja
-  $("quien").innerHTML = '<span class="tip">Cargando…</span>';
-  api({ accion: "admin_nombres" }).then(function (r) {
-    $("quien").innerHTML = r.nombres.map(function (a) { return '<label><input type="radio" name="quien" value="' + esc(a) + '"><span>' + esc(a) + "</span></label>"; }).join("");
-  }).catch(function () { $("quien").innerHTML = '<span class="tip">No pude cargar los nombres. Recarga la página.</span>'; });
+  // Entran solo con su código: el código dice quién es (no se muestran los nombres de las admins)
   $("codigo").addEventListener("input", function () { this.value = this.value.replace(/\D/g, ""); });
   $("codigo").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btnEntrar").click(); });
   $("btnEntrar").addEventListener("click", function () {
-    var q = document.querySelector('input[name="quien"]:checked');
-    if (!q) return ($("msgEntrar").textContent = "Elige tu nombre 💜");
     if ($("codigo").value.length !== 6) return ($("msgEntrar").textContent = "Tu código tiene 6 números.");
     $("msgEntrar").textContent = ""; this.classList.add("cargando");
     var b = this;
-    api({ accion: "admin_entrar", admin: q.value, codigo: $("codigo").value })
+    api({ accion: "admin_entrar", codigo: $("codigo").value })
       .then(function (r) { token = r.token; try { localStorage.setItem("sdb_admin", token); } catch (e) {} $("codigo").value = ""; mostrarPanel(); })
       .catch(function (e) { $("msgEntrar").textContent = e.message; })
       .then(function () { b.classList.remove("cargando"); });
