@@ -2,9 +2,9 @@
 (function () {
   var PAGINAS = [
     { nombre: "Inicio",      url: "/" },
-    { nombre: "Juegos",      url: "/juegos/" },
     { nombre: "Actividades", url: "/actividades/" },
     { nombre: "Reglas",      url: "/reglas/" },
+    { nombre: "Juegos",      url: "/juegos/" },
     { nombre: "Nuestro rincón", url: "/senoras/", privada: true }
   ];
 
@@ -39,6 +39,6 @@
   menu.addEventListener("click", function () { menu.classList.remove("abierto"); });
 
   var footer = document.createElement("footer");
-  footer.innerHTML = 'Hecho con 💜 por y para las Señoras del Bangtan <span class="sym">⟭⟬</span> · Borahae';
+  footer.innerHTML = '<span class="pie-sdb">Señoras del Bangtan <span class="sym">⟭⟬</span></span><span class="pie-miia">Hecho con 💜 por Miia</span>';
   document.body.append(footer);
 })();
