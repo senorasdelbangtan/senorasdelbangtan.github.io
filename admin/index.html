@@ -61,6 +61,8 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 .btn-wa iconify-icon{color:#fff}
 .hecha{margin-top:12px;padding:12px;border-radius:16px;background:#F1FBF5;border:2px dashed #9BDDB5;color:#1E7946;font-weight:700;font-size:14px}
 .hecha .acc{margin-top:10px}
+.enviada{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:99px;background:#fff;border:2px solid #9BDDB5;color:#1E7946;font-size:13px;font-weight:800}
+.hecha .tip{color:#2E6B48}
 .tip{font-size:13px;color:var(--gris);margin:8px 0 0;font-weight:600}
 .cargando{opacity:.55;pointer-events:none}
 .codigo{font-size:40px;font-weight:800;letter-spacing:8px;color:var(--morado);text-align:center;margin:6px 0}
@@ -184,7 +186,7 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
     if (tab === "sellitos") return pintarSellitos();
     var l = datos[tab] || [];
     if (!l.length) {
-      var txt = { revisar: ["Todo al día", "No hay pasaportes por revisar."], espera: ["Nadie en espera", "Aquí aparecen las que pongan en lista de espera."], nuevas: ["Sin bienvenidas pendientes", "Aquí aparecen las confirmadas de los últimos 30 días."] }[tab];
+      var txt = { revisar: ["Todo al día", "No hay pasaportes por revisar."], espera: ["Nadie en espera", "Aquí aparecen las que pongan en lista de espera."], nuevas: ["Sin bienvenidas pendientes", "Aquí aparecen las confirmadas: se quedan hasta que les mandes su bienvenida, y luego 30 días más."] }[tab];
       $("lista").innerHTML = '<p class="vacio"><span class="g">' + txt[0] + " 💜</span>" + txt[1] + "</p>";
       return;
     }
@@ -214,13 +216,26 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
   function hecha(t) {
     return '<div class="hecha">✅ Confirmada' + (t.revisado ? " por " + esc(t.revisado) : "") + (t.numero ? " · " + esc(t.numero) : "") +
       '<div class="acc">' +
-      '<a class="btn btn-wa" href="' + esc(t.bienvenida) + '" target="_blank" rel="noopener"><iconify-icon icon="solar:chat-round-dots-bold"></iconify-icon> Mandar bienvenida</a>' +
+      '<a class="btn btn-wa" data-enviar href="' + esc(t.bienvenida) + '" target="_blank" rel="noopener"><iconify-icon icon="solar:chat-round-dots-bold"></iconify-icon> ' + (t.enviada ? "Mandar otra vez" : "Mandar bienvenida") + '</a>' +
       '<button class="btn btn-claro" data-copiar="' + esc(t.presentacion) + '"><iconify-icon icon="solar:copy-bold-duotone"></iconify-icon> Copiar presentación</button></div>' +
-      '<p class="tip">1. Mándale la bienvenida. 2. Aprueba su solicitud en la comunidad. 3. Pega la presentación en el General y vuelve a etiquetarla con @.</p></div>';
+      (t.enviada ? '<span class="enviada">✅ Bienvenida enviada · ' + esc(t.enviada) + "</span>" : "") +
+      '<p class="tip">1. Mándale la bienvenida. 2. Apruébala en la comunidad y agrégala al General (si prefieres agregarla tú directo, borra del mensaje el enlace de la comunidad). 3. Pega la presentación en el General y etiquétala con @.</p></div>';
   }
 
   // ── Botones de las tarjetas
   $("lista").addEventListener("click", function (e) {
+    var env = e.target.closest("[data-enviar]");
+    if (env) { // se abre WhatsApp y queda anotado quién la mandó y cuándo
+      var c = env.closest(".tj"), idE = c.dataset.id;
+      api({ accion: "admin_enviada", id: idE }).then(function (r) {
+        datos.nuevas.forEach(function (x) { if (x.id === idE) x.enviada = r.enviada; });
+        var hh = c.querySelector(".enviada");
+        if (hh) hh.textContent = "✅ Bienvenida enviada · " + r.enviada;
+        else env.closest(".acc").insertAdjacentHTML("afterend", '<span class="enviada">✅ Bienvenida enviada · ' + esc(r.enviada) + "</span>");
+        env.lastChild.textContent = " Mandar otra vez";
+      }).catch(function (er) { aviso(er.message); });
+      return; // el enlace sigue y abre WhatsApp
+    }
     var cp = e.target.closest("[data-copiar]");
     if (cp) {
       var txt = cp.getAttribute("data-copiar");
@@ -297,7 +312,7 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
       '<label class="lbl" for="sBus">2. ¿A quiénes?</label><input type="search" id="sBus" placeholder="Busca por nombre o número" autocomplete="off">' +
       '<div class="quienes" id="sQuienes"></div>' +
       '<button class="btn btn-rosa ancho" id="sDar"' + (sellElegido && n ? "" : " disabled") + ">🛂 Dar sellito" + (n ? " a " + n : "") + "</button>" +
-      '<p class="tip">Para agregar sellitos nuevos, escribe una fila en la pestaña "Sellitos" de la hoja.</p></div>' +
+      '<p class="tip">Para que un sellito ya no salga, desmárcalo en “Activo” en la pestaña Sellitos de la hoja.</p></div>' +
       '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">🏆 Conteo ' + sell.anio + "</label>" +
       '<p class="tip" style="margin-top:0">Cuentan los de comunidad, los de cariño que reciben y los automáticos. Las Señoras no ven esta lista.</p>' +
       '<div class="conteo" id="sConteo">' + sell.senoras.filter(function (s) { return s.n > 0; }).slice(0, 15).map(function (s) {
