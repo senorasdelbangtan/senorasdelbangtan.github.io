@@ -147,3 +147,6 @@ iconify-icon{display:inline-block;width:1em;height:1em;vertical-align:-.15em;col
 .app-pasos{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.7;color:var(--morado-osc,#3D2470)}
 .app-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .app-acc .btn{flex:1;justify-content:center}
+/* Enlace al panel de admins, discreto al final del menú */
+.menu .admins a{color:var(--gris);font-weight:600}
+@media (max-width:760px){.menu li.admins{border-top:2px dashed var(--borde);margin-top:4px;padding-top:4px}.menu .admins a{font-size:13.5px}}

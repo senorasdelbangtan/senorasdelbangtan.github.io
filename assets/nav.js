@@ -5,14 +5,16 @@
     { nombre: "Actividades", url: "/actividades/" },
     { nombre: "Reglas",      url: "/reglas/" },
     { nombre: "Juegos",      url: "/juegos/" },
-    { nombre: "Nuestro rincón", url: "/senoras/", privada: true }
+    { nombre: "Nuestro rincón", url: "/senoras/", privada: true },
+    { nombre: "Admins", url: "/admin/", admins: true }
   ];
 
   var aqui = location.pathname.replace(/index\.html$/, "");
   var items = PAGINAS.map(function (p) {
     var actual = !p.privada && p.url === aqui ? ' aria-current="page"' : "";
     var candado = p.privada ? ' <iconify-icon class="candado" icon="solar:lock-keyhole-minimalistic-bold-duotone" title="Solo para Señoras"></iconify-icon>' : "";
-    return '<li><a href="' + p.url + '"' + actual + ">" + p.nombre + candado + "</a></li>";
+    if (p.admins) candado = ' <iconify-icon class="candado" icon="solar:shield-user-bold-duotone" title="Solo para admins"></iconify-icon>';
+    return '<li' + (p.admins ? ' class="admins"' : "") + '><a href="' + p.url + '"' + actual + ">" + p.nombre + candado + "</a></li>";
   }).join("");
 
   var header = document.createElement("header");
