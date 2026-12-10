@@ -41,4 +41,54 @@
   var footer = document.createElement("footer");
   footer.innerHTML = '<span class="pie-sdb">Señoras del Bangtan <span class="sym">⟭⟬</span></span><span class="pie-miia">Hecho con 💜 por Miia</span>';
   document.body.append(footer);
+
+  // ---------- App (webapp): ícono en el celular, abre rápido y en pantalla completa
+  var esApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
+
+  // Si abren la app y ya entraron con su PIN, va directo a Nuestro rincón
+  if (esApp && aqui === "/" && /[?&]app=1/.test(location.search)) {
+    var tk = ""; try { tk = localStorage.getItem("sdb_senora") || ""; } catch (e) {}
+    if (Number(tk.split(".")[1] || 0) > Date.now()) location.replace("/senoras/");
+  }
+
+  // Tarjeta "Instala la app" (se pone donde haya un <div id="instalarApp">)
+  var pedido = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); pedido = e;
+    var b = document.getElementById("appInstalar"); if (b) b.style.display = "";
+  });
+  function tarjetaApp() {
+    var cont = document.getElementById("instalarApp");
+    if (!cont || esApp) return;
+    try { if (localStorage.getItem("sdb_app_visto")) return; } catch (e) {}
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var pasos = {
+      ios: "<li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadrito con la flecha ⬆️).</li><li>Elige <b>“Agregar a inicio”</b>.</li><li>Toca <b>Agregar</b> y listo 💜</li>",
+      android: "<li>Toca <b>Instalar</b> aquí abajo.</li><li>Si no sale, abre el menú <b>⋮</b> de Chrome.</li><li>Elige <b>“Instalar app”</b> o <b>“Agregar a pantalla principal”</b>.</li><li>¡Listo! 💜</li>"
+    };
+    cont.innerHTML =
+      '<div class="app-tarjeta"><div class="app-cab"><img src="/assets/app/apple-touch-icon.png" alt=""><div><b>Instala la app de Señoras del Bangtan</b>' +
+      "<small>Tenla en tu pantalla de inicio y entra a Nuestro rincón con un toque.</small></div></div>" +
+      '<div class="app-tabs"><button data-so="ios">iPhone</button><button data-so="android">Android</button></div>' +
+      '<ol class="app-pasos"></ol>' +
+      '<div class="app-acc"><button class="btn btn-rosa" id="appInstalar" style="display:none">Instalar</button><button class="btn btn-claro" id="appListo">Ahora no</button></div></div>';
+    function so(x) {
+      cont.querySelectorAll("[data-so]").forEach(function (b) { b.classList.toggle("on", b.dataset.so === x); });
+      cont.querySelector(".app-pasos").innerHTML = pasos[x];
+    }
+    cont.querySelectorAll("[data-so]").forEach(function (b) { b.onclick = function () { so(b.dataset.so); }; });
+    so(ios ? "ios" : "android");
+    if (pedido) document.getElementById("appInstalar").style.display = "";
+    document.getElementById("appInstalar").onclick = function () {
+      if (!pedido) return;
+      pedido.prompt();
+      pedido.userChoice.then(function () { pedido = null; cont.innerHTML = ""; });
+    };
+    document.getElementById("appListo").onclick = function () {
+      try { localStorage.setItem("sdb_app_visto", "1"); } catch (e) {}
+      cont.innerHTML = "";
+    };
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tarjetaApp); else tarjetaApp();
 })();
