@@ -22,6 +22,16 @@
 .entrar{max-width:440px;margin:22px auto 0;text-align:center;position:relative;overflow:hidden}
 .entrar .candado{width:74px;height:74px;margin:0 auto 10px;border-radius:24px;display:grid;place-items:center;font-size:40px;background:linear-gradient(140deg,#9B6BFF,#FF8FC8);box-shadow:0 10px 22px -10px #8a3fd0}
 .entrar .candado iconify-icon{color:#fff}
+/* Mascota */
+.entrar .mascota{display:block;height:150px;width:auto;margin:-6px auto 4px}
+.bienvenida{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #EADFFF;border-radius:22px;padding:10px 16px 10px 6px;margin:0 0 14px;box-shadow:0 14px 30px -22px #6B3FD066}
+.bienvenida img{height:118px;width:auto;flex:none}
+.bienvenida b{display:block;color:#4A2A86;font-size:17px}
+.bienvenida span{color:#6A5A8A;font-size:14px}
+.cab-cumples{display:flex;align-items:center;gap:10px;margin:6px 0 8px}
+.cab-cumples img{height:130px;width:auto}
+.cab-cumples b{display:block;color:#4A2A86;font-size:20px}
+.cab-cumples span{color:#6A5A8A;font-size:14px}
 .entrar h2{margin:0}
 .entrar p{color:var(--gris);margin:6px 0 16px}
 .campo{text-align:left;margin-top:12px}
@@ -176,7 +186,7 @@
 
   <!-- Entrar -->
   <section class="caja entrar" id="entrar" hidden>
-    <div class="candado"><iconify-icon icon="solar:passport-bold-duotone"></iconify-icon></div>
+    <img class="mascota" src="/assets/mascota/saludando.webp" alt="" width="215" height="400">
     <h2>¡Hola, Señora!</h2>
     <p id="entrarTxt">Entra con tu número de pasaporte y tu PIN.</p>
     <div class="campo"><label for="num">Tu número</label>
@@ -194,6 +204,7 @@
     <div class="hola"><span>Hola, <b id="yo"></b> 💜</span><button class="mini" id="salir">Salir</button></div>
     <!-- Inicio del rincón -->
     <div class="vista" id="v-inicio">
+      <div class="bienvenida" id="bienvenida" hidden><img src="/assets/mascota/viajera.webp" alt="" width="249" height="400"><div><b>¡Bienvenida a bordo, <i id="bienNombre" style="font-style:normal"></i>! ✈️</b><span>Este es tu rincón, solo para Señoras 💜</span></div></div>
       <nav class="rincon">
         <a href="#mapa"><span class="ico"><iconify-icon icon="solar:map-point-wave-bold-duotone"></iconify-icon></span><b>Mapa</b><small>¿Dónde estamos las Señoras?</small></a>
         <a href="#cumples"><span class="ico"><iconify-icon icon="solar:cake-bold-duotone"></iconify-icon></span><b>Cumpleaños</b><small>Quién cumple este mes y el próximo</small></a>
@@ -210,6 +221,7 @@
 
     <div class="vista" id="v-cumples" hidden>
       <a class="volver" href="#">← Nuestro rincón</a>
+      <div class="cab-cumples"><img src="/assets/mascota/cumple.webp" alt="" width="188" height="400"><div><b>¡Cumpleañeras! 🎂</b><span>No olvides felicitarlas en el grupo 💜</span></div></div>
       <div class="mes" id="cumples"></div>
     </div>
 
@@ -310,6 +322,11 @@
     $("yo").textContent = "…";
     api({ accion: "senora_datos" }).then(function (r) {
       datos = r; $("yo").textContent = r.nombre;
+      // La bienvenida de la mascota sale las primeras 3 veces que entra
+      try {
+        var vistas = Number(localStorage.getItem("sdb_bienvenida") || 0);
+        if (vistas < 3) { $("bienNombre").textContent = r.nombre; $("bienvenida").hidden = false; localStorage.setItem("sdb_bienvenida", String(vistas + 1)); }
+      } catch (e) {}
       ver(pagina());
     }).catch(function (e) { $("yo").textContent = ""; alert(e.message); });
   }
