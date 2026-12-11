@@ -29,7 +29,34 @@ body{overflow-x:hidden}
 .c .n{font:800 13px Manrope,sans-serif;color:#fff;background:var(--morado);border-radius:99px;padding:2px 10px;align-self:flex-start}
 .c .nom{font-family:'Gochi Hand',cursive;font-size:26px;line-height:1.05;color:#C2338A;margin-top:5px;word-break:break-word}
 .c .can{font-weight:800;font-size:14px;color:var(--morado-osc);margin-top:auto;padding-top:4px}
-.c.foco{transform:scale(1.07);border-color:#FF5FB0;background:#FFF0F8;box-shadow:0 0 0 5px #FFB8DC,0 18px 30px -12px #E0469A88;z-index:2}
+.c.foco{transform:scale(1.1);border-color:#FF4FA8;background:linear-gradient(160deg,#FFF0F8,#FFDDF0);box-shadow:0 0 0 6px #FFB8DC,0 0 34px 8px #FF8FC8AA,0 18px 30px -12px #E0469A88;z-index:3}
+.c.foco::before{content:"💜";position:absolute;top:-6px;right:8px;font-size:30px;animation:late .45s ease-in-out infinite alternate}
+.c.rastro{border-color:#FFC4E3;background:#FFF7FC;transition:border-color .5s,background .5s}
+.c.cae{animation:tiembla .5s ease-in-out}
+@keyframes late{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.15)}}
+@keyframes tiembla{0%,100%{transform:scale(1.1) rotate(0)}25%{transform:scale(1.12) rotate(-3deg)}75%{transform:scale(1.12) rotate(3deg)}}
+.sonido{position:fixed;right:18px;bottom:20px;z-index:31;background:#fff;border:2px solid var(--borde);border-radius:99px;font-size:18px;padding:6px 12px;cursor:pointer}
+/* Lost */
+.club{display:none;margin-top:16px;background:rgba(255,255,255,.7);border:2px dashed #E2D2FF;border-radius:22px;padding:10px 16px 12px}
+.club.on{display:block}
+.club .tit{font-weight:800;font-size:17px;color:var(--morado-osc)}
+.club .tit small{font-weight:700;font-size:13px;color:var(--gris);margin-left:6px}
+.club .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.club .lista span{background:#fff;border:2px solid var(--borde);border-radius:99px;padding:3px 12px;font-weight:700;font-size:14px;color:var(--gris);animation:entra .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes entra{from{transform:translateY(-14px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* final */
+.fin{display:none;text-align:center;margin-top:10px}
+.fin.on{display:block}
+.fin .masc{height:200px;width:auto;animation:late 1s ease-in-out infinite alternate}
+.podio{display:flex;justify-content:center;gap:26px;margin-top:10px;flex-wrap:wrap}
+.premio{position:relative;width:min(400px,42vw);background:linear-gradient(160deg,#fff,#F6EEFF);border:5px solid #fff;border-radius:32px;padding:26px 22px 24px;box-shadow:0 0 0 3px #E9DCFF,0 24px 50px -20px #6B3FD099;animation:sube .7s cubic-bezier(.2,1.4,.4,1) both}
+.premio:nth-child(2){animation-delay:.25s}
+.premio .cinta{display:inline-block;background:linear-gradient(135deg,#7B4BE8,#C24FB0);color:#fff;font-weight:800;font-size:15px;padding:6px 16px;border-radius:99px}
+.premio .nom{display:block;font-family:'Gochi Hand',cursive;font-size:64px;line-height:1.05;color:#C2338A;margin:14px 0 8px;word-break:break-word}
+.premio .can{font-weight:800;font-size:18px;color:var(--morado-osc)}
+.premio .lib{position:absolute;top:-30px;left:-18px;font-size:54px;transform:rotate(-14deg);background:none;border:0;box-shadow:none;padding:0;min-width:0}
+.brillo{position:fixed;pointer-events:none;z-index:1;color:#C9AEFF;font-size:22px;animation:flota 6s ease-in-out infinite}
+@keyframes flota{0%,100%{transform:translateY(0) rotate(0);opacity:.5}50%{transform:translateY(-18px) rotate(20deg);opacity:1}}
 .c.fuera{opacity:.35;filter:grayscale(1);transform:scale(.94)}
 .c.fuera::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font-size:74px;font-weight:800;color:#E0469A;opacity:.85;animation:sello .35s ease-out}
 .c.oculta{display:none}
@@ -81,11 +108,13 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
 
   <div class="grid" id="grid"><div class="carga">Cargando boletos…</div></div>
 
+  <div class="fin" id="fin"></div>
   <div class="duelo" id="duelo">
     <div class="c" id="d0"></div>
     <div class="vs">vs</div>
     <div class="c" id="d1"></div>
   </div>
+  <div class="club" id="club"><div class="tit">Mejor aquí que en Ticketmaster 🎫<small>perdieron, pero sin fila virtual 💜</small></div><div class="lista" id="clubLista"></div></div>
 </div>
 
 <div class="barra">
@@ -93,6 +122,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
   <button class="btn" id="accion" disabled>Empezar</button>
 </div>
 <div class="ayuda">Barra espaciadora = siguiente paso</div>
+<button class="sonido" id="sonido" title="Sonido">🔊</button>
 
 <div class="gana" id="gana">
   <div class="tarjeta">
@@ -155,41 +185,60 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     $("duelo").classList.remove("on"); $("grid").style.display = "";
     $("masc").src = "https://senorasdelbangtan.github.io/assets/mascota/saludando.webp";
     pintar(vivas);
+    $("clubLista").innerHTML = ""; $("club").classList.remove("on");
     $("estado").textContent = vivas.length + " boletos en juego" + (libreta === 2 ? " (sin la ganadora de la libreta 1)" : "") + " · ¡suerte! 💜";
     boton(vivas.length < 2 ? "Faltan boletos" : "Empezar ronda 1 🎲", vivas.length >= 2);
     $("recargar").style.display = libreta === 1 ? "" : "none";
   }
 
-  function cuantasSalen(n) { var x = n - 2; if (x <= 0) return 0; return x > 3 ? Math.ceil(x / 2) : x; }
+  // salen de a poquito: ~1/3 de las que sobran, y al final de una en una
+  function alClub(p) {
+    var x = document.createElement("span"); x.textContent = p.nombre + " · " + p.cancion;
+    $("clubLista").appendChild(x); $("club").classList.add("on");
+  }
+  function cuantasSalen(n) { var x = n - 2; if (x <= 0) return 0; return Math.max(1, Math.ceil(x / 3)); }
 
-  async function barrido(lista, ms) {
-    // brillo que salta entre tarjetas y se va frenando
-    var t = 0, paso = 55, ultimo = null;
-    while (t < ms) {
-      if (ultimo) ultimo.classList.remove("foco");
-      ultimo = el(lista[azar(lista.length)]); ultimo.classList.add("foco");
-      await espera(paso); t += paso; paso = Math.min(paso * 1.07, 230);
+  // ---- sonidito (se escucha en Meet si compartes la pestaña) ----
+  var conSonido = true, ac = null;
+  function tic(f, dur, vol) {
+    if (!conSonido) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = f || 880;
+      g.gain.setValueAtTime(vol || .06, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + (dur || .08));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (dur || .08)); } catch (e) {}
+  }
+
+  // la luz salta entre tarjetas, se va frenando y aterriza en "destino"
+  async function aterrizar(lista, destino, ms) {
+    var t = 0, paso = 110, prev = null, seq = [];
+    while (t < ms) { seq.push(paso); t += paso; paso = Math.min(paso * 1.09, 480); }
+    for (var i = 0; i < seq.length; i++) {
+      var p = i === seq.length - 1 ? destino : lista[azar(lista.length)];
+      if (prev && p !== prev) { prev.classList.remove("foco"); prev.classList.add("rastro"); (function (q) { setTimeout(function () { q.classList.remove("rastro"); }, 450); })(prev); }
+      var e = el(p); e.classList.add("foco"); prev = e; tic(700 + azar(400), .07, .05);
+      await espera(seq[i]);
     }
-    if (ultimo) ultimo.classList.remove("foco");
+    return prev;
   }
 
   async function hacerRonda() {
     ocupado = true; ronda++;
     var k = cuantasSalen(vivas.length);
     boton("Girando…", false); $("recargar").style.display = "none";
-    $("estado").textContent = "Ronda " + ronda + " · salen " + k + " boleto" + (k > 1 ? "s" : "") + "… 😱";
+    $("estado").textContent = "Ronda " + ronda + " · " + (k > 1 ? "salen " + k + " boletos" : "sale 1 boleto") + "… 😱";
     $("masc").style.transform = "rotate(-6deg) scale(1.05)";
-    await barrido(vivas, 2600);
     var salen = revolver(vivas).slice(0, k);
-    var gap = Math.max(260, Math.min(700, 3200 / k));
     for (var i = 0; i < salen.length; i++) {
-      var e = el(salen[i]); e.classList.add("foco"); await espera(gap * 0.55);
-      e.classList.remove("foco"); e.classList.add("fuera"); await espera(gap * 0.45);
+      var quedan = vivas.filter(function (p) { return !el(p).classList.contains("fuera"); });
+      var e = await aterrizar(quedan, salen[i], i === 0 ? 4200 : 3000);
+      e.classList.add("cae"); tic(330, .25, .08); await espera(900);
+      e.classList.remove("foco", "cae"); e.classList.add("fuera"); tic(220, .3, .07); alClub(salen[i]);
+      $("estado").textContent = "Ronda " + ronda + " · fuera " + (i + 1) + " de " + k + " 💔";
+      await espera(1100);
     }
     $("masc").style.transform = "";
     vivas = vivas.filter(function (p) { return salen.indexOf(p) < 0; });
-    await espera(700);
-    // esconder las que salieron para que la pantalla respire
+    await espera(600);
     salen.forEach(function (p) { el(p).classList.add("oculta"); });
     if (vivas.length > 2) {
       $("estado").textContent = "Quedan " + vivas.length + " 👀";
@@ -211,14 +260,15 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     await espera(1800);
     var sale = azar(2), d = [$("d0"), $("d1")];
     // número de saltos que termina en "sale"
-    var saltos = 18 + azar(6); if ((saltos - 1) % 2 !== sale) saltos++;
-    var paso = 90;
+    var saltos = 22 + azar(6); if ((saltos - 1) % 2 !== sale) saltos++;
+    var paso = 160;
     for (var i = 0; i < saltos; i++) {
-      d[i % 2].classList.add("foco"); d[(i + 1) % 2].classList.remove("foco");
-      await espera(paso); paso = Math.min(paso * 1.12, 650);
+      d[i % 2].classList.add("foco"); d[(i + 1) % 2].classList.remove("foco"); tic(i % 2 ? 660 : 880, .09, .06);
+      await espera(paso); paso = Math.min(paso * 1.1, 900);
     }
-    await espera(900);
-    d[sale].classList.remove("foco"); d[sale].classList.add("fuera");
+    d[sale].classList.add("cae"); tic(330, .3, .08);
+    await espera(1500);
+    d[sale].classList.remove("foco"); d[sale].classList.add("fuera"); alClub(vivas[sale]);
     await espera(1300);
     var g = vivas[1 - sale];
     ganadoras.push(g);
@@ -235,7 +285,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     $("ganaBtn").textContent = libreta === 1 ? "Vamos por la libreta 2 ➜" : "Ver a las dos ganadoras";
     $("gana").classList.add("on");
     $("masc").src = "https://senorasdelbangtan.github.io/assets/mascota/celebrando.webp";
-    confeti();
+    confeti(); [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { tic(f, .25, .07); }, i * 140); });
     fase = "gana";
   }
 
@@ -243,13 +293,20 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     $("gana").classList.remove("on");
     if (libreta === 1) { libreta = 2; empezarLibreta(); return; }
     // final
-    fase = "fin"; $("duelo").classList.remove("on"); $("grid").style.display = "";
-    $("titulo").innerHTML = '¡Tenemos <span class="mano">ganadoras!</span>';
-    $("estado").textContent = "Gracias por jugar, Señoras del Bangtan 💜";
-    $("grid").innerHTML = ganadoras.map(function (g, i) {
-      return '<div class="c" style="min-height:200px;grid-column:span 2"><span class="n">Libreta ' + (i + 1) + '</span><span class="nom" style="font-size:56px">' + esc(g.nombre) + '</span><span class="can" style="font-size:18px">🎵 #' + g.num + ' · ' + esc(g.cancion) + '</span></div>';
-    }).join("");
-    boton("¡Listo! 💜", false); confeti();
+    fase = "fin"; $("duelo").classList.remove("on"); $("grid").style.display = "none";
+    document.querySelector(".cab").style.display = "none"; $("recargar").style.display = "none";
+    $("fin").innerHTML = '<img class="masc" src="https://senorasdelbangtan.github.io/assets/mascota/celebrando.webp" alt="" width="238" height="400">' +
+      '<h1 style="margin:6px 0 4px">¡Tenemos <span class="mano">ganadoras!</span></h1>' +
+      '<div class="estado">Gracias por jugar, Señoras del Bangtan ⟭⟬ 💜</div><div class="podio">' +
+      ganadoras.map(function (g, i) {
+        return '<div class="premio"><span class="lib">' + (i ? "📒" : "📓") + '</span><span class="cinta">🏆 Libreta ' + (i + 1) + '</span>' +
+          '<span class="nom">' + esc(g.nombre) + '</span><span class="can">🎵 #' + g.num + ' · ' + esc(g.cancion) + '</span></div>';
+      }).join("") + '</div>';
+    $("fin").classList.add("on"); $("club").classList.remove("on");
+    var b = ["✦", "♡", "✧", "⟭⟬", "💜", "✦", "♡", "✧", "✦", "♡"];
+    b.forEach(function (t, i) { var x = document.createElement("span"); x.className = "brillo"; x.textContent = t;
+      x.style.left = (5 + (i * 37) % 90) + "vw"; x.style.top = (8 + (i * 53) % 80) + "vh"; x.style.animationDelay = (i * .6) + "s"; document.body.appendChild(x); });
+    boton("🎉 ¡Más confeti!", true); confeti();
   }
 
   function paso() {
@@ -257,11 +314,13 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     if (fase === "listo") { if (vivas.length > 2) hacerRonda(); else { fase = "duelo"; duelo(); } }
     else if (fase === "duelo") duelo();
     else if (fase === "gana") siguiente();
+    else if (fase === "fin") { confeti(); tic(880, .1, .05); }
   }
   $("accion").onclick = paso;
   $("ganaBtn").onclick = function () { if (!ocupado) siguiente(); };
   document.addEventListener("keydown", function (e) { if (e.code === "Space") { e.preventDefault(); paso(); } });
   $("recargar").onclick = cargar;
+  $("sonido").onclick = function () { conSonido = !conSonido; this.textContent = conSonido ? "🔊" : "🔇"; };
 
   function cargar() {
     $("estado").textContent = "Cargando boletos…";
