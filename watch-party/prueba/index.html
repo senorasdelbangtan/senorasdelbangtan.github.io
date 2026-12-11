@@ -71,7 +71,7 @@ function onYouTubeIframeAPIReady() {
     events: { onReady: function () { sinCC(); setInterval(tick, 100); }, onStateChange: sinCC, onApiChange: sinCC } });
 }
 // apaga los subtítulos de YouTube para que solo se vean los nuestros
-function sinCC() { try { player.setOption("captions", "track", {}); player.unloadModule("captions"); player.unloadModule("cc"); } catch (e) {} }
+function sinCC() { ["captions", "cc"].forEach(function (m) { try { player.unloadModule(m); } catch (e) {} }); setTimeout(function () { try { player.unloadModule("captions"); } catch (e) {} }, 700); }
 function tick() {
   if (!player || !player.getCurrentTime) return;
   var t = player.getCurrentTime(), idx = -1;
