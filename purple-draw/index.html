@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="https://senorasdelbangtan.github.io/assets/logo.png">
+<meta property="og:title" content="Purple Draw 🎟️ Rifa de libretas">
+<meta property="og:description" content="Escoge tu canción de BTS: esa es tu boleto 💜">
+<meta property="og:image" content="https://senorasdelbangtan.github.io/assets/mascota/celebrando.webp">
+<title>Purple Draw · Señoras del Bangtan ⟭⟬</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#6B3FD0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://senorasdelbangtan.github.io/assets/style.css">
+<style>
+.rifa{max-width:820px}
+.cab{display:flex;align-items:center;gap:14px;margin-top:6px}
+.cab img{height:130px;width:auto;flex:none}
+.cab h1{margin:4px 0 6px}
+.cab .sub{margin:0}
+.info{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--borde);border-radius:99px;padding:7px 14px;font-weight:800;font-size:14px;color:var(--morado-txt);box-shadow:0 8px 18px -14px #6B3FD088}
+.chip.rosa{background:#FFF0F8;border-color:#FFD3EA}
+.barra{margin:16px 0 4px;background:#fff;border:2px solid var(--borde);border-radius:18px;padding:12px 16px}
+.barra .txt{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:8px}
+.barra .txt span:last-child{color:var(--gris);font-weight:700}
+.prog{height:12px;border-radius:99px;background:var(--lila-suave);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9B6BFF,#FF8FC8);transition:width .6s}
+.como{font-size:14px;color:var(--gris);margin:10px 2px 0}
+.tablero{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px 0 30px}
+.boleto{position:relative;text-align:left;font:inherit;color:inherit;cursor:pointer;background:#fff;border:2px solid var(--borde);border-radius:20px;padding:12px 14px 12px 14px;box-shadow:var(--sombra);transition:transform .15s,border-color .15s;overflow:hidden;min-height:108px;display:flex;flex-direction:column}
+.boleto:hover{transform:translateY(-2px);border-color:#C9B2FF}
+.boleto .n{font:800 12px Manrope,sans-serif;color:#fff;background:var(--morado);border-radius:99px;padding:2px 9px;align-self:flex-start}
+.boleto .cancion{font-weight:800;font-size:15px;line-height:1.25;margin:8px 0 2px;color:var(--morado-osc)}
+.boleto .album{font-size:12px;color:var(--gris)}
+.boleto .estado{margin-top:auto;padding-top:8px;font-weight:800;font-size:13px;color:var(--morado)}
+.boleto .cinta{position:absolute;right:-6px;top:10px;width:46px;height:30px;border-radius:6px;background:repeating-linear-gradient(90deg,#F1E8FF 0 6px,#E5D6FF 6px 8px);opacity:.8}
+.boleto.tomado{cursor:default;background:linear-gradient(150deg,#F3EBFF,#FFF0F8);border-color:#E2D2FF}
+.boleto.tomado:hover{transform:none}
+.boleto.tomado .n{background:#B79BFF}
+.boleto.tomado .estado{color:#C2389A;font-family:"Gochi Hand",cursive;font-size:20px;font-weight:400;line-height:1.1}
+.boleto.mio{outline:3px solid #FF8FC8;outline-offset:2px}
+.velo{position:fixed;inset:0;background:#2A15507a;display:none;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
+.velo.on{display:flex}
+@media(min-width:600px){.velo{align-items:center}}
+.modal{background:#fff;border-radius:26px;max-width:420px;width:100%;padding:22px 20px 20px;box-shadow:0 30px 60px -20px #2A1550;text-align:center}
+.modal .que{font-size:14px;color:var(--gris);margin:0}
+.modal h2{margin:4px 0 2px;font-size:24px}
+.modal .alb{color:var(--gris);font-size:13px;margin:0 0 14px}
+.modal input{width:100%;font:800 18px Manrope,sans-serif;color:var(--morado-txt);background:var(--lila-suave);border:2px solid var(--borde);border-radius:16px;padding:13px 14px;outline:none;text-align:center}
+.modal input:focus{border-color:#B79BFF;background:#fff}
+.modal .nota{font-size:12px;color:var(--gris);margin:8px 0 0}
+.modal .acc{display:flex;gap:10px;margin-top:16px}
+.modal .acc .btn{flex:1;justify-content:center;font-family:inherit}
+.modal .btn{background:linear-gradient(140deg,#7B4BE0,#D6458F);color:#fff;border:0;padding:13px 18px;font-size:16px;margin:0;box-shadow:0 8px 18px -8px #8a3fd0}
+.modal .btn.btn-gris{background:var(--lila-suave);color:var(--morado-txt);box-shadow:none}
+.err{color:#C2389A;font-weight:700;font-size:14px;min-height:20px;margin-top:10px}
+.listo{display:none}
+.listo.on{display:block}
+.listo img{height:150px;width:auto}
+.pie{text-align:center;color:var(--gris);font-weight:800;margin:10px 0 30px}.pie small{font-weight:600}
+main.rifa{margin:0 auto;padding:18px 18px 0}
+.cerrado{background:#fff;border:2px dashed #E2D2FF;border-radius:20px;padding:14px;text-align:center;font-weight:800;color:var(--morado);margin-top:14px;display:none}
+</style>
+</head>
+<body>
+<main class="rifa">
+  <div class="cab">
+    <img src="https://senorasdelbangtan.github.io/assets/mascota/celebrando.webp" alt="" width="238" height="400">
+    <div>
+      <span class="eyebrow">Purple Draw 🎟️</span>
+      <h1>Rifa de <span class="mano">libretas</span> 💜</h1>
+      <p class="sub" id="desc">Escoge tu canción de BTS: esa es tu boleto. Mañana sorteamos en vivo.</p>
+    </div>
+  </div>
+
+  <div class="info">
+    <span class="chip">🎁 2 libretas</span>
+    <span class="chip rosa" id="cuando">📅 Sorteo en vivo: mañana</span>
+    <span class="chip">💸 Gratis</span>
+    <span class="chip">🎵 1 canción por persona</span>
+  </div>
+
+  <div class="barra">
+    <div class="txt"><span id="cuenta">0 de 30 canciones apartadas</span><span id="quedan"></span></div>
+    <div class="prog"><i id="prog"></i></div>
+  </div>
+  <p class="como">Toca una canción libre, escribe tu nombre como sale en el grupo y listo ✨</p>
+  <div class="cerrado" id="cerrado">🔒 El tablero ya está cerrado. ¡Nos vemos en el sorteo!</div>
+
+  <div class="tablero" id="tablero"></div>
+  <p class="pie">Señoras del Bangtan ⟭⟬<br><small>Hecho con 💜 por Miia</small></p>
+</main>
+
+<div class="velo" id="velo">
+  <div class="modal">
+    <div id="paso1">
+      <p class="que">Vas a apartar</p>
+      <h2 id="mCancion">Canción</h2>
+      <p class="alb" id="mAlbum"></p>
+      <input id="nombre" maxlength="40" placeholder="Tu nombre o apodo" autocomplete="off">
+      <p class="nota">Usa el nombre con el que te conocen en el grupo 💜</p>
+      <div class="err" id="err"></div>
+      <div class="acc">
+        <button class="btn btn-gris" id="cancelar" type="button">Mejor no</button>
+        <button class="btn" id="apartar" type="button">¡Es mía! 🎟️</button>
+      </div>
+    </div>
+    <div class="listo" id="paso2">
+      <img src="https://senorasdelbangtan.github.io/assets/mascota/saludando.webp" alt="" width="215" height="400">
+      <h2>¡Apartada! 💜</h2>
+      <p class="alb" id="mListo"></p>
+      <div class="acc"><button class="btn" id="cerrar" type="button">Ver tablero</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbwS2jiRH7rA9ByFu061PkMK0paV94_g5f9YiYh3wHj6yB-G0U7rYLn83CYAbh0ufhM/exec";
+  var EJEMPLO = /[?&]ejemplo/.test(location.search);
+  var CANCIONES = [
+    ["No More Dream","2 Cool 4 Skool · 2013"],["N.O","O!RUL8,2? · 2013"],["Boy In Luv","Skool Luv Affair · 2014"],
+    ["Just One Day","Skool Luv Affair · 2014"],["Danger","Dark & Wild · 2014"],["War of Hormone","Dark & Wild · 2014"],
+    ["I NEED U","HYYH pt.1 · 2015"],["Dope","HYYH pt.1 · 2015"],["RUN","HYYH pt.2 · 2015"],
+    ["Butterfly","HYYH pt.2 · 2015"],["FIRE","HYYH: Young Forever · 2016"],["Save ME","HYYH: Young Forever · 2016"],
+    ["Blood Sweat & Tears","WINGS · 2016"],["Spring Day","You Never Walk Alone · 2017"],["Not Today","You Never Walk Alone · 2017"],
+    ["DNA","LY 承 'Her' · 2017"],["MIC Drop","LY 承 'Her' · 2017"],["FAKE LOVE","LY 轉 'Tear' · 2018"],
+    ["Magic Shop","LY 轉 'Tear' · 2018"],["IDOL","LY 結 'Answer' · 2018"],["Boy With Luv","MOTS: Persona · 2019"],
+    ["Mikrokosmos","MOTS: Persona · 2019"],["ON","MOTS: 7 · 2020"],["Black Swan","MOTS: 7 · 2020"],
+    ["Dynamite","Single · 2020"],["Life Goes On","BE · 2020"],["Butter","Butter · 2021"],
+    ["Permission to Dance","Butter · 2021"],["Yet To Come","Proof · 2022"],["Take Two","Single · 2023"]
+  ];
+  var TOTAL = CANCIONES.length;
+  var $ = function (id) { return document.getElementById(id); };
+  var tomados = {}, cerrado = false, elegida = null;
+  var mia = null; try { mia = JSON.parse(localStorage.getItem("sdb_rifa_mia")); } catch (e) {}
+
+  function ejemplo(c) {
+    return new Promise(function (ok) { setTimeout(function () {
+      if (c.accion === "rifa_lista") ok({ ok: true, cerrado: false, tomados: { 1: "Karla", 4: "Moni", 7: "Dani 🐨", 14: "Ale", 18: "Pau", 21: "Lupita", 25: "Sofi", 29: "Mich" } });
+      else ok({ ok: true });
+    }, 300); });
+  }
+  function api(c) {
+    if (EJEMPLO) return ejemplo(c);
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(c) })
+      .then(function (r) { return r.json(); }, function () { throw new Error("No hay conexión, intenta de nuevo"); })
+      .then(function (r) { if (!r.ok) throw new Error(r.error || "Algo falló, intenta de nuevo"); return r; });
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function pintar() {
+    var n = Object.keys(tomados).length;
+    $("cuenta").textContent = n + " de " + TOTAL + " canciones apartadas";
+    $("quedan").textContent = n >= TOTAL ? "¡Tablero lleno!" : (TOTAL - n) + " libres";
+    $("prog").style.width = (n * 100 / TOTAL) + "%";
+    $("cerrado").style.display = cerrado ? "block" : "none";
+    $("tablero").innerHTML = CANCIONES.map(function (c, i) {
+      var num = i + 1, quien = tomados[num];
+      var cls = "boleto" + (quien ? " tomado" : "") + (mia && mia.num === num && quien ? " mio" : "");
+      return '<button class="' + cls + '" data-n="' + num + '"' + (quien || cerrado ? " disabled" : "") + '>' +
+        '<span class="cinta"></span><span class="n">#' + num + '</span>' +
+        '<span class="cancion">' + esc(c[0]) + '</span><span class="album">' + esc(c[1]) + '</span>' +
+        '<span class="estado">' + (quien ? esc(quien) + " 💜" : (cerrado ? "—" : "Libre · Apartar →")) + '</span></button>';
+    }).join("");
+  }
+  function cargar() {
+    return api({ accion: "rifa_lista" }).then(function (r) { tomados = r.tomados || {}; cerrado = !!r.cerrado; pintar(); })
+      .catch(function () { pintar(); });
+  }
+
+  $("tablero").addEventListener("click", function (e) {
+    var b = e.target.closest(".boleto"); if (!b || b.disabled) return;
+    elegida = +b.dataset.n; var c = CANCIONES[elegida - 1];
+    $("mCancion").textContent = c[0]; $("mAlbum").textContent = c[1];
+    $("err").textContent = ""; $("paso1").style.display = ""; $("paso2").classList.remove("on");
+    $("velo").classList.add("on"); setTimeout(function () { $("nombre").focus(); }, 50);
+  });
+  function cerrarModal() { $("velo").classList.remove("on"); }
+  $("cancelar").onclick = cerrarModal; $("cerrar").onclick = cerrarModal;
+  $("velo").addEventListener("click", function (e) { if (e.target === this) cerrarModal(); });
+  $("nombre").addEventListener("keydown", function (e) { if (e.key === "Enter") $("apartar").click(); });
+  $("apartar").onclick = function () {
+    var nombre = $("nombre").value.trim();
+    if (nombre.length < 2) { $("err").textContent = "Escribe tu nombre 💜"; return; }
+    var btn = this; btn.disabled = true; $("err").textContent = "";
+    api({ accion: "rifa_apartar", num: elegida, nombre: nombre }).then(function (r) {
+      tomados[elegida] = nombre; mia = { num: elegida, nombre: nombre };
+      try { localStorage.setItem("sdb_rifa_mia", JSON.stringify(mia)); } catch (e) {}
+      $("mListo").textContent = "#" + elegida + " · " + CANCIONES[elegida - 1][0] + " es tu boleto. ¡Suerte mañana!";
+      $("paso1").style.display = "none"; $("paso2").classList.add("on"); pintar();
+    }).catch(function (e) { $("err").textContent = e.message; cargar(); })
+      .then(function () { btn.disabled = false; });
+  };
+
+  pintar(); cargar();
+  setInterval(function () { if (!$("velo").classList.contains("on")) cargar(); }, 15000);
+})();
+</script>
+</body>
+</html>
