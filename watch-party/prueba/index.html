@@ -72,8 +72,11 @@ function onYouTubeIframeAPIReady() {
 }
 // apaga los subtítulos de YouTube para que solo se vean los nuestros
 function sinCC() { ["captions", "cc"].forEach(function (m) { try { player.unloadModule(m); } catch (e) {} }); setTimeout(function () { try { player.unloadModule("captions"); } catch (e) {} }, 700); }
+var vigila = 0;
 function tick() {
   if (!player || !player.getCurrentTime) return;
+  // si YouTube vuelve a prender sus subtítulos, los quitamos
+  if (++vigila % 10 === 0) { try { var tr = player.getOption("captions", "track"); if (tr && tr.languageCode) player.unloadModule("captions"); } catch (e) {} }
   var t = player.getCurrentTime(), idx = -1;
   for (var i = 0; i < SUBS.length; i++) { if (t >= SUBS[i][0] && t < SUBS[i][1]) { idx = i; break; } }
   if (idx === ultimo) return; ultimo = idx;
