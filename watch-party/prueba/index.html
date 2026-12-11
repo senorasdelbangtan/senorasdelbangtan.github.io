@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de subtítulos · Run BTS! EP.1</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://senorasdelbangtan.github.io/assets/style.css">
+<style>
+.esc{width:100%;box-sizing:border-box;max-width:1100px;margin:0 auto;padding:18px 20px 40px}
+h1{margin:6px 0 4px;font-size:clamp(28px,4vw,42px)}
+.sub{color:var(--gris);font-weight:700;margin:0 0 14px}
+.marco{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:22px;overflow:hidden;box-shadow:0 24px 50px -24px #4A2A86AA}
+.marco:fullscreen{border-radius:0}
+#yt{position:absolute;inset:0;width:100%;height:100%}
+.capa{position:absolute;inset:0;pointer-events:none}
+.subs{position:absolute;left:5%;right:5%;bottom:7%;text-align:center}
+.linea{display:inline-block;font:800 clamp(17px,3.1cqw,40px)/1.25 Manrope,sans-serif;color:#FFF4DC;
+  -webkit-text-stroke:.16em #3B1D6E;paint-order:stroke fill;text-shadow:0 .08em .3em rgba(30,10,60,.55);
+  animation:aparece .18s ease-out}
+.quien{display:inline-block;font:800 clamp(10px,1.5cqw,18px) Manrope,sans-serif;color:#3B1D6E;border-radius:99px;padding:.15em .7em;margin-bottom:.35em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.nota{position:absolute;top:5%;left:4%;max-width:60%;font:700 clamp(11px,1.6cqw,19px) Manrope,sans-serif;color:#3B1D6E;background:rgba(233,220,255,.92);border-radius:12px;padding:.35em .8em;box-shadow:0 3px 12px rgba(0,0,0,.25);animation:aparece .2s ease-out}
+.firma{position:absolute;top:4%;right:3%;font:800 clamp(10px,1.4cqw,16px) Manrope,sans-serif;color:#FFF4DC;-webkit-text-stroke:.18em #3B1D6E;paint-order:stroke fill;opacity:.85}
+.firma2{position:absolute;bottom:3%;right:3%;font:800 clamp(9px,1.2cqw,14px) Manrope,sans-serif;color:#FFF4DC;-webkit-text-stroke:.18em #3B1D6E;paint-order:stroke fill;opacity:.7}
+@keyframes aparece{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.marco{container-type:inline-size}
+.ctr{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.ctr button{font:800 15px Manrope,sans-serif;border:2px solid var(--borde);background:#fff;color:var(--morado-txt);border-radius:99px;padding:9px 16px;cursor:pointer}
+.ley{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ley span{font:800 13px Manrope,sans-serif;color:#3B1D6E;border-radius:99px;padding:4px 12px}
+</style>
+</head>
+<body>
+<div class="esc">
+  <span class="eyebrow">Watch party · prueba de subtítulos</span>
+  <h1>Run BTS! <span class="mano">EP.1</span></h1>
+  <p class="sub">Subtítulos propios encima del video, con color por miembro. El EP.1 dura menos de 4 minutos.</p>
+
+  <div class="marco" id="marco">
+    <div id="yt"></div>
+    <div class="capa">
+      <div class="firma">SdB ⟭⟬</div>
+      <div class="firma2">subs · Miia 💜</div>
+      <div id="nota"></div>
+      <div class="subs" id="subs"></div>
+    </div>
+  </div>
+
+  <div class="ctr">
+    <button id="pc">⛶ Pantalla completa (con subtítulos)</button>
+    <button id="tam">A+ Letra más grande</button>
+  </div>
+  <div class="ley" id="ley"></div>
+</div>
+
+<script src="ep1.js"></script>
+<script>
+var COL = { rm:["RM","#9BB8FF"], jin:["Jin","#FF9ECB"], suga:["SUGA","#7FE3D0"], jhope:["j-hope","#FFB36B"], jimin:["Jimin","#FFE37A"], v:["V","#A6E07A"], jk:["Jungkook","#C7A6FF"] };
+var esc = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); };
+document.getElementById("ley").innerHTML = Object.keys(COL).map(function (k) { return '<span style="background:' + COL[k][1] + '">' + COL[k][0] + '</span>'; }).join("") + '<span style="background:#FFF4DC">varios / no se sabe</span>';
+
+// para que se alcancen a leer: mínimo 1.6 s en pantalla (sin pisar al siguiente)
+SUBS.forEach(function (s, i) { var sig = SUBS[i + 1]; var min = s[0] + 1.6; if (s[1] < min) s[1] = sig ? Math.min(min, sig[0]) : min; });
+
+var player, ultimo = -1, escala = 1;
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player("yt", { videoId: "5XisXVcbZEw", playerVars: { cc_load_policy: 0, iv_load_policy: 3, rel: 0, modestbranding: 1, fs: 0, playsinline: 1 },
+    events: { onReady: function () { try { player.unloadModule("captions"); } catch (e) {} setInterval(tick, 100); } } });
+}
+function tick() {
+  if (!player || !player.getCurrentTime) return;
+  var t = player.getCurrentTime(), idx = -1;
+  for (var i = 0; i < SUBS.length; i++) { if (t >= SUBS[i][0] && t < SUBS[i][1]) { idx = i; break; } }
+  if (idx === ultimo) return; ultimo = idx;
+  var box = document.getElementById("subs"), nota = document.getElementById("nota");
+  if (idx < 0) { box.innerHTML = ""; nota.innerHTML = ""; return; }
+  var s = SUBS[idx], c = COL[s[2]];
+  box.innerHTML = (c ? '<div><span class="quien" style="background:' + c[1] + '">' + c[0] + '</span></div>' : "") +
+    '<span class="linea" style="font-size:calc(clamp(17px,3.1cqw,40px)*' + escala + ')' + (c ? ';color:' + c[1] : "") + '">' + esc(s[3]) + '</span>';
+  nota.innerHTML = s[4] ? '<div class="nota">' + esc(s[4]) + '</div>' : "";
+}
+document.getElementById("pc").onclick = function () { var m = document.getElementById("marco"); (m.requestFullscreen || m.webkitRequestFullscreen).call(m); };
+document.getElementById("tam").onclick = function () { escala = escala >= 1.3 ? 1 : escala + 0.15; this.textContent = escala === 1 ? "A+ Letra más grande" : "A+ Letra (" + Math.round(escala * 100) + "%)"; ultimo = -2; };
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
