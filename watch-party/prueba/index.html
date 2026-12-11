@@ -68,8 +68,10 @@ SUBS.forEach(function (s, i) { var sig = SUBS[i + 1]; var min = s[0] + 1.6; if (
 var player, ultimo = -1, escala = 1;
 function onYouTubeIframeAPIReady() {
   player = new YT.Player("yt", { videoId: "5XisXVcbZEw", playerVars: { cc_load_policy: 0, iv_load_policy: 3, rel: 0, modestbranding: 1, fs: 0, playsinline: 1 },
-    events: { onReady: function () { try { player.unloadModule("captions"); } catch (e) {} setInterval(tick, 100); } } });
+    events: { onReady: function () { sinCC(); setInterval(tick, 100); }, onStateChange: sinCC, onApiChange: sinCC } });
 }
+// apaga los subtítulos de YouTube para que solo se vean los nuestros
+function sinCC() { try { player.setOption("captions", "track", {}); player.unloadModule("captions"); player.unloadModule("cc"); } catch (e) {} }
 function tick() {
   if (!player || !player.getCurrentTime) return;
   var t = player.getCurrentTime(), idx = -1;
