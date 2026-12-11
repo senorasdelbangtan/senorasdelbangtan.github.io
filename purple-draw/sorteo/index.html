@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorteo en vivo · Purple Draw</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://senorasdelbangtan.github.io/assets/mascota/celebrando.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://senorasdelbangtan.github.io/assets/style.css">
+<style>
+html,body{height:100%}
+body{overflow-x:hidden}
+.esc{width:100%;box-sizing:border-box;max-width:1280px;margin:0 auto;padding:16px 26px 96px}
+.cab{display:flex;align-items:center;gap:18px}
+.cab img{height:100px;width:auto;flex:none;transition:transform .4s}
+.cab h1{margin:4px 0 2px;font-size:clamp(32px,4vw,50px)}
+.estado{font-size:clamp(17px,2vw,22px);font-weight:800;color:var(--morado);min-height:1.4em}
+.libretas{margin-left:auto;display:flex;gap:10px;flex:none}
+.lib{background:#fff;border:2px solid var(--borde);border-radius:18px;padding:10px 14px;min-width:150px;box-shadow:var(--sombra)}
+.lib small{display:block;font-weight:800;font-size:12px;color:var(--gris);letter-spacing:.04em;text-transform:uppercase}
+.lib b{display:block;font-size:17px;color:var(--morado-osc);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.lib.on{border-color:#C9AEFF}
+.lib.ya{background:linear-gradient(135deg,#FFF0F8,#F3EAFF);border-color:#FFC4E3}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}
+.c{position:relative;background:#fff;border:3px solid var(--borde);border-radius:20px;padding:9px 13px;min-height:80px;box-shadow:var(--sombra);transition:transform .12s,border-color .12s,background .12s,opacity .5s,filter .5s;display:flex;flex-direction:column}
+.c .n{font:800 13px Manrope,sans-serif;color:#fff;background:var(--morado);border-radius:99px;padding:2px 10px;align-self:flex-start}
+.c .nom{font-family:'Gochi Hand',cursive;font-size:26px;line-height:1.05;color:#C2338A;margin-top:5px;word-break:break-word}
+.c .can{font-weight:800;font-size:14px;color:var(--morado-osc);margin-top:auto;padding-top:4px}
+.c.foco{transform:scale(1.07);border-color:#FF5FB0;background:#FFF0F8;box-shadow:0 0 0 5px #FFB8DC,0 18px 30px -12px #E0469A88;z-index:2}
+.c.fuera{opacity:.35;filter:grayscale(1);transform:scale(.94)}
+.c.fuera::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font-size:74px;font-weight:800;color:#E0469A;opacity:.85;animation:sello .35s ease-out}
+.c.oculta{display:none}
+@keyframes sello{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:.85}}
+
+.duelo{display:none;grid-template-columns:1fr auto 1fr;align-items:center;gap:28px;margin:34px auto 0;max-width:980px}
+.duelo.on{display:grid}
+.duelo .c{min-height:250px;padding:24px 26px;border-radius:28px}
+.duelo .c .n{font-size:18px;padding:4px 14px}
+.duelo .c .nom{font-size:62px;margin-top:18px}
+.duelo .c .can{font-size:22px}
+.duelo .vs{font-family:'Gochi Hand',cursive;font-size:64px;color:var(--morado)}
+
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;gap:12px;padding:12px;background:linear-gradient(transparent,rgba(246,240,255,.95) 35%)}
+.btn{font:800 20px Manrope,sans-serif;color:#fff;background:linear-gradient(135deg,#7B4BE8,#C24FB0);border:0;border-radius:99px;padding:14px 32px;cursor:pointer;box-shadow:0 14px 28px -12px #6B3FD0AA;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.suave{background:#fff;color:var(--morado-txt);border:2px solid var(--borde);box-shadow:none;font-size:16px;padding:12px 20px}
+
+.gana{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(74,42,134,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.gana.on{display:grid}
+.tarjeta{background:linear-gradient(160deg,#fff,#F6EEFF);border:6px solid #fff;border-radius:36px;box-shadow:0 30px 80px -20px #2A124F99;padding:30px 50px 34px;text-align:center;max-width:760px;animation:sube .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes sube{from{transform:scale(.6) translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.tarjeta img{height:230px;width:auto}
+.tarjeta .eyebrow{margin-top:6px}
+.tarjeta h2{font-family:'Gochi Hand',cursive;font-weight:400;font-size:clamp(60px,9vw,100px);line-height:1;color:#C2338A;margin:14px 0 6px}
+.tarjeta p{font-size:22px;font-weight:800;color:var(--morado-osc);margin:0 0 22px}
+canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+.carga{text-align:center;margin-top:60px;font-size:20px;font-weight:800;color:var(--gris)}
+.ayuda{position:fixed;left:18px;bottom:22px;z-index:31;font-size:13px;color:var(--gris);font-weight:700}
+@media (max-width:900px){.libretas{display:none}.cab img{height:86px}}
+</style>
+</head>
+<body>
+<div class="esc">
+  <div class="cab">
+    <img id="masc" src="https://senorasdelbangtan.github.io/assets/mascota/saludando.webp" alt="" width="215" height="400">
+    <div>
+      <span class="eyebrow">Purple Draw · en vivo 🎟️</span>
+      <h1 id="titulo">Libreta <span class="mano">1</span></h1>
+      <div class="estado" id="estado">Cargando boletos…</div>
+    </div>
+    <div class="libretas">
+      <div class="lib on" id="lib1"><small>Libreta 1</small><b id="g1">¿Quién será?</b></div>
+      <div class="lib" id="lib2"><small>Libreta 2</small><b id="g2">¿Quién será?</b></div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"><div class="carga">Cargando boletos…</div></div>
+
+  <div class="duelo" id="duelo">
+    <div class="c" id="d0"></div>
+    <div class="vs">vs</div>
+    <div class="c" id="d1"></div>
+  </div>
+</div>
+
+<div class="barra">
+  <button class="btn suave" id="recargar" title="Volver a leer la hoja">↻ Actualizar boletos</button>
+  <button class="btn" id="accion" disabled>Empezar</button>
+</div>
+<div class="ayuda">Barra espaciadora = siguiente paso</div>
+
+<div class="gana" id="gana">
+  <div class="tarjeta">
+    <img src="https://senorasdelbangtan.github.io/assets/mascota/celebrando.webp" alt="" width="238" height="400">
+    <div><span class="eyebrow" id="ganaEti">Ganadora · Libreta 1</span></div>
+    <h2 id="ganaNom">—</h2>
+    <p id="ganaCan">—</p>
+    <button class="btn" id="ganaBtn">Seguir</button>
+  </div>
+</div>
+<canvas id="conf"></canvas>
+
+<script>
+(function () {
+  "use strict";
+  var API = "https://script.google.com/macros/s/AKfycbwS2jiRH7rA9ByFu061PkMK0paV94_g5f9YiYh3wHj6yB-G0U7rYLn83CYAbh0ufhM/exec";
+  var EJEMPLO = /[?&]ejemplo/.test(location.search);
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function espera(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function azar(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+  function revolver(arr) { arr = arr.slice(); for (var i = arr.length - 1; i > 0; i--) { var j = azar(i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+
+  var todas = [];        // [{num, nombre, cancion}]
+  var libreta = 1, ganadoras = [];
+  var vivas = [], ronda = 0, fase = "carga", ocupado = false;
+
+  function leer() {
+    if (EJEMPLO) {
+      var nombres = ["Karla", "Moni", "Dani 🐨", "Ale", "Pau", "Lupita", "Sofi", "Mich", "Cindy", "Pamela", "Kass", "Abii", "Yessenia", "Shelsea", "Vale", "Gaby", "Majo", "Fer", "Nat", "Aby"];
+      var cans = ["RUN", "Take Two", "FIRE", "Just One Day", "FAKE LOVE", "Butter", "Into the Sun", "Not Today", "Blood Sweat & Tears", "Body to Body", "N.O", "Yet To Come", "Black Swan", "Spring Day", "Dynamite", "I NEED U", "MIC Drop", "Dope", "War of Hormone", "DNA"];
+      return Promise.resolve(nombres.map(function (n, i) { return { num: i + 1, nombre: n, cancion: cans[i] }; }));
+    }
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: "rifa_lista" }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.error || "error");
+        var cs = r.canciones || [];
+        return Object.keys(r.tomados).map(function (k) {
+          var n = +k; return { num: n, nombre: r.tomados[k], cancion: (cs[n - 1] || [""])[0] };
+        }).sort(function (a, b) { return a.num - b.num; });
+      });
+  }
+
+  function tarjeta(p) {
+    return '<span class="n">#' + p.num + '</span><span class="nom">' + esc(p.nombre) + '</span><span class="can">🎵 ' + esc(p.cancion) + '</span>';
+  }
+  function pintar(lista) {
+    $("grid").innerHTML = lista.map(function (p) { return '<div class="c" data-n="' + p.num + '">' + tarjeta(p) + '</div>'; }).join("");
+  }
+  function el(p) { return document.querySelector('.c[data-n="' + p.num + '"]'); }
+  function boton(txt, on) { $("accion").textContent = txt; $("accion").disabled = !on; }
+
+  function empezarLibreta() {
+    var excluir = ganadoras.map(function (g) { return g.num; });
+    vivas = todas.filter(function (p) { return excluir.indexOf(p.num) < 0; });
+    ronda = 0; fase = "listo";
+    $("titulo").innerHTML = 'Libreta <span class="mano">' + libreta + '</span>';
+    $("lib1").classList.toggle("on", libreta === 1); $("lib2").classList.toggle("on", libreta === 2);
+    $("duelo").classList.remove("on"); $("grid").style.display = "";
+    $("masc").src = "https://senorasdelbangtan.github.io/assets/mascota/saludando.webp";
+    pintar(vivas);
+    $("estado").textContent = vivas.length + " boletos en juego" + (libreta === 2 ? " (sin la ganadora de la libreta 1)" : "") + " · ¡suerte! 💜";
+    boton(vivas.length < 2 ? "Faltan boletos" : "Empezar ronda 1 🎲", vivas.length >= 2);
+    $("recargar").style.display = libreta === 1 ? "" : "none";
+  }
+
+  function cuantasSalen(n) { var x = n - 2; if (x <= 0) return 0; return x > 3 ? Math.ceil(x / 2) : x; }
+
+  async function barrido(lista, ms) {
+    // brillo que salta entre tarjetas y se va frenando
+    var t = 0, paso = 55, ultimo = null;
+    while (t < ms) {
+      if (ultimo) ultimo.classList.remove("foco");
+      ultimo = el(lista[azar(lista.length)]); ultimo.classList.add("foco");
+      await espera(paso); t += paso; paso = Math.min(paso * 1.07, 230);
+    }
+    if (ultimo) ultimo.classList.remove("foco");
+  }
+
+  async function hacerRonda() {
+    ocupado = true; ronda++;
+    var k = cuantasSalen(vivas.length);
+    boton("Girando…", false); $("recargar").style.display = "none";
+    $("estado").textContent = "Ronda " + ronda + " · salen " + k + " boleto" + (k > 1 ? "s" : "") + "… 😱";
+    $("masc").style.transform = "rotate(-6deg) scale(1.05)";
+    await barrido(vivas, 2600);
+    var salen = revolver(vivas).slice(0, k);
+    var gap = Math.max(260, Math.min(700, 3200 / k));
+    for (var i = 0; i < salen.length; i++) {
+      var e = el(salen[i]); e.classList.add("foco"); await espera(gap * 0.55);
+      e.classList.remove("foco"); e.classList.add("fuera"); await espera(gap * 0.45);
+    }
+    $("masc").style.transform = "";
+    vivas = vivas.filter(function (p) { return salen.indexOf(p) < 0; });
+    await espera(700);
+    // esconder las que salieron para que la pantalla respire
+    salen.forEach(function (p) { el(p).classList.add("oculta"); });
+    if (vivas.length > 2) {
+      $("estado").textContent = "Quedan " + vivas.length + " 👀";
+      boton("Siguiente ronda 🎲", true);
+    } else {
+      $("estado").textContent = "¡Quedan 2! Vamos al duelo final 🔥";
+      boton("¡Duelo final! ⚔️", true); fase = "duelo";
+    }
+    ocupado = false;
+  }
+
+  async function duelo() {
+    ocupado = true; boton("Girando…", false);
+    $("grid").style.display = "none";
+    $("d0").className = "c"; $("d1").className = "c";
+    $("d0").innerHTML = tarjeta(vivas[0]); $("d1").innerHTML = tarjeta(vivas[1]);
+    $("duelo").classList.add("on");
+    $("estado").textContent = "Duelo final · la que quede iluminada SALE… 😬";
+    await espera(1800);
+    var sale = azar(2), d = [$("d0"), $("d1")];
+    // número de saltos que termina en "sale"
+    var saltos = 18 + azar(6); if ((saltos - 1) % 2 !== sale) saltos++;
+    var paso = 90;
+    for (var i = 0; i < saltos; i++) {
+      d[i % 2].classList.add("foco"); d[(i + 1) % 2].classList.remove("foco");
+      await espera(paso); paso = Math.min(paso * 1.12, 650);
+    }
+    await espera(900);
+    d[sale].classList.remove("foco"); d[sale].classList.add("fuera");
+    await espera(1300);
+    var g = vivas[1 - sale];
+    ganadoras.push(g);
+    $("g" + libreta).textContent = g.nombre;
+    $("lib" + libreta).classList.add("ya");
+    celebrar(g);
+    ocupado = false;
+  }
+
+  function celebrar(g) {
+    $("ganaEti").textContent = "Ganadora · Libreta " + libreta;
+    $("ganaNom").textContent = g.nombre;
+    $("ganaCan").textContent = "con el boleto #" + g.num + " · " + g.cancion + " 💜";
+    $("ganaBtn").textContent = libreta === 1 ? "Vamos por la libreta 2 ➜" : "Ver a las dos ganadoras";
+    $("gana").classList.add("on");
+    $("masc").src = "https://senorasdelbangtan.github.io/assets/mascota/celebrando.webp";
+    confeti();
+    fase = "gana";
+  }
+
+  function siguiente() {
+    $("gana").classList.remove("on");
+    if (libreta === 1) { libreta = 2; empezarLibreta(); return; }
+    // final
+    fase = "fin"; $("duelo").classList.remove("on"); $("grid").style.display = "";
+    $("titulo").innerHTML = '¡Tenemos <span class="mano">ganadoras!</span>';
+    $("estado").textContent = "Gracias por jugar, Señoras del Bangtan 💜";
+    $("grid").innerHTML = ganadoras.map(function (g, i) {
+      return '<div class="c" style="min-height:200px;grid-column:span 2"><span class="n">Libreta ' + (i + 1) + '</span><span class="nom" style="font-size:56px">' + esc(g.nombre) + '</span><span class="can" style="font-size:18px">🎵 #' + g.num + ' · ' + esc(g.cancion) + '</span></div>';
+    }).join("");
+    boton("¡Listo! 💜", false); confeti();
+  }
+
+  function paso() {
+    if (ocupado) return;
+    if (fase === "listo") { if (vivas.length > 2) hacerRonda(); else { fase = "duelo"; duelo(); } }
+    else if (fase === "duelo") duelo();
+    else if (fase === "gana") siguiente();
+  }
+  $("accion").onclick = paso;
+  $("ganaBtn").onclick = function () { if (!ocupado) siguiente(); };
+  document.addEventListener("keydown", function (e) { if (e.code === "Space") { e.preventDefault(); paso(); } });
+  $("recargar").onclick = cargar;
+
+  function cargar() {
+    $("estado").textContent = "Cargando boletos…";
+    return leer().then(function (l) { todas = l; empezarLibreta(); })
+      .catch(function () { $("estado").textContent = "No pude leer la hoja 😢 Toca ↻ para intentar otra vez"; });
+  }
+  cargar();
+
+  // ---- confeti ----
+  function confeti() {
+    var cv = $("conf"), cx = cv.getContext("2d"), W = cv.width = innerWidth, H = cv.height = innerHeight;
+    var cols = ["#7B4BE8", "#FF8FC8", "#C9AEFF", "#FFD36B", "#FFFFFF", "#C24FB0"], ps = [];
+    for (var i = 0; i < 220; i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .45, vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 6, r: Math.random() * 6 + 4, c: cols[i % cols.length], a: Math.random() * 6, va: (Math.random() - .5) * .3 });
+    var t0 = performance.now();
+    (function f(t) {
+      cx.clearRect(0, 0, W, H);
+      ps.forEach(function (p) { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); cx.restore(); });
+      if (t - t0 < 4500) requestAnimationFrame(f); else cx.clearRect(0, 0, W, H);
+    })(t0);
+  }
+})();
+</script>
+</body>
+</html>
