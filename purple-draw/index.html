@@ -121,16 +121,36 @@ main.rifa{margin:0 auto;padding:18px 18px 0}
   var API = "https://script.google.com/macros/s/AKfycbwS2jiRH7rA9ByFu061PkMK0paV94_g5f9YiYh3wHj6yB-G0U7rYLn83CYAbh0ufhM/exec";
   var EJEMPLO = /[?&]ejemplo/.test(location.search);
   var CANCIONES = [
-    ["No More Dream","2 Cool 4 Skool · 2013"],["N.O","O!RUL8,2? · 2013"],["Boy In Luv","Skool Luv Affair · 2014"],
-    ["Just One Day","Skool Luv Affair · 2014"],["I NEED U","HYYH pt.1 · 2015"],["War of Hormone","Dark & Wild · 2014"],
-    ["Into the Sun","ARIRANG · 2026"],["Dope","HYYH pt.1 · 2015"],["RUN","HYYH pt.2 · 2015"],
-    ["Body to Body","ARIRANG · 2026"],["FIRE","HYYH: Young Forever · 2016"],["Save ME","HYYH: Young Forever · 2016"],
-    ["Blood Sweat & Tears","WINGS · 2016"],["Spring Day","You Never Walk Alone · 2017"],["Not Today","You Never Walk Alone · 2017"],
-    ["DNA","LY 承 'Her' · 2017"],["MIC Drop","LY 承 'Her' · 2017"],["FAKE LOVE","LY 轉 'Tear' · 2018"],
-    ["Magic Shop","LY 轉 'Tear' · 2018"],["IDOL","LY 結 'Answer' · 2018"],["Boy With Luv","MOTS: Persona · 2019"],
-    ["Mikrokosmos","MOTS: Persona · 2019"],["ON","MOTS: 7 · 2020"],["Black Swan","MOTS: 7 · 2020"],
-    ["Dynamite","Single · 2020"],["Life Goes On","BE · 2020"],["Butter","Butter · 2021"],
-    ["Permission to Dance","Butter · 2021"],["Yet To Come","Proof · 2022"],["Take Two","Single · 2023"]
+    ["RUN", "HYYH pt.2 · 2015"],
+    ["Take Two", "Single · 2023"],
+    ["FIRE", "HYYH: Young Forever · 2016"],
+    ["Just One Day", "Skool Luv Affair · 2014"],
+    ["FAKE LOVE", "LY 轉 'Tear' · 2018"],
+    ["Butter", "Butter · 2021"],
+    ["Into the Sun", "ARIRANG · 2026"],
+    ["Not Today", "You Never Walk Alone · 2017"],
+    ["Blood Sweat & Tears", "WINGS · 2016"],
+    ["Body to Body", "ARIRANG · 2026"],
+    ["N.O", "O!RUL8,2? · 2013"],
+    ["Yet To Come", "Proof · 2022"],
+    ["Black Swan", "MOTS: 7 · 2020"],
+    ["Spring Day", "You Never Walk Alone · 2017"],
+    ["Dynamite", "Single · 2020"],
+    ["I NEED U", "HYYH pt.1 · 2015"],
+    ["MIC Drop", "LY 承 'Her' · 2017"],
+    ["Dope", "HYYH pt.1 · 2015"],
+    ["War of Hormone", "Dark & Wild · 2014"],
+    ["DNA", "LY 承 'Her' · 2017"],
+    ["Permission to Dance", "Butter · 2021"],
+    ["Mikrokosmos", "MOTS: Persona · 2019"],
+    ["ON", "MOTS: 7 · 2020"],
+    ["Magic Shop", "LY 轉 'Tear' · 2018"],
+    ["Save ME", "HYYH: Young Forever · 2016"],
+    ["Life Goes On", "BE · 2020"],
+    ["IDOL", "LY 結 'Answer' · 2018"],
+    ["Boy In Luv", "Skool Luv Affair · 2014"],
+    ["No More Dream", "2 Cool 4 Skool · 2013"],
+    ["Boy With Luv", "MOTS: Persona · 2019"]
   ];
   var TOTAL = CANCIONES.length;
   var $ = function (id) { return document.getElementById(id); };
@@ -157,17 +177,18 @@ main.rifa{margin:0 auto;padding:18px 18px 0}
     $("quedan").textContent = n >= TOTAL ? "¡Tablero lleno!" : (TOTAL - n) + " libres";
     $("prog").style.width = (n * 100 / TOTAL) + "%";
     $("cerrado").style.display = cerrado ? "block" : "none";
-    $("tablero").innerHTML = CANCIONES.map(function (c, i) {
-      var num = i + 1, quien = tomados[num];
+    var orden = CANCIONES.map(function (c, i) { return i; });
+    $("tablero").innerHTML = orden.map(function (i) {
+      var c = CANCIONES[i], num = i + 1, quien = tomados[num];
       var cls = "boleto" + (quien ? " tomado" : "") + (mia && mia.num === num && quien ? " mio" : "");
       return '<button class="' + cls + '" data-n="' + num + '"' + (quien || cerrado ? " disabled" : "") + '>' +
         '<span class="cinta"></span><span class="n">#' + num + '</span>' +
-        '<span class="cancion">' + esc(c[0]) + '</span><span class="album">' + esc(c[1]) + '</span>' +
+        '<span class="cancion">' + esc(c[0]) + '</span><span class="album">' + esc(c[1].replace(/ · \d{4}$/, "")) + '</span>' +
         '<span class="estado">' + (quien ? esc(quien) + " 💜" : (cerrado ? "—" : "Libre · Apartar →")) + '</span></button>';
     }).join("");
   }
   function cargar() {
-    return api({ accion: "rifa_lista" }).then(function (r) { tomados = r.tomados || {}; cerrado = !!r.cerrado; pintar(); })
+    return api({ accion: "rifa_lista" }).then(function (r) { tomados = r.tomados || {}; cerrado = !!r.cerrado; if (r.canciones && r.canciones.length) { CANCIONES = r.canciones; TOTAL = CANCIONES.length; } pintar(); })
       .catch(function () { pintar(); });
   }
 
@@ -189,7 +210,7 @@ main.rifa{margin:0 auto;padding:18px 18px 0}
     api({ accion: "rifa_apartar", num: elegida, nombre: nombre }).then(function (r) {
       tomados[elegida] = nombre; mia = { num: elegida, nombre: nombre };
       try { localStorage.setItem("sdb_rifa_mia", JSON.stringify(mia)); } catch (e) {}
-      $("mListo").textContent = "#" + elegida + " · " + CANCIONES[elegida - 1][0] + " es tu boleto. ¡Suerte mañana!";
+      $("mListo").textContent = CANCIONES[elegida - 1][0] + " es tu boleto. ¡Suerte mañana!";
       $("paso1").style.display = "none"; $("paso2").classList.add("on"); pintar();
     }).catch(function (e) { $("err").textContent = e.message; cargar(); })
       .then(function () { btn.disabled = false; });
