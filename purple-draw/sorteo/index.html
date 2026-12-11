@@ -27,8 +27,10 @@ body{overflow-x:hidden}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}
 .c{position:relative;background:#fff;border:3px solid var(--borde);border-radius:20px;padding:9px 13px;min-height:80px;box-shadow:var(--sombra);transition:transform .12s,border-color .12s,background .12s,opacity .5s,filter .5s;display:flex;flex-direction:column}
 .c .n{font:800 13px Manrope,sans-serif;color:#fff;background:var(--morado);border-radius:99px;padding:2px 10px;align-self:flex-start}
-.c .nom{font-family:'Gochi Hand',cursive;font-size:26px;line-height:1.05;color:#C2338A;margin-top:5px;word-break:break-word}
-.c .can{font-weight:800;font-size:14px;color:var(--morado-osc);margin-top:auto;padding-top:4px}
+.c .can{font-weight:800;font-size:21px;line-height:1.15;color:var(--morado-osc);margin-top:6px;word-break:break-word}
+.c .nom{margin-top:auto;padding-top:4px;font-weight:800;font-size:14px;color:#B9A6DA;letter-spacing:.04em}
+.c .nom.ya{font-family:'Gochi Hand',cursive;font-weight:400;font-size:26px;line-height:1.05;letter-spacing:0;color:#C2338A;animation:revela .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes revela{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 .c.foco{transform:scale(1.1);border-color:#FF4FA8;background:linear-gradient(160deg,#FFF0F8,#FFDDF0);box-shadow:0 0 0 6px #FFB8DC,0 0 34px 8px #FF8FC8AA,0 18px 30px -12px #E0469A88;z-index:3}
 .c.foco::before{content:"💜";position:absolute;top:-6px;right:8px;font-size:30px;animation:late .45s ease-in-out infinite alternate}
 .c.rastro{border-color:#FFC4E3;background:#FFF7FC;transition:border-color .5s,background .5s}
@@ -57,8 +59,8 @@ body{overflow-x:hidden}
 .premio .lib{position:absolute;top:-30px;left:-18px;font-size:54px;transform:rotate(-14deg);background:none;border:0;box-shadow:none;padding:0;min-width:0}
 .brillo{position:fixed;pointer-events:none;z-index:1;color:#C9AEFF;font-size:22px;animation:flota 6s ease-in-out infinite}
 @keyframes flota{0%,100%{transform:translateY(0) rotate(0);opacity:.5}50%{transform:translateY(-18px) rotate(20deg);opacity:1}}
-.c.fuera{opacity:.35;filter:grayscale(1);transform:scale(.94)}
-.c.fuera::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font-size:74px;font-weight:800;color:#E0469A;opacity:.85;animation:sello .35s ease-out}
+.c.fuera{opacity:.6;filter:grayscale(.85);transform:scale(.96)}
+.c.fuera::after{content:"✕";position:absolute;top:2px;right:12px;font-size:44px;line-height:1;font-weight:800;color:#E0469A;opacity:.85;animation:sello .35s ease-out}
 .c.oculta{display:none}
 @keyframes sello{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:.85}}
 
@@ -66,8 +68,8 @@ body{overflow-x:hidden}
 .duelo.on{display:grid}
 .duelo .c{min-height:250px;padding:24px 26px;border-radius:28px}
 .duelo .c .n{font-size:18px;padding:4px 14px}
-.duelo .c .nom{font-size:62px;margin-top:18px}
-.duelo .c .can{font-size:22px}
+.duelo .c .can{font-size:46px;margin-top:16px}
+.duelo .c .nom{font-size:22px}.duelo .c .nom.ya{font-size:58px}
 .duelo .vs{font-family:'Gochi Hand',cursive;font-size:64px;color:var(--morado)}
 
 .barra{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;gap:12px;padding:12px;background:linear-gradient(transparent,rgba(246,240,255,.95) 35%)}
@@ -168,7 +170,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
   }
 
   function tarjeta(p) {
-    return '<span class="n">#' + p.num + '</span><span class="nom">' + esc(p.nombre) + '</span><span class="can">🎵 ' + esc(p.cancion) + '</span>';
+    return '<span class="n">#' + p.num + '</span><span class="can">🎵 ' + esc(p.cancion) + '</span><span class="nom">🎟️ ¿de quién será?</span>';
   }
   function pintar(lista) {
     $("grid").innerHTML = lista.map(function (p) { return '<div class="c" data-n="' + p.num + '">' + tarjeta(p) + '</div>'; }).join("");
@@ -192,6 +194,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
   }
 
   // salen de a poquito: ~1/3 de las que sobran, y al final de una en una
+  function revelar(e, p) { var n = e.querySelector(".nom"); n.textContent = p.nombre; n.classList.add("ya"); }
   function alClub(p) {
     var x = document.createElement("span"); x.textContent = p.nombre + " · " + p.cancion;
     $("clubLista").appendChild(x); $("club").classList.add("on");
@@ -209,13 +212,17 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
   }
 
   // la luz salta entre tarjetas, se va frenando y aterriza en "destino"
-  async function aterrizar(lista, destino, ms) {
-    var t = 0, paso = 110, prev = null, seq = [];
+  // la luz (o dos luces) salta entre tarjetas, se va frenando y aterriza en "destinos"
+  async function aterrizar(lista, destinos, ms) {
+    var t = 0, paso = 110, prev = [], seq = [], m = destinos.length;
     while (t < ms) { seq.push(paso); t += paso; paso = Math.min(paso * 1.09, 480); }
     for (var i = 0; i < seq.length; i++) {
-      var p = i === seq.length - 1 ? destino : lista[azar(lista.length)];
-      if (prev && p !== prev) { prev.classList.remove("foco"); prev.classList.add("rastro"); (function (q) { setTimeout(function () { q.classList.remove("rastro"); }, 450); })(prev); }
-      var e = el(p); e.classList.add("foco"); prev = e; tic(700 + azar(400), .07, .05);
+      var ps;
+      if (i === seq.length - 1) ps = destinos;
+      else ps = revolver(lista).slice(0, m);
+      var es = ps.map(el);
+      prev.forEach(function (q) { if (es.indexOf(q) < 0) { q.classList.remove("foco"); q.classList.add("rastro"); setTimeout(function () { q.classList.remove("rastro"); }, 450); } });
+      es.forEach(function (e) { e.classList.add("foco"); }); prev = es; tic(700 + azar(400), .07, .05);
       await espera(seq[i]);
     }
     return prev;
@@ -227,13 +234,18 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     boton("Girando…", false); $("recargar").style.display = "none";
     $("estado").textContent = "Ronda " + ronda + " · " + (k > 1 ? "salen " + k + " boletos" : "sale 1 boleto") + "… 😱";
     $("masc").style.transform = "rotate(-6deg) scale(1.05)";
-    var salen = revolver(vivas).slice(0, k);
-    for (var i = 0; i < salen.length; i++) {
+    var salen = revolver(vivas).slice(0, k), fueras = 0;
+    while (fueras < k) {
       var quedan = vivas.filter(function (p) { return !el(p).classList.contains("fuera"); });
-      var e = await aterrizar(quedan, salen[i], i === 0 ? 4200 : 3000);
-      e.classList.add("cae"); tic(330, .25, .08); await espera(900);
-      e.classList.remove("foco", "cae"); e.classList.add("fuera"); tic(220, .3, .07); alClub(salen[i]);
-      $("estado").textContent = "Ronda " + ronda + " · fuera " + (i + 1) + " de " + k + " 💔";
+      // de dos en dos mientras queden más de 6; después de una en una
+      var m = (quedan.length > 6 && k - fueras >= 2) ? 2 : 1;
+      var grupo = salen.slice(fueras, fueras + m);
+      var es = await aterrizar(quedan, grupo, fueras === 0 ? 4200 : 3000);
+      es.forEach(function (e) { e.classList.add("cae"); }); tic(330, .25, .08); await espera(900);
+      es.forEach(function (e, x) { revelar(e, grupo[x]); }); tic(520, .15, .06); await espera(1400);
+      es.forEach(function (e, x) { e.classList.remove("foco", "cae"); e.classList.add("fuera"); alClub(grupo[x]); }); tic(220, .3, .07);
+      fueras += m;
+      $("estado").textContent = "Ronda " + ronda + " · fuera " + fueras + " de " + k + " 💔";
       await espera(1100);
     }
     $("masc").style.transform = "";
@@ -268,9 +280,12 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     }
     d[sale].classList.add("cae"); tic(330, .3, .08);
     await espera(1500);
-    d[sale].classList.remove("foco"); d[sale].classList.add("fuera"); alClub(vivas[sale]);
+    revelar(d[sale], vivas[sale]); tic(520, .15, .06); await espera(1400);
+    d[sale].classList.remove("foco", "cae"); d[sale].classList.add("fuera"); alClub(vivas[sale]);
     await espera(1300);
     var g = vivas[1 - sale];
+    $("estado").textContent = "Y la ganadora es…"; await espera(1200);
+    revelar(d[1 - sale], g); d[1 - sale].classList.add("foco"); tic(880, .2, .07); await espera(1500);
     ganadoras.push(g);
     $("g" + libreta).textContent = g.nombre;
     $("lib" + libreta).classList.add("ya");
