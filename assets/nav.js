@@ -1,3 +1,33 @@
+/* SITIO OCULTO mientras las admins lo aprueban. Para mostrarlo a todas: borra este bloque (hasta "FIN SITIO OCULTO"). */
+(function () {
+  var H = "9b233ba2496a928b0fce293cad73d6745186ba1a10c053cbbb62d4a661fc3b79";
+  try { if (localStorage.getItem("sdb_pase") === H) return; } catch (e) {}
+  document.documentElement.style.overflow = "hidden";
+  var g = document.createElement("div");
+  g.id = "sdbOculto";
+  g.innerHTML = '<style>#sdbOculto{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:linear-gradient(160deg,#FCEBFF,#EEE4FF 55%,#E4DAFF);font-family:Manrope,system-ui,sans-serif;padding:20px}' +
+    '#sdbOculto .t{background:#fff;border-radius:30px;box-shadow:0 24px 60px -24px #4A2A86AA;padding:26px 30px 28px;max-width:420px;width:100%;text-align:center}' +
+    '#sdbOculto img{height:170px;width:auto}#sdbOculto h1{margin:8px 0 6px;font-size:34px;color:#4A2A86}#sdbOculto h1 span{font-family:"Gochi Hand",cursive;font-weight:400;color:#C2338A}' +
+    '#sdbOculto p{margin:0 0 18px;color:#6B5A86;font-weight:600;line-height:1.45}' +
+    '#sdbOculto form{display:flex;gap:8px}#sdbOculto input{flex:1;min-width:0;height:44px;border-radius:99px;border:2px solid #E2D2FF;padding:0 16px;font:600 15px Manrope,sans-serif}' +
+    '#sdbOculto button{height:44px;border:0;border-radius:99px;padding:0 18px;font:800 15px Manrope,sans-serif;color:#fff;background:linear-gradient(135deg,#7B4BE8,#C24FB0);cursor:pointer}' +
+    '#sdbOculto small{display:block;min-height:1.2em;margin-top:8px;color:#C2338A;font-weight:700}</style>' +
+    '<div class="t"><img src="/assets/mascota/saludando.webp" alt="" width="215" height="400">' +
+    '<h1>Muy <span>pronto</span> 💜</h1>' +
+    '<p>El sitio de las Señoras del Bangtan ⟭⟬ todavía se está preparando. ¡Ya casi!</p>' +
+    '<form><input type="password" placeholder="Clave de admins" autocomplete="off"><button>Entrar</button></form><small></small></div>';
+  document.body.appendChild(g);
+  var f = g.querySelector("form"), i = g.querySelector("input"), m = g.querySelector("small");
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(i.value.trim().toLowerCase())).then(function (b) {
+      var h = Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+      if (h === H) { try { localStorage.setItem("sdb_pase", H); } catch (e) {} location.reload(); }
+      else { m.textContent = "Esa no es ♡"; i.value = ""; }
+    });
+  };
+})();
+/* FIN SITIO OCULTO */
 /* Menú y pie del sitio. Para agregar o quitar páginas, edita la lista PAGINAS. */
 (function () {
   var PAGINAS = [
