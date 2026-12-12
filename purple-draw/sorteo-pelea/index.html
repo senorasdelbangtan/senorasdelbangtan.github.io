@@ -224,8 +224,8 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     "No More Dream": "Fue la canción debut de BTS, en junio de 2013, del álbum 2 Cool 4 Skool.",
     "N.O": "De O!RUL8,2? (2013). Habla de la presión de los estudios y de los sueños que otros deciden por ti.",
     "Boy In Luv": "De Skool Luv Affair (2014). En coreano se llama 상남자, algo así como 'todo un hombre'.",
-    "Just One Day": "De Skool Luv Affair (2014). Fue la canción de seguimiento de esa era, más suave y romántica.",
-    "War of Hormone": "De Dark & Wild (2014). Fue la canción de seguimiento después de Danger.",
+    "Just One Day": "De Skool Luv Affair (2014). Fue la segunda canción que promocionaron de ese álbum, después de Boy In Luv, y es más suave y romántica.",
+    "War of Hormone": "De Dark & Wild (2014). Fue la segunda canción que promocionaron de ese álbum, después de Danger.",
     "I NEED U": "De HYYH pt.1 (2015). Con ella BTS ganó su primer premio en un programa musical.",
     "Dope": "De HYYH pt.1 (2015). En el MV cada miembro aparece con el uniforme de un trabajo distinto.",
     "RUN": "Canción principal de HYYH pt.2 (2015), parte de la historia de la saga 'The Most Beautiful Moment in Life'.",
@@ -249,7 +249,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     "Permission to Dance": "De 2021. La coescribió Ed Sheeran, y la coreografía incluye señas de lengua de señas internacional.",
     "Yet To Come": "Canción principal de Proof (2022), la antología por sus 9 años juntos.",
     "Take Two": "Sencillo de 2023, lanzado para el 10.º aniversario de BTS. ¡Un regalo para ARMY!",
-    "Into the Sun": "Es la canción que cierra ARIRANG (2026). Jimin y V participaron en ella, y según Jungkook es una promesa: 'I'll follow you into the sun', ir hacia ti como hacia el sol.",
+    "Into the Sun": "Es la canción que cierra ARIRANG (2026). Jimin y V participaron en su composición, y según Jungkook es una promesa: 'I'll follow you into the sun', ir hacia ti como hacia el sol.",
     "Body to Body": "Es la canción que abre ARIRANG (2026). Habla de la energía de estar juntos, BTS y ARMY, en un concierto, y trae un pedacito de la canción tradicional coreana Arirang."
   };
   // ---- entre rondas: últimas palabras + dato de la canción ----
@@ -267,7 +267,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     $("entreTxt").innerHTML = "Las que salieron tienen la palabra… ¡aprovechen! 😭<div class='quienes'>" +
       salen.map(function (p) { return "<span>" + esc(p.nombre) + "</span>"; }).join("") + "</div>";
     e.classList.add("on"); tic(523, .2, .06);
-    await esperarClic(); saltar = null;
+    await cuenta(30);
     var p = salen[azar(salen.length)], d = DATOS[p.cancion];
     if (d) {
       $("entreTit").innerHTML = "💜 Dato de la canción";
