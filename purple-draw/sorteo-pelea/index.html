@@ -261,6 +261,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     for (var t = seg; t > 0 && !hecho; t--) { $("entreN").textContent = t; if (t <= 3) tic(660, .08, .05); await Promise.race([espera(1000), p]); }
     saltar = null;
   }
+  var datosVistos = {};
   async function entreRondas(salen) {
     var e = $("entre");
     $("entreTit").innerHTML = "🎤 Últimas palabras";
@@ -268,8 +269,11 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
       salen.map(function (p) { return "<span>" + esc(p.nombre) + "</span>"; }).join("") + "</div>";
     e.classList.add("on"); tic(523, .2, .06);
     await cuenta(30);
-    var p = salen[azar(salen.length)], d = DATOS[p.cancion];
+    // no repetir datos que ya salieron (tampoco en la libreta 2)
+    var nuevas = salen.filter(function (x) { return DATOS[x.cancion] && !datosVistos[x.cancion]; });
+    var p = nuevas.length ? nuevas[azar(nuevas.length)] : null, d = p && DATOS[p.cancion];
     if (d) {
+      datosVistos[p.cancion] = true;
       $("entreTit").innerHTML = "💜 Dato de la canción";
       $("entreTxt").innerHTML = "<b class='cancion'>🎵 " + esc(p.cancion) + "</b><p>" + esc(d) + "</p>";
       tic(784, .15, .05);
@@ -280,7 +284,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
 
   var GRITOS = ["¡PUM!", "¡Auch!", "¡Toma!", "¡Zas!", "¡Ay!", "¡Bonk!"];
   function centro(e) { var r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
-  function lanzar(de, a, fuerte) {
+  function lanzar(de, a, fuerte, callado) {
     return new Promise(function (ok) {
       var o = centro(de), t = centro(a), x = document.createElement("span");
       x.className = "arma"; x.innerHTML = ARMAS[azar(ARMAS.length)];
@@ -297,6 +301,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
       an.onfinish = function () {
         x.remove(); tic(fuerte ? 110 : 150, fuerte ? .35 : .15, fuerte ? .14 : .1);
         a.classList.remove("golpe"); void a.offsetWidth; a.classList.add(fuerte ? "golpe2" : "golpe");
+        if (callado) { setTimeout(function () { a.classList.remove("golpe", "golpe2"); ok(); }, 200); return; }
         var g = document.createElement("span"); g.className = "grito"; g.textContent = fuerte ? "¡K.O.! 💥" : GRITOS[azar(GRITOS.length)];
         var r = a.getBoundingClientRect(); g.style.left = (r.left + 20 + azar(Math.max(1, r.width - 140))) + "px"; g.style.top = (r.top + 10) + "px";
         document.body.appendChild(g); setTimeout(function () { g.remove(); }, 900);
@@ -387,6 +392,10 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     var tiros = 8 + azar(4), quien = azar(2);
     for (var i = 0; i < tiros; i++) { await lanzar(d[quien], d[1 - quien], false); quien = 1 - quien; await espera(250 + azar(350)); }
     $("estado").textContent = "¡El golpe final…! 😱"; await espera(900);
+    // lluvia de piedras, ramas y chanclas antes del K.O.
+    var lluvia = [];
+    for (var j = 0; j < 9; j++) { (function (k) { lluvia.push(espera(k * 140).then(function () { return lanzar(d[1 - sale], d[sale], false, true); })); })(j); }
+    await Promise.all(lluvia);
     await lanzar(d[1 - sale], d[sale], true);
     d[sale].classList.add("ko"); tic(180, .5, .1);
     await espera(1800);
