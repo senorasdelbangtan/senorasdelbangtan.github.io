@@ -38,6 +38,18 @@ body{overflow-x:hidden}
 @keyframes late{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.15)}}
 @keyframes tiembla{0%,100%{transform:scale(1.1) rotate(0)}25%{transform:scale(1.12) rotate(-3deg)}75%{transform:scale(1.12) rotate(3deg)}}
 .sonido{position:fixed;right:18px;bottom:20px;z-index:31;background:#fff;border:2px solid var(--borde);border-radius:99px;font-size:18px;padding:6px 12px;cursor:pointer}
+/* entre rondas */
+.entre{position:fixed;inset:0;z-index:35;display:none;place-items:center;background:rgba(74,42,134,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.entre.on{display:grid}
+.entre .caja{position:relative;background:linear-gradient(160deg,#fff,#F6EEFF);border:5px solid #fff;border-radius:32px;box-shadow:0 30px 70px -20px #2A124F99;padding:30px 44px 34px;max-width:720px;width:86%;text-align:center;animation:sube .5s cubic-bezier(.2,1.4,.4,1)}
+.entre .tit{font:800 clamp(28px,3.6vw,44px) Manrope,sans-serif;color:var(--morado-osc);margin-bottom:12px}
+.entre #entreTxt{font-weight:700;font-size:clamp(17px,2vw,23px);color:var(--gris);line-height:1.45}
+.entre .quienes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.entre .quienes span{font-family:'Gochi Hand',cursive;font-size:clamp(26px,3vw,38px);color:#C2338A;background:#FFF0F8;border:3px solid #FFC4E3;border-radius:18px;padding:4px 18px}
+.entre .cancion{display:block;font-size:clamp(26px,3.2vw,40px);color:var(--morado-osc);margin-bottom:10px}
+.entre p{margin:0;color:var(--morado-txt)}
+.entre .reloj{position:absolute;top:-24px;right:-18px;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:800 28px Manrope,sans-serif;color:#fff;background:linear-gradient(135deg,#7B4BE8,#C24FB0);box-shadow:0 10px 20px -8px #6B3FD0}
+.entre .sig{margin-top:20px;font-size:17px;padding:11px 26px}
 /* pelea */
 .arma{position:fixed;left:0;top:0;z-index:60;font-size:70px;line-height:1;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(40,10,80,.35))}
 .grito{position:fixed;z-index:61;font:800 34px Manrope,sans-serif;color:#fff;-webkit-text-stroke:7px #C2338A;paint-order:stroke fill;pointer-events:none;animation:grito .9s ease-out forwards}
@@ -137,6 +149,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
 <div class="ayuda">Barra espaciadora = siguiente paso</div>
 <button class="sonido" id="sonido" title="Sonido">🔊</button>
 
+<div class="entre" id="entre"><div class="caja"><div class="tit" id="entreTit"></div><div id="entreTxt"></div><div class="reloj" id="entreN">10</div><button class="btn sig" id="entreSig">Seguir ➜</button></div></div>
 <div class="gana" id="gana">
   <div class="tarjeta">
     <img src="https://senorasdelbangtan.github.io/assets/mascota/celebrando.webp" alt="" width="238" height="400">
@@ -206,7 +219,65 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
 
   // salen de a poquito: ~1/3 de las que sobran, y al final de una en una
   // ---- la pelea: piedras, almohadas y palos ----
-  var ARMAS = ['🪨', '🪵', '<svg viewBox="0 0 60 40" width="1em" height=".7em"><rect x="3" y="4" width="54" height="32" rx="14" fill="#fff" stroke="#C9AEFF" stroke-width="3"/><path d="M14 20h32" stroke="#FFB8DC" stroke-width="4" stroke-linecap="round"/></svg>'];
+  var ARMAS = ['🪨', '<svg viewBox="0 0 100 60" width="1.3em" height=".8em"><path d="M6 46 L94 14" stroke="#8B5A2B" stroke-width="9" stroke-linecap="round"/><path d="M40 33 L52 12 M62 26 L70 44" stroke="#8B5A2B" stroke-width="6" stroke-linecap="round"/><ellipse cx="54" cy="9" rx="9" ry="5.5" fill="#7BC96F" transform="rotate(-30 54 9)"/><ellipse cx="72" cy="48" rx="9" ry="5.5" fill="#7BC96F" transform="rotate(35 72 48)"/><ellipse cx="94" cy="12" rx="8" ry="5" fill="#8FD883" transform="rotate(-20 94 12)"/></svg>', '🩴'];
+  var DATOS = {
+    "No More Dream": "Fue la canción debut de BTS, en junio de 2013, del álbum 2 Cool 4 Skool.",
+    "N.O": "De O!RUL8,2? (2013). Habla de la presión de los estudios y de los sueños que otros deciden por ti.",
+    "Boy In Luv": "De Skool Luv Affair (2014). En coreano se llama 상남자, algo así como 'todo un hombre'.",
+    "Just One Day": "De Skool Luv Affair (2014). Fue la canción de seguimiento de esa era, más suave y romántica.",
+    "War of Hormone": "De Dark & Wild (2014). Fue la canción de seguimiento después de Danger.",
+    "I NEED U": "De HYYH pt.1 (2015). Con ella BTS ganó su primer premio en un programa musical.",
+    "Dope": "De HYYH pt.1 (2015). En el MV cada miembro aparece con el uniforme de un trabajo distinto.",
+    "RUN": "Canción principal de HYYH pt.2 (2015), parte de la historia de la saga 'The Most Beautiful Moment in Life'.",
+    "FIRE": "Canción principal de HYYH: Young Forever (2016), el cierre de la saga HYYH.",
+    "Save ME": "Del álbum Young Forever (2016), salió junto con FIRE como parte del cierre de HYYH.",
+    "Blood Sweat & Tears": "De WINGS (2016). Su MV está lleno de referencias a la novela Demian, de Hermann Hesse.",
+    "Spring Day": "De You Never Walk Alone (2017). Se volvió una de sus canciones más queridas en Corea y duró años en las listas.",
+    "Not Today": "De You Never Walk Alone (2017). Es un himno para los que no se rinden: ¡hoy no!",
+    "DNA": "De Love Yourself 承 'Her' (2017). Fue el primer MV de BTS en pasar los mil millones de vistas en YouTube.",
+    "MIC Drop": "De Love Yourself 承 'Her' (2017). Su remix con Steve Aoki entró al Billboard Hot 100.",
+    "FAKE LOVE": "De Love Yourself 轉 'Tear' (2018). Fue su primer top 10 en el Billboard Hot 100.",
+    "Magic Shop": "De Love Yourself 轉 'Tear' (2018). Es un regalo para ARMY, y Jungkook participó en su composición.",
+    "IDOL": "De Love Yourself 結 'Answer' (2018). Mezcla instrumentos tradicionales coreanos con ritmos africanos.",
+    "Boy With Luv": "De Map of the Soul: Persona (2019), con Halsey. Es como la 'secuela' de Boy In Luv.",
+    "Mikrokosmos": "De Map of the Soul: Persona (2019). Dice que cada persona brilla como una estrella.",
+    "ON": "De Map of the Soul: 7 (2020). La presentaron en la Grand Central de Nueva York en el show de Jimmy Fallon.",
+    "Black Swan": "De Map of the Soul: 7 (2020). Su 'art film' lo bailó una compañía de danza de Eslovenia.",
+    "Dynamite": "Sencillo de 2020, su primera canción toda en inglés. ¡Fue su primer #1 en el Billboard Hot 100!",
+    "Life Goes On": "De BE (2020). Fue la primera canción mayormente en coreano en debutar en el #1 del Hot 100.",
+    "Butter": "Sencillo de 2021. Estuvo 10 semanas en el #1 del Billboard Hot 100.",
+    "Permission to Dance": "De 2021. La coescribió Ed Sheeran, y la coreografía incluye señas de lengua de señas internacional.",
+    "Yet To Come": "Canción principal de Proof (2022), la antología por sus 9 años juntos.",
+    "Take Two": "Sencillo de 2023, lanzado para el 10.º aniversario de BTS. ¡Un regalo para ARMY!",
+    "Into the Sun": "Es la canción que cierra ARIRANG (2026). Jimin y V participaron en ella, y según Jungkook es una promesa: 'I'll follow you into the sun', ir hacia ti como hacia el sol.",
+    "Body to Body": "Es la canción que abre ARIRANG (2026). Habla de la energía de estar juntos, BTS y ARMY, en un concierto, y trae un pedacito de la canción tradicional coreana Arirang."
+  };
+  // ---- entre rondas: últimas palabras + dato de la canción ----
+  var saltar = null;
+  function esperarClic() { $("entreN").style.display = "none"; $("entreSig").style.display = ""; return new Promise(function (ok) { saltar = ok; }); }
+  async function cuenta(seg) {
+    $("entreSig").style.display = ""; $("entreN").style.display = "";
+    var hecho = false; var p = new Promise(function (ok) { saltar = function () { hecho = true; ok(); }; });
+    for (var t = seg; t > 0 && !hecho; t--) { $("entreN").textContent = t; if (t <= 3) tic(660, .08, .05); await Promise.race([espera(1000), p]); }
+    saltar = null;
+  }
+  async function entreRondas(salen) {
+    var e = $("entre");
+    $("entreTit").innerHTML = "🎤 Últimas palabras";
+    $("entreTxt").innerHTML = "Las que salieron tienen la palabra… ¡aprovechen! 😭<div class='quienes'>" +
+      salen.map(function (p) { return "<span>" + esc(p.nombre) + "</span>"; }).join("") + "</div>";
+    e.classList.add("on"); tic(523, .2, .06);
+    await esperarClic(); saltar = null;
+    var p = salen[azar(salen.length)], d = DATOS[p.cancion];
+    if (d) {
+      $("entreTit").innerHTML = "💜 Dato de la canción";
+      $("entreTxt").innerHTML = "<b class='cancion'>🎵 " + esc(p.cancion) + "</b><p>" + esc(d) + "</p>";
+      tic(784, .15, .05);
+      await cuenta(20);
+    }
+    e.classList.remove("on");
+  }
+
   var GRITOS = ["¡PUM!", "¡Auch!", "¡Toma!", "¡Zas!", "¡Ay!", "¡Bonk!"];
   function centro(e) { var r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
   function lanzar(de, a, fuerte) {
@@ -292,6 +363,8 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     vivas = vivas.filter(function (p) { return salen.indexOf(p) < 0; });
     await espera(600);
     salen.forEach(function (p) { el(p).classList.add("oculta"); });
+    $("estado").textContent = "Quedan " + vivas.length + " 👀";
+    await entreRondas(salen);
     if (vivas.length > 2) {
       $("estado").textContent = "Quedan " + vivas.length + " 👀";
       boton("Siguiente ronda 🎲", true);
@@ -362,6 +435,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
   }
 
   function paso() {
+    if (saltar) { var f = saltar; saltar = null; f(); return; }
     if (ocupado) return;
     if (fase === "listo") { if (vivas.length > 2) hacerRonda(); else { fase = "duelo"; duelo(); } }
     else if (fase === "duelo") duelo();
@@ -369,6 +443,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
     else if (fase === "fin") { confeti(); tic(880, .1, .05); }
   }
   $("accion").onclick = paso;
+  $("entreSig").onclick = function () { if (saltar) { var f = saltar; saltar = null; f(); } };
   $("ganaBtn").onclick = function () { if (!ocupado) siguiente(); };
   document.addEventListener("keydown", function (e) { if (e.code === "Space") { e.preventDefault(); paso(); } });
   $("recargar").onclick = cargar;
