@@ -177,6 +177,7 @@
 /* Mi PIN */
 .ok{margin-top:14px;padding:12px;border-radius:16px;background:#F1FBF5;border:2px dashed #9BDDB5;color:#1E7946;font-weight:700}
 .nota-ej{font-size:12.5px;color:#9a8cb8;text-align:center;margin-top:10px}
+.cod-secreto{text-align:center;margin-top:6px}
 </style>
 </head>
 <body>
@@ -276,6 +277,7 @@
         if (cuerpo.accion === "senora_cambiar_pin") return ok({ ok: true });
         if (cuerpo.accion === "senora_amigas") return ok({ ok: true, amigas: [{ k: "a", n: "Lupita", c: "CDMX" }, { k: "b", n: "Vale", c: "Monterrey" }, { k: "c", n: "Rocío", c: "Guadalajara" }] });
         if (cuerpo.accion === "senora_sellar") { if (cuerpo.quitar) delete SELLOS_EJ.mios[cuerpo.id]; else SELLOS_EJ.mios[cuerpo.id] = { n: 1, f: new Date().toISOString().slice(0, 10), de: [] }; return ok({ ok: true, sellos: SELLOS_EJ }); }
+        if (cuerpo.accion === "senora_codigo" || cuerpo.accion === "senora_app") return mal(new Error("En la vista previa no se canjean sellitos."));
         if (cuerpo.accion === "senora_carino") { SELLOS_EJ.quedan--; return ok({ ok: true, para: "Lupita", sellos: SELLOS_EJ }); }
         var hoy = new Date(), m = hoy.getMonth() + 1, m2 = m % 12 + 1;
         ok({ ok: true, nombre: "Ana", pins: [
@@ -328,6 +330,7 @@
         if (vistas < 3) { $("bienNombre").textContent = r.nombre; $("bienvenida").hidden = false; localStorage.setItem("sdb_bienvenida", String(vistas + 1)); }
       } catch (e) {}
       ver(pagina());
+      revisarApp();
     }).catch(function (e) { $("yo").textContent = ""; alert(e.message); });
   }
   var VISTAS = ["inicio", "mapa", "cumples", "pasaporte", "pin"];
@@ -359,6 +362,7 @@
     reunion: "cup-hot", virtual: "laptop-minimalistic", regalos: "gift", photocards: "gallery", trivia: "lightbulb-bolt", armyga: "crown-star",
     concierto: "microphone-large", solista: "microphone-3", cumplechicos: "balloon", album: "vinyl-record", cine: "clapperboard-play", festa: "confetti",
     corea: "flag", viaje: "airplane", persona: "users-group-two-rounded", otroestado: "map",
+    primerviaje: "home-smile", app: "smartphone", bitmty261226: "gift",
     gracias: "letter", dia: "sun-2", reir: "emoji-funny-circle", apoyo: "hand-heart", porquesi: "hearts" };
   function icono(s) {
     var n = ICONOS[s.id] ? "solar:" + ICONOS[s.id] + "-bold" : (/^[a-z-]+:[a-z0-9-]+$/.test(s.e) ? s.e : "");
@@ -412,7 +416,8 @@
           '<div class="cuerpo">' + h.html + "</div>" +
           '<div class="mrz">P&lt;SDB&lt;' + esc(h.mrz) + "&lt;&lt;SENORAS&lt;DEL&lt;BANGTAN" + relleno + "<br>PURPLE&lt;PASSPORT&lt;&lt;MEX&lt;&lt;&lt;&lt;&lt;BORAHAE" + relleno + "</div></div>";
       }).join("") + "</div></div>" +
-      '<div class="nav-hoja"><button id="hAnt" aria-label="Hoja anterior">‹</button><span id="hCuenta"></span><button id="hSig" aria-label="Hoja siguiente">›</button></div>';
+      '<div class="nav-hoja"><button id="hAnt" aria-label="Hoja anterior">‹</button><span id="hCuenta"></span><button id="hSig" aria-label="Hoja siguiente">›</button></div>' +
+      '<div class="cod-secreto"><button class="mini" id="btnCodigo">🔑 ¿Tienes un código secreto?</button></div>';
     recienEstampado = "";
     var paginas = $("libro").querySelectorAll(".hoja"), n = paginas.length;
     function marcar() {
@@ -472,7 +477,8 @@
       return hojita(t + "<p>Lo estampaste el " + fechaBonita(m.f) + " 💜</p>" +
         '<div class="fila"><button class="btn btn-gris" id="hQuit">Quitarlo</button><button class="btn btn-rosa" data-cerrar="1">Listo</button></div>'), $("hQuit").onclick = function () { sellar(s, true, this); };
     }
-    var txt = { "Automático": "Este sale solito con tu historia en el grupo.", "Admins": "Te lo dan las admins cuando participas.", "Cariño": "Te lo regala otra Señora." }[s.c] || "";
+    if (s.c === "Código" && !m) return abrirCodigo(s);
+    var txt = { "Código": "Lo canjeaste con un código secreto 🔑", "Automático": "Este sale solito con tu historia en el grupo.", "Admins": "Te lo dan las admins cuando participas.", "Cariño": "Te lo regala otra Señora." }[s.c] || "";
     if (m) txt = (m.n > 1 ? "Lo tienes " + m.n + " veces. La última: " : "Lo tienes desde el ") + fechaBonita(m.f) + "." + (m.de && m.de.length ? " De: " + m.de.join(", ") + " 💜" : "");
     hojita(t + "<p>" + esc(txt) + '</p><button class="btn btn-rosa ancho" data-cerrar="1">Listo</button>');
   }
@@ -481,6 +487,51 @@
     api({ accion: "senora_sellar", id: s.id, quitar: quitar }).then(function (r) {
       datos.sellos = r.sellos; cerrarHojita(); if (!quitar) recienEstampado = s.id; pintarPasaporte();
     }).catch(function (e) { b.disabled = false; b.textContent = "Intentar otra vez"; alert(e.message); });
+  }
+
+  // ── Códigos secretos (sellitos de juntadas) y sellito de la app
+  document.addEventListener("click", function (e) { if (e.target.closest("#btnCodigo")) abrirCodigo(); });
+  function festejar(s, txt) {
+    hojita('<h3 class="tit-s"><span class="em">' + icono(s) + "</span>" + esc(s.n) + "</h3><p>" + txt + '</p><button class="btn btn-rosa ancho" data-cerrar="1">Qué bonito 💜</button>');
+  }
+  function irAlSello(id) {
+    var S = datos.sellos, s = S.cat.filter(function (x) { return x.id === id; })[0];
+    if (!s) return null;
+    var temas = TEMAS.filter(function (T) { return S.cat.some(function (x) { return x.t === T.t; }); }).map(function (T) { return T.t; });
+    hojaActual = 1 + Math.max(0, temas.indexOf(s.t)); recienEstampado = id;
+    if (!$("v-pasaporte").hidden) pintarPasaporte();
+    return s;
+  }
+  function abrirCodigo(s) {
+    hojita((s ? '<h3 class="tit-s"><span class="em">' + icono(s) + "</span>" + esc(s.n) + "</h3><p>Este sellito se gana con un código secreto. ¿Lo tienes?</p>"
+              : "<h3>¿Tienes un código secreto? 🔑</h3><p>Escríbelo aquí y se estampa tu sellito.</p>") +
+      '<input class="buscar" id="cIn" placeholder="Tu código" autocomplete="off" autocapitalize="characters" maxlength="20" style="text-transform:uppercase">' +
+      '<p class="msg" id="cMsg" style="margin:0 0 10px"></p><div class="fila"><button class="btn btn-gris" data-cerrar="1">Cancelar</button><button class="btn btn-rosa" id="cOk">Canjear 🛂</button></div>');
+    var inp = $("cIn");
+    setTimeout(function () { inp.focus(); }, 50);
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") $("cOk").click(); });
+    $("cOk").onclick = function () {
+      var b = this, cod = inp.value.trim();
+      if (!cod) return ($("cMsg").textContent = "Escribe tu código.");
+      b.disabled = true; b.textContent = "Revisando…"; $("cMsg").textContent = "";
+      api({ accion: "senora_codigo", codigo: cod }).then(function (r) {
+        datos.sellos = r.sellos;
+        festejar(irAlSello(r.id) || r, "¡Se estampó en tu pasaporte! 💜");
+      }).catch(function (e) { b.disabled = false; b.textContent = "Canjear 🛂"; $("cMsg").textContent = e.message; });
+    };
+  }
+  // 📲 Si abrió el sitio desde la app instalada, se gana su sellito (una sola vez)
+  function revisarApp() {
+    try {
+      var app = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+      if (!app || EJEMPLO || !datos || !datos.sellos || (datos.sellos.mios || {}).app) return;
+      api({ accion: "senora_app" }).then(function (r) {
+        datos.sellos = r.sellos;
+        if (!r.nuevo) return;
+        var s = irAlSello("app");
+        if (s) festejar(s, "Gracias por llevarnos contigo en tu cel. Este sellito ya está en tu pasaporte 📲💜");
+      }).catch(function () {});
+    } catch (e) {}
   }
 
   var amigas = null;
