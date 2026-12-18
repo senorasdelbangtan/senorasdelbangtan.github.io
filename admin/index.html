@@ -97,6 +97,11 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 .conteo div:nth-child(1):before{content:"🥇"}.conteo div:nth-child(2):before{content:"🥈"}.conteo div:nth-child(3):before{content:"🥉"}
 .conteo b{margin-left:auto;color:#D6458F}
 @media (max-width:420px){.tabs button{font-size:11.5px}.tj .foto{width:72px;height:72px}}
+.res .acc{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.res .acc .btn{white-space:nowrap;padding:8px 12px;font-size:13px}
+.app-cuenta{margin:4px 0 0;font-weight:700;color:var(--morado-txt)}
+.app-cuenta b{font-size:26px;color:var(--morado)}
+.cod-chico{font-weight:800;letter-spacing:3px;color:var(--morado);font-size:17px}
 </style>
 </head>
 <body>
@@ -121,7 +126,7 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
       <button data-t="espera"><span class="n" id="nEspera">·</span>En espera</button>
       <button data-t="nuevas"><span class="n" id="nNuevas">·</span>Bienvenidas</button>
       <button data-t="sellitos"><span class="n">🛂</span>Sellitos</button>
-      <button data-t="codigos"><span class="n">🔑</span>Códigos</button>
+      <button data-t="codigos"><span class="n">🔎</span>Buscar</button>
     </div>
     <div class="lista" id="lista"></div>
   </section>
@@ -266,9 +271,9 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 
   // ── Códigos
   function pintarCodigos() {
-    $("lista").innerHTML = '<div class="caja"><label class="lbl" for="buscar" style="margin-top:0">¿A quién le damos un código nuevo?</label>' +
+    $("lista").innerHTML = '<div class="caja"><label class="lbl" for="buscar" style="margin-top:0">¿A quién buscamos?</label>' +
       '<input type="search" id="buscar" placeholder="Nombre o número SdB" autocomplete="off"><div id="resultados"></div>' +
-      '<p class="tip">Úsalo cuando una Señora olvide su PIN. El anterior deja de servir.</p></div>';
+      '<p class="tip"><b>🔑 Código nuevo:</b> cuando una Señora olvide su PIN (el anterior deja de servir).<br><b>🚪 Fuera del grupo:</b> su pasaporte se va a la papelera y ya no puede entrar. Conserva su número.</p></div>';
     var t;
     $("buscar").addEventListener("input", function () {
       var q = this.value; clearTimeout(t);
@@ -276,20 +281,30 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
         if (q.trim().length < 2) return ($("resultados").innerHTML = "");
         api({ accion: "admin_buscar", q: q }).then(function (r) {
           $("resultados").innerHTML = r.res.length ? r.res.map(function (x) {
-            return '<div class="res"><div><b>' + esc(x.nombre) + "</b><small>" + esc(x.numero + (x.ciudad ? " · " + x.ciudad : "")) + '</small></div><button class="btn btn-claro" data-codigo="' + esc(x.id) + '" data-nombre="' + esc(x.nombre) + '">🔑 Nuevo</button></div>';
+            return '<div class="res"><div><b>' + esc(x.nombre) + "</b><small>" + esc(x.numero + (x.ciudad ? " · " + x.ciudad : "")) + '</small></div><div class="acc"><button class="btn btn-claro" data-codigo="' + esc(x.id) + '" data-nombre="' + esc(x.nombre) + '">🔑 Código nuevo</button><button class="btn btn-gris" data-fuera="' + esc(x.id) + '" data-nombre="' + esc(x.nombre) + '">🚪 Fuera del grupo</button></div></div>';
           }).join("") : '<p class="tip">No encontré a nadie confirmada con ese nombre.</p>';
         }).catch(function (e) { aviso(e.message); });
       }, 350);
     });
     $("resultados").addEventListener("click", function (e) {
+      var f = e.target.closest("[data-fuera]"); if (f) return sacar(f);
       var b = e.target.closest("[data-codigo]"); if (!b) return;
       if (!confirm("¿Le hago un código nuevo a " + b.dataset.nombre + "? El anterior deja de servir.")) return;
       b.textContent = "…";
       api({ accion: "admin_codigo", id: b.dataset.codigo }).then(function (r) {
         b.closest(".res").outerHTML = '<div class="hecha" style="text-align:center">Código nuevo de ' + esc(b.dataset.nombre) + '<div class="codigo">' + esc(r.codigo) + "</div>" +
           '<a class="btn btn-wa ancho" style="margin-top:4px" href="' + esc(r.link) + '" target="_blank" rel="noopener"><iconify-icon icon="solar:chat-round-dots-bold"></iconify-icon> Enviar por WhatsApp</a></div>';
-      }).catch(function (e) { b.textContent = "🔑 Nuevo"; aviso(e.message); });
+      }).catch(function (e) { b.textContent = "🔑 Código nuevo"; aviso(e.message); });
     });
+    function sacar(f) {
+      var nom = f.dataset.nombre;
+      if (!confirm("¿Sacar a " + nom + " del grupo?\n\nSu pasaporte se va a la papelera y ya no puede entrar a Nuestro Rincón. Conserva su número.")) return;
+      f.disabled = true; f.textContent = "Guardando…";
+      api({ accion: "admin_estatus", id: f.dataset.fuera, estatus: "Fuera del grupo" }).then(function () {
+        f.closest(".res").outerHTML = '<div class="hecha" style="text-align:center">' + esc(nom) + " quedó fuera del grupo. Su pasaporte se fue a la papelera.</div>";
+        aviso(nom + " quedó fuera del grupo"); sell = null;
+      }).catch(function (e) { f.disabled = false; f.textContent = "🚪 Fuera del grupo"; aviso(e.message); });
+    }
     setTimeout(function () { $("buscar").focus(); }, 50);
   }
 
@@ -307,11 +322,16 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
       '<details class="nuevo" id="sNuevo"><summary>＋ Nuevo sellito (para una actividad nueva)</summary>' +
         '<div class="fila2"><input id="nNom" placeholder="Tae Day" maxlength="40" autocomplete="off"><input id="nEmo" placeholder="🐯" maxlength="8" style="max-width:74px;text-align:center"></div>' +
         '<label class="chk"><input type="checkbox" id="nRep"> Se puede ganar varias veces (como las watch parties)</label>' +
+        '<div class="fila2"><input id="nCod" placeholder="Código secreto (opcional)" maxlength="12" autocomplete="off" style="text-transform:uppercase"></div>' +
+        '<p class="tip" style="margin-top:4px">Con código, las que fueron se lo estampan solitas desde su pasaporte. Ej.: MTY26</p>' +
         '<button class="btn btn-claro ancho" id="nCrear">Crear sellito</button></details>' +
       '<label class="lbl" for="sBus">2. ¿A quiénes?</label><input type="search" id="sBus" placeholder="Busca por nombre o número" autocomplete="off">' +
       '<div class="quienes" id="sQuienes"></div>' +
       '<button class="btn btn-rosa ancho" id="sDar"' + (sellElegido && n ? "" : " disabled") + ">🛂 Dar sellito" + (n ? " a " + n : "") + "</button>" +
       '<p class="tip">Para que un sellito ya no salga, desmárcalo en “Activo” en la pestaña Sellitos de la hoja.</p></div>' +
+      (sell.app ? '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">📲 Con la app</label><p class="app-cuenta"><b>' + sell.app.con + "</b> de " + sell.app.total + " Señoras ya tienen la app instalada</p></div>" : "") +
+      (sell.codigos && sell.codigos.length ? '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">🔑 Códigos secretos</label><p class="tip" style="margin-top:0">Se dicen en persona. Las Señoras lo escriben en su pasaporte y el sellito se estampa solito.</p>' +
+        sell.codigos.map(function (c) { return '<div class="res"><b>' + esc(c.e + " " + c.n) + '</b><span class="cod-chico">' + esc(c.k) + "</span></div>"; }).join("") + "</div>" : "") +
       '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">🏆 Conteo ' + sell.anio + "</label>" +
       '<p class="tip" style="margin-top:0">Cuentan los de comunidad, los de cariño que reciben y los automáticos. Las Señoras no ven esta lista.</p>' +
       '<div class="conteo" id="sConteo">' + sell.senoras.filter(function (s) { return s.n > 0; }).slice(0, 15).map(function (s) {
@@ -332,8 +352,8 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
       var b = this, nom = $("nNom").value.trim();
       if (nom.length < 2) return aviso("Escribe el nombre del sellito");
       b.disabled = true; b.textContent = "Creando…";
-      api({ accion: "admin_nuevo_sellito", nombre: nom, emoji: $("nEmo").value.trim(), repite: $("nRep").checked }).then(function (r) {
-        aviso("Listo: " + nom + " ya existe. Ahora marca quiénes participaron 💜"); sellElegido = r.id; pintarSellitos(true);
+      api({ accion: "admin_nuevo_sellito", nombre: nom, emoji: $("nEmo").value.trim(), repite: $("nRep").checked, codigo: $("nCod").value.trim() }).then(function (r) {
+        aviso(r.codigo ? "Listo: " + nom + ". El código es " + r.codigo + " 🔑" : "Listo: " + nom + " ya existe. Ahora marca quiénes participaron 💜"); sellElegido = r.codigo ? "" : r.id; pintarSellitos(true);
       }).catch(function (e) { aviso(e.message); b.disabled = false; b.textContent = "Crear sellito"; });
     });
     $("sDar").addEventListener("click", function () {
