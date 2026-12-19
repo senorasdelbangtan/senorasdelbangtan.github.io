@@ -23,7 +23,10 @@
   <p class="sub">Juegos hechos para la comunidad. Ábrelos, juega y comparte en el grupo.</p>
 
   <!-- ★ Para agregar un juego nuevo: copia un bloque <a class="juego"> … </a> y cambia el link, la imagen y los textos. -->
-  <div class="juegos seccion" style="margin-top:28px">
+  <!-- Candado: los juegos son solo para Señoras (con su número y PIN de Nuestro Rincón) -->
+  <a class="privado" id="juegosCandado" href="/senoras/?volver=/juegos/" style="display:none;margin-top:24px;text-decoration:none"><div class="ico"><iconify-icon icon="solar:lock-keyhole-minimalistic-bold-duotone"></iconify-icon></div><div><h3>Solo para Señoras 🔒</h3><p>Entra con tu número y tu PIN para jugar. Te regresamos aquí solita 💜</p></div></a>
+
+  <div class="juegos seccion" id="juegosLista" style="margin-top:28px">
 
     <!-- Chismógrafo -->
     <a class="juego" href="/chismografo/">
@@ -45,5 +48,13 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
 <script src="/assets/nav.js"></script>
+<script>
+(function () {
+  var t = ""; try { t = localStorage.getItem("sdb_senora") || ""; } catch (e) {}
+  if (/^SdB-\d+\.\d+\./.test(t) && Number(t.split(".")[1]) > Date.now()) return;
+  document.getElementById("juegosCandado").style.display = "flex";
+  document.getElementById("juegosLista").style.display = "none";
+})();
+</script>
 </body>
 </html>
