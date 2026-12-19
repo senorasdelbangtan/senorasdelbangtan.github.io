@@ -3,7 +3,7 @@
 // Avisos al celular (OneSignal): este mismo archivo también recibe las notificaciones
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-var CACHE = "sdb-v2";
+var CACHE = "sdb-v3";
 var BASICO = ["/", "/assets/style.css", "/assets/nav.js", "/assets/logo.png"];
 
 self.addEventListener("install", function (e) {
@@ -20,7 +20,8 @@ self.addEventListener("fetch", function (e) {
   var r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return; // los datos (Apps Script) no se tocan
   e.respondWith(
-    fetch(r).then(function (res) {
+    // cache: "no-cache" = siempre pregunta si hay versión nueva (si no cambió, igual sale rapidito)
+    fetch(r, { cache: "no-cache" }).then(function (res) {
       if (res.ok) { var copia = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, copia); }); }
       return res;
     }).catch(function () {
