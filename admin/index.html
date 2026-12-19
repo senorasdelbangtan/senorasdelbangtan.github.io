@@ -104,6 +104,8 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 .dir{padding:12px 0;border-bottom:1px solid var(--borde)}
 .dir-cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .dir-cab small{color:var(--gris);font-weight:600;font-size:12px;text-align:right}
+.redes-a{margin-top:6px;font-weight:600;font-size:14px;line-height:1.6}
+.redes-a a{color:var(--morado);text-decoration:none}
 .dir pre{white-space:pre-wrap;font:600 14px Manrope,sans-serif;color:var(--morado-txt);margin:6px 0 8px}
 .cod-chico{font-weight:800;letter-spacing:3px;color:var(--morado);font-size:17px}
 </style>
@@ -278,7 +280,8 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
     $("lista").innerHTML = '<div class="caja"><label class="lbl" for="buscar" style="margin-top:0">¿A quién buscamos?</label>' +
       '<input type="search" id="buscar" placeholder="Nombre o número SdB" autocomplete="off"><div id="resultados"></div>' +
       '<p class="tip"><b>🔑 Código nuevo:</b> cuando una Señora olvide su PIN (el anterior deja de servir).<br><b>🚪 Fuera del grupo:</b> su pasaporte se va a la papelera y ya no puede entrar. Conserva su número.</p>' +
-      '<button class="btn btn-claro ancho" id="verDirs" style="margin-top:10px">📦 Ver direcciones para detallitos</button><div id="dirs"></div></div>';
+      '<button class="btn btn-claro ancho" id="verDirs" style="margin-top:10px">📦 Ver direcciones para detallitos</button><div id="dirs"></div>' +
+      '<button class="btn btn-claro ancho" id="verRedes" style="margin-top:10px">📱 Ver redes de las Señoras</button><div id="redesL"></div></div>';
     var t;
     $("buscar").addEventListener("input", function () {
       var q = this.value; clearTimeout(t);
@@ -319,6 +322,20 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
       var c = e.target.closest("[data-copiar-dir]"); if (!c) return;
       var t = c.getAttribute("data-copiar-dir");
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso("Dirección copiada 📋"); }).catch(function () { window.prompt("Copia la dirección:", t); });
+    });
+    $("verRedes").addEventListener("click", function () {
+      var b = this; b.disabled = true; b.textContent = "Cargando…";
+      var URLS = { ig: ["Instagram", "https://instagram.com/"], tt: ["TikTok", "https://www.tiktok.com/@"], x: ["X", "https://x.com/"], fb: ["Facebook", "https://facebook.com/"] };
+      api({ accion: "admin_redes" }).then(function (r) {
+        b.remove();
+        $("redesL").innerHTML = '<label class="lbl">📱 Redes (' + r.lista.length + ")</label>" + (r.lista.length ? r.lista.map(function (x) {
+          var l = Object.keys(URLS).filter(function (k) { return x.r[k]; }).map(function (k) {
+            return '<a href="' + URLS[k][1] + encodeURIComponent(x.r[k]) + '" target="_blank" rel="noopener">' + URLS[k][0] + ": " + esc(x.r[k]) + "</a>";
+          });
+          if (x.r.wv) l.push("Weverse: " + esc(x.r.wv));
+          return '<div class="dir"><div class="dir-cab"><b>' + esc(x.nombre) + "</b><small>" + esc(x.num + " · " + x.ver) + '</small></div><div class="redes-a">' + l.join("<br>") + "</div></div>";
+        }).join("") : '<p class="tip">Todavía nadie ha puesto sus redes.</p>');
+      }).catch(function (e) { b.disabled = false; b.textContent = "📱 Ver redes de las Señoras"; aviso(e.message); });
     });
     function sacar(f) {
       var nom = f.dataset.nombre;
