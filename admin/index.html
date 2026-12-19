@@ -36,7 +36,7 @@ input:focus{border-color:#B79BFF;background:#fff}
 .hola{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:4px 0 16px}
 .hola b{color:var(--morado-osc);font-size:18px}
 .mini{background:none;border:0;color:var(--morado);font:700 14px Manrope,sans-serif;cursor:pointer;padding:8px}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--lila-suave);padding:6px;border-radius:18px;position:sticky;top:64px;z-index:5}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--lila-suave);padding:6px;border-radius:18px;position:sticky;top:64px;z-index:5}
 .tabs button{border:0;background:none;border-radius:14px;padding:10px 4px;font:800 13px Manrope,sans-serif;color:var(--gris);cursor:pointer;line-height:1.2}
 .tabs button.on{background:#fff;color:var(--morado);box-shadow:0 2px 8px -2px #6b3fd044}
 .tabs .n{display:block;font-size:20px}
@@ -107,6 +107,32 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 .redes-a{margin-top:6px;font-weight:600;font-size:14px;line-height:1.6}
 .redes-a a{color:var(--morado);text-decoration:none}
 .dir pre{white-space:pre-wrap;font:600 14px Manrope,sans-serif;color:var(--morado-txt);margin:6px 0 8px}
+.ficha{margin-top:4px}
+.chipsf{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chipsf span,.sellosf span{background:var(--lila-suave);border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:700;color:var(--morado-txt)}
+.sellosf{display:flex;flex-wrap:wrap;gap:6px}
+.falta{display:block;background:#FFF6E5;border:2px solid #FFE0A3;border-radius:14px;padding:10px 12px;margin-top:6px;font-size:14px;color:#6B4A10}
+.falta.grave{background:#FFF0F0;border-color:#F5B5B5;color:#8A2A2A}
+.falta b{display:block;font-size:12.5px}
+.falta small{display:block;margin-top:2px;opacity:.75;font-size:12px}
+.alerta{margin-top:8px;padding:10px 12px;border-radius:14px;background:#FFE3E3;color:#A02A2A;font-weight:800;font-size:13.5px}
+textarea{width:100%;box-sizing:border-box;font:600 15px Manrope,sans-serif;color:var(--morado-txt);background:var(--lila-suave);border:2px solid var(--borde);border-radius:14px;padding:11px 12px;outline:none;resize:vertical}
+input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-serif;color:var(--morado-txt);background:var(--lila-suave);border:2px solid var(--borde);border-radius:14px;padding:10px 12px}
+.accf{flex-direction:row!important;flex-wrap:wrap}
+.comp,.cumple-c{padding:12px 0;border-bottom:1px solid var(--borde)}
+.comp:last-child,.cumple-c:last-child{border-bottom:0}
+.comp b,.cumple-c b{color:var(--morado-osc)}
+.comp small,.cumple-c small{display:block;color:var(--gris);font-weight:600;margin-top:2px}
+.cumple-c .dias{float:right;font-weight:800;color:#D6458F;font-size:13px}
+.botones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.botones .btn{padding:8px 12px;font-size:13px}
+.foto-c img{max-width:100%;max-height:420px;border-radius:12px;margin-top:8px;border:2px solid var(--borde)}
+.tabla-c{overflow-x:auto}
+.tabla-c table{border-collapse:collapse;font-size:12.5px;width:100%}
+.tabla-c th,.tabla-c td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--borde);white-space:nowrap}
+.tabla-c td:first-child{text-align:left;font-weight:700;color:var(--morado-txt);position:sticky;left:0;background:#fff}
+.hist{padding:9px 0;border-bottom:1px solid var(--borde);font-size:14px;color:var(--morado-txt)}
+.hist small{display:block;color:var(--gris);font-weight:600;font-size:12px}
 .cod-chico{font-weight:800;letter-spacing:3px;color:var(--morado);font-size:17px}
 </style>
 </head>
@@ -133,6 +159,9 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
       <button data-t="nuevas"><span class="n" id="nNuevas">·</span>Bienvenidas</button>
       <button data-t="sellitos"><span class="n">🛂</span>Sellitos</button>
       <button data-t="codigos"><span class="n">🔎</span>Buscar</button>
+      <button data-t="club"><span class="n">🎁</span>Saeng-il</button>
+      <button data-t="avisos"><span class="n">📣</span>Avisos</button>
+      <button data-t="historial"><span class="n">🕒</span>Historial</button>
     </div>
     <div class="lista" id="lista"></div>
   </section>
@@ -194,6 +223,9 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
   function pintar() {
     if (tab === "codigos") return pintarCodigos();
     if (tab === "sellitos") return pintarSellitos();
+    if (tab === "club") return pintarClub();
+    if (tab === "avisos") return pintarAvisos();
+    if (tab === "historial") return pintarHistorial();
     var l = datos[tab] || [];
     if (!l.length) {
       var txt = { revisar: ["Todo al día", "No hay pasaportes por revisar."], espera: ["Nadie en espera", "Aquí aparecen las que pongan en lista de espera."], nuevas: ["Sin bienvenidas pendientes", "Aquí aparecen las confirmadas: se quedan hasta que les mandes su bienvenida, y luego 30 días más."] }[tab];
@@ -289,13 +321,18 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
         if (q.trim().length < 2) return ($("resultados").innerHTML = "");
         api({ accion: "admin_buscar", q: q }).then(function (r) {
           $("resultados").innerHTML = r.res.length ? r.res.map(function (x) {
-            return '<div class="res"><div><b>' + esc(x.nombre) + "</b><small>" + esc(x.numero + (x.ciudad ? " · " + x.ciudad : "")) + '</small></div><div class="acc"><button class="btn btn-claro" data-codigo="' + esc(x.id) + '" data-nombre="' + esc(x.nombre) + '">🔑 Código nuevo</button><button class="btn btn-gris" data-fuera="' + esc(x.id) + '" data-nombre="' + esc(x.nombre) + '">🚪 Fuera del grupo</button></div></div>';
+            return '<div class="res"><div><b>' + esc(x.nombre) + "</b><small>" + esc(x.numero + (x.ciudad ? " · " + x.ciudad : "")) + '</small></div><div class="acc"><button class="btn btn-rosa" data-ficha="' + esc(x.id) + '">👤 Ver ficha</button></div></div>';
           }).join("") : '<p class="tip">No encontré a nadie confirmada con ese nombre.</p>';
         }).catch(function (e) { aviso(e.message); });
       }, 350);
     });
     $("resultados").addEventListener("click", function (e) {
       var f = e.target.closest("[data-fuera]"); if (f) return sacar(f);
+      var fi = e.target.closest("[data-ficha]"); if (fi) return abrirFicha(fi.dataset.ficha, fi);
+      if (e.target.closest("#fVolver")) return $("buscar").dispatchEvent(new Event("input"));
+      if (e.target.closest("#fFalta")) return formFalta();
+      if (e.target.closest("#fFaltaOk")) return guardarFalta(e.target.closest("#fFaltaOk"));
+      var ci = e.target.closest("[data-club]"); if (ci) return clubSocia(ci);
       var b = e.target.closest("[data-codigo]"); if (!b) return;
       if (!confirm("¿Le hago un código nuevo a " + b.dataset.nombre + "? El anterior deja de servir.")) return;
       b.textContent = "…";
@@ -347,6 +384,159 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
       }).catch(function (e) { f.disabled = false; f.textContent = "🚪 Fuera del grupo"; aviso(e.message); });
     }
     setTimeout(function () { $("buscar").focus(); }, 50);
+  }
+
+  // ── 👤 Ficha completa de una Señora
+  var ficha = null;
+  function abrirFicha(id, b) {
+    b.disabled = true; b.textContent = "Abriendo…";
+    api({ accion: "admin_ficha", id: id }).then(function (r) { ficha = r; pintarFicha(); })
+      .catch(function (e) { b.disabled = false; b.textContent = "👤 Ver ficha"; aviso(e.message); });
+  }
+  function faltasHtml() {
+    var f = ficha.faltas || [];
+    return '<label class="lbl">⚠️ Avisos (' + f.length + ")</label>" +
+      (f.length ? f.map(function (x) { return '<div class="falta' + (x.g ? " grave" : "") + '"><b>' + esc(x.f) + (x.g ? " · falta grave" : "") + "</b>" + esc(x.m) + "<small>Lo anotó " + esc(x.a) + "</small></div>"; }).join("") : '<p class="tip" style="margin-top:0">Sin avisos 💜</p>') +
+      (f.length >= 2 ? '<div class="alerta">Ya lleva ' + f.length + " avisos: según el reglamento, la siguiente falta es salida de la comunidad.</div>" : "") +
+      '<div id="fFaltaForm"><button class="btn btn-claro ancho" id="fFalta" style="margin-top:8px">⚠️ Anotar aviso</button></div>';
+  }
+  function pintarFicha() {
+    var t = ficha.t, red = ficha.redes, R = { ig: "Instagram", tt: "TikTok", x: "X", fb: "Facebook", wv: "Weverse" };
+    var redes = red ? Object.keys(R).filter(function (k) { return red.r[k]; }).map(function (k) { return R[k] + ": " + red.r[k]; }).join(" · ") : "";
+    var anio = new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+    $("resultados").innerHTML = '<button class="mini" id="fVolver" style="padding:8px 0">← Volver a la búsqueda</button>' +
+      '<article class="tj ficha"><div class="top">' + (t.foto ? '<div class="foto"><img src="' + esc(t.foto) + '" alt=""></div>' : "") +
+      "<div><h3>" + esc(t.nombre) + '</h3><p class="sub2">' + esc([t.numero, t.edad ? t.edad + " años" : "", [t.ciudad, t.estado].filter(Boolean).join(", ")].filter(Boolean).join(" · ")) + "</p></div></div>" +
+      '<div class="chipsf"><span>' + (ficha.app ? "📲 Tiene la app" : "📲 Sin app") + "</span><span>📦 Detallitos: " + esc(ficha.dir === "No" ? "no" : ficha.dir) + "</span><span>🎁 Saeng-il: " + (ficha.club ? ficha.club : "no") + "</span>" + (red ? "<span>📱 Redes: " + esc(red.ver) + "</span>" : "") + "</div>" +
+      (redes ? '<p class="tip">' + esc(redes) + "</p>" : "") +
+      "<details><summary>Ver sus datos</summary><dl>" + fila("WhatsApp", t.whatsapp ? "+" + t.whatsapp : "") + fila("Nacimiento", t.nacimiento) + fila("ARMY desde", t.army) +
+        fila("Bias", t.bias) + fila("Wrecker", t.wrecker) + fila("Se dedica a", t.dedica) + fila("Hobbies", t.hobbies) + fila("Se registró", t.fecha) + fila("Revisó", t.revisado) + "</dl></details>" +
+      '<label class="lbl">🛂 Sellitos (' + ficha.sellos.reduce(function (a, x) { return a + x.x; }, 0) + ')</label><div class="sellosf">' +
+        (ficha.sellos.length ? ficha.sellos.map(function (x) { return "<span>" + esc(x.e + " " + x.n) + (x.x > 1 ? " ×" + x.x : "") + "</span>"; }).join("") : '<p class="tip" style="margin:0">Todavía sin sellitos.</p>') + "</div>" +
+      '<div id="fFaltas">' + faltasHtml() + "</div>" +
+      '<label class="lbl">Acciones</label><div class="res" style="border:0;padding:0"><div class="acc accf">' +
+        (t.whatsapp ? '<a class="btn btn-wa" href="https://api.whatsapp.com/send?phone=' + esc(t.whatsapp) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' : "") +
+        (ficha.club ? '<button class="btn btn-gris" data-club="quitar" data-id="' + esc(t.id) + '">🎁 Quitar del Saeng-il</button>' : '<button class="btn btn-claro" data-club="inscribir" data-id="' + esc(t.id) + '">🎁 Inscribir al Saeng-il ' + anio + "</button>") +
+        '<button class="btn btn-claro" data-codigo="' + esc(t.id) + '" data-nombre="' + esc(t.nombre) + '">🔑 Código nuevo</button>' +
+        '<button class="btn btn-gris" data-fuera="' + esc(t.id) + '" data-nombre="' + esc(t.nombre) + '">🚪 Fuera del grupo</button></div></div></article>';
+  }
+  function formFalta() {
+    $("fFaltaForm").innerHTML = '<textarea id="fMotivo" maxlength="300" rows="3" placeholder="¿Qué pasó? (breve)"></textarea>' +
+      '<label class="chk"><input type="checkbox" id="fGrave"> Es falta grave (acoso, discriminación, estafa o exponer datos)</label>' +
+      '<button class="btn btn-rosa ancho" id="fFaltaOk">Guardar aviso</button>';
+    setTimeout(function () { $("fMotivo").focus(); }, 50);
+  }
+  function guardarFalta(b) {
+    var m = $("fMotivo").value.trim();
+    if (m.length < 3) return aviso("Escribe qué pasó");
+    b.disabled = true; b.textContent = "Guardando…";
+    api({ accion: "admin_falta", id: ficha.t.id, motivo: m, grave: $("fGrave").checked }).then(function (r) {
+      ficha.faltas = r.faltas; $("fFaltas").innerHTML = faltasHtml();
+      aviso(r.faltas.length >= 2 ? "⚠️ Ya lleva " + r.faltas.length + " avisos" : "Aviso anotado");
+    }).catch(function (e) { b.disabled = false; b.textContent = "Guardar aviso"; aviso(e.message); });
+  }
+  function clubSocia(b) {
+    var quitar = b.dataset.club === "quitar";
+    if (quitar && !confirm("¿Quitar a " + ficha.t.nombre + " del Saeng-il Club?")) return;
+    b.disabled = true; b.textContent = "Guardando…";
+    api({ accion: quitar ? "admin_club_quitar" : "admin_club_inscribir", id: b.dataset.id }).then(function (r) {
+      ficha.club = quitar ? 0 : r.anio; club = null; pintarFicha();
+      aviso(quitar ? "Quitada del Saeng-il" : "¡Inscrita en el Saeng-il " + r.anio + "! 🎁");
+    }).catch(function (e) { b.disabled = false; aviso(e.message); pintarFicha(); });
+  }
+
+  // ── 🎁 Saeng-il Club
+  var club = null;
+  function pintarClub(recargar) {
+    if (!club || recargar) {
+      $("lista").innerHTML = '<p class="vacio">Cargando el Saeng-il Club… 🎁</p>';
+      return api({ accion: "admin_club" }).then(function (r) { club = r; if (tab === "club") pintarClub(); })
+        .catch(function (e) { $("lista").innerHTML = '<p class="vacio">' + esc(e.message) + "</p>"; });
+    }
+    var P = club.pendientes, M = club.miembros;
+    var cortas = club.etiquetas.map(function (l, i) { return i ? l.charAt(0) : "Insc"; });
+    var proximas = M.filter(function (x) { return x.dias !== null && x.dias <= 31; }).sort(function (a, b) { return a.dias - b.dias; });
+    $("lista").innerHTML =
+      '<div class="caja"><label class="lbl" style="margin-top:0">📸 Comprobantes por revisar (' + P.length + ")</label>" +
+        (P.length ? P.map(function (p) {
+          return '<div class="comp" data-arch="' + esc(p.archivo) + '"><b>' + esc(p.nombre) + "</b><small>" + esc(p.cs.map(etiquetaC).join(", ") + " · subido " + p.f) + "</small>" +
+            '<div class="foto-c"></div><div class="botones"><button class="btn btn-gris" data-ver="1">👀 Ver captura</button><button class="btn ok" data-ok="1">✅ Recibido</button><button class="btn btn-gris" data-no="1">❌ No coincide</button></div></div>';
+        }).join("") : '<p class="tip" style="margin-top:0">Todo al día 💜</p>') + "</div>" +
+      '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">🎂 Cumpleaños del club (próximos 31 días)</label>' +
+        (proximas.length ? proximas.map(function (x) {
+          var c = x.cuenta || {}, txt = [c.banco, c.titular, c.cuenta].filter(Boolean).join(" · ");
+          var msg = "¡Feliz cumpleaños, " + x.apodo + "! 🎂💜 De parte de todas las Señoras del Saeng-il Club ⟭⟬";
+          return '<div class="cumple-c"><b>' + esc(x.apodo) + " · " + esc(x.cumple) + '</b><span class="dias">' + (x.dias === 0 ? "¡Hoy! 🎉" : "en " + x.dias + (x.dias === 1 ? " día" : " días")) + "</span>" +
+            '<small>' + (txt ? "Regalo a: " + esc(txt) : "⚠️ Todavía no guarda su cuenta para el regalo") + "</small>" +
+            '<div class="botones">' + (c.cuenta ? '<button class="btn btn-gris" data-copiar-cta="' + esc(c.cuenta) + '">📋 Copiar cuenta</button>' : "") +
+            (x.whatsapp ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + esc(x.whatsapp) + "&text=" + encodeURIComponent(msg) + '">🎂 Felicitar</a>' : "") + "</div></div>";
+        }).join("") : '<p class="tip" style="margin-top:0">Nadie del club cumple en el próximo mes.</p>') + "</div>" +
+      '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">👯 Socias ' + club.anio + " (" + M.length + ')</label>' +
+        (M.length ? '<div class="tabla-c"><table><tr><th></th>' + cortas.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr>" +
+          M.map(function (x) { return "<tr><td>" + esc(x.apodo) + "</td>" + x.pagos.map(function (e) { return '<td class="e">' + (e === "Confirmado" ? "✅" : e === "En revisión" ? "⏳" : e === "No coincide" ? "❌" : "·") + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>" +
+          '<p class="tip">✅ pagado · ⏳ en revisión · ❌ no coincide · · pendiente</p>'
+        : '<p class="tip" style="margin-top:0">Todavía no hay socias. Para inscribir a alguien: 🔎 Buscar → Ver ficha → 🎁 Inscribir.</p>') +
+      '<p class="tip">Cuenta que ven las socias para depositar: ' + esc([club.deposito.banco, club.deposito.titular, club.deposito.cuenta].join(" · ")) + "</p></div>";
+  }
+  function etiquetaC(c) { var m = /^\d{4}-(\d{2})$/.exec(c); return m ? ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"][+m[1] - 1] : c; }
+  $("lista").addEventListener("click", function (e) {
+    if (tab !== "club") return;
+    var cc = e.target.closest("[data-copiar-cta]");
+    if (cc) { var t = cc.getAttribute("data-copiar-cta"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso("Cuenta copiada 📋"); }).catch(function () { window.prompt("Copia la cuenta:", t); }); return; }
+    var comp = e.target.closest(".comp"); if (!comp) return;
+    var arch = comp.dataset.arch, b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.ver) {
+      b.disabled = true; b.textContent = "Cargando…";
+      return api({ accion: "admin_club_foto", archivo: arch }).then(function (r) { comp.querySelector(".foto-c").innerHTML = '<img src="' + r.foto + '" alt="Comprobante">'; b.remove(); })
+        .catch(function (err) { b.disabled = false; b.textContent = "👀 Ver captura"; aviso(err.message); });
+    }
+    if (b.dataset.ok || b.dataset.no) {
+      var ok = !!b.dataset.ok, motivo = "";
+      if (!ok) { motivo = window.prompt("¿Qué no coincide? (lo verá la Señora)", "El monto o la fecha no coinciden"); if (motivo === null) return; }
+      [].forEach.call(comp.querySelectorAll("button"), function (x) { x.disabled = true; });
+      api({ accion: "admin_club_revisar", archivo: arch, ok: ok, motivo: motivo }).then(function (r) { club = r; pintarClub(); aviso(ok ? "Pago confirmado ✅" : "Le avisamos que no coincide"); })
+        .catch(function (err) { aviso(err.message); pintarClub(); });
+    }
+  });
+
+  // ── 📣 Avisos (banner en Nuestro Rincón)
+  function pintarAvisos() {
+    var en7 = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), hoy = new Date().toISOString().slice(0, 10);
+    $("lista").innerHTML = '<div class="caja"><label class="lbl" style="margin-top:0" for="avTxt">📣 Nuevo aviso</label>' +
+      '<textarea id="avTxt" maxlength="180" rows="3" placeholder="🎬 Watch party RUN BTS EP.2 · sábado 8 p.m. en Discord"></textarea>' +
+      '<label class="lbl" for="avHasta">Se muestra hasta</label><input type="date" id="avHasta" value="' + en7 + '" min="' + hoy + '">' +
+      '<button class="btn btn-rosa ancho" id="avOk" style="margin-top:12px">Publicar aviso 📣</button>' +
+      '<p class="tip">Les sale arriba en Nuestro Rincón cuando entran. Cada una lo puede cerrar con la ✕.</p></div>' +
+      '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">Avisos</label><div id="avLista"><p class="tip">Cargando…</p></div></div>';
+    $("avOk").onclick = function () {
+      var b = this, t = $("avTxt").value.trim();
+      if (t.length < 3) return aviso("Escribe el aviso");
+      b.disabled = true; b.textContent = "Publicando…";
+      api({ accion: "admin_aviso_nuevo", texto: t, hasta: $("avHasta").value }).then(function (r) { $("avTxt").value = ""; listaAvisos(r.avisos); aviso("¡Aviso publicado! 📣"); })
+        .catch(function (e) { aviso(e.message); }).then(function () { b.disabled = false; b.textContent = "Publicar aviso 📣"; });
+    };
+    $("avLista").onclick = function (e) {
+      var b = e.target.closest("[data-quitar]"); if (!b || !confirm("¿Quitar este aviso?")) return;
+      b.disabled = true;
+      api({ accion: "admin_aviso_quitar", fila: b.dataset.quitar }).then(function (r) { listaAvisos(r.avisos); aviso("Aviso quitado"); }).catch(function (er) { b.disabled = false; aviso(er.message); });
+    };
+    api({ accion: "admin_avisos" }).then(function (r) { listaAvisos(r.avisos); }).catch(function (e) { $("avLista").innerHTML = '<p class="tip">' + esc(e.message) + "</p>"; });
+  }
+  function listaAvisos(l) {
+    if (!$("avLista")) return;
+    $("avLista").innerHTML = l.length ? l.map(function (x) {
+      return '<div class="res"><div><b>' + esc(x.t) + "</b><small>" + (x.activo ? "🟢 Se ve hasta el " : "⚪ Terminó el ") + esc(x.hasta) + " · " + esc(x.a) + '</small></div><div class="acc"><button class="btn btn-gris" data-quitar="' + x.fila + '">Quitar</button></div></div>';
+    }).join("") : '<p class="tip" style="margin-top:0">Todavía no hay avisos.</p>';
+  }
+
+  // ── 🕒 Historial
+  function pintarHistorial() {
+    $("lista").innerHTML = '<p class="vacio">Cargando historial… 🕒</p>';
+    api({ accion: "admin_historial" }).then(function (r) {
+      if (tab !== "historial") return;
+      $("lista").innerHTML = '<div class="caja"><label class="lbl" style="margin-top:0">🕒 Lo último que hicieron las admins</label>' +
+        (r.hist.length ? r.hist.map(function (h) { return '<div class="hist"><small>' + esc(h.f) + "</small><b>" + esc(h.q) + "</b> " + esc(h.a) + (h.s ? " · <i>" + esc(h.s) + "</i>" : "") + "</div>"; }).join("") : '<p class="tip">Sin movimientos todavía.</p>') + "</div>";
+    }).catch(function (e) { $("lista").innerHTML = '<p class="vacio">' + esc(e.message) + "</p>"; });
   }
 
   // ── Sellitos: dar sellitos de comunidad y ver el conteo del año
