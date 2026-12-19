@@ -178,6 +178,20 @@
 .ok{margin-top:14px;padding:12px;border-radius:16px;background:#F1FBF5;border:2px dashed #9BDDB5;color:#1E7946;font-weight:700}
 .nota-ej{font-size:12.5px;color:#9a8cb8;text-align:center;margin-top:10px}
 .cod-secreto{text-align:center;margin-top:6px}
+.opciones{display:grid;gap:8px;margin:12px 0 4px}
+.opciones label{display:flex;gap:10px;align-items:center;padding:12px 14px;border:2px solid var(--borde);border-radius:16px;font-weight:700;color:var(--morado-txt);cursor:pointer;background:#fff;line-height:1.3}
+.opciones label:has(input:checked){border-color:var(--morado);background:#F6F0FF}
+.opciones input{accent-color:var(--morado);width:18px;height:18px;margin:0;flex-shrink:0}
+.dir-in{width:100%;box-sizing:border-box;border:2px solid var(--borde);border-radius:14px;padding:11px 12px;font:700 15px Manrope,sans-serif;color:var(--morado-txt);outline:none;background:#fff}
+.dir-in:focus{border-color:var(--morado)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aviso-d{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:#FDF1F7;border:2px dashed #F2B6D2;font-weight:700;color:var(--morado-txt)}
+.aviso-d .fila{display:flex;gap:8px;margin-top:10px}
+.aviso-d .fila .btn{flex:1}
+.sub-c{color:var(--gris);margin:4px 0 0;font-weight:600}
+.dir-txt{white-space:pre-wrap;font:700 15px Manrope,sans-serif;color:var(--morado-txt);background:#F8F4FF;border-radius:14px;padding:12px 14px;margin:8px 0 10px}
+.punto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E0457B;margin-left:4px;vertical-align:middle}
+.punto[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -210,7 +224,7 @@
         <a href="#mapa"><span class="ico"><iconify-icon icon="solar:map-point-wave-bold-duotone"></iconify-icon></span><b>Mapa</b><small>¿Dónde estamos las Señoras?</small></a>
         <a href="#cumples"><span class="ico"><iconify-icon icon="solar:cake-bold-duotone"></iconify-icon></span><b>Cumpleaños</b><small>Quién cumple este mes y el próximo</small></a>
         <a href="#pasaporte"><span class="ico"><iconify-icon icon="solar:passport-bold-duotone"></iconify-icon></span><b>Mi pasaporte</b><small>Tu número y tus datos de Señora</small></a>
-        <a href="#pin"><span class="ico"><iconify-icon icon="solar:key-bold-duotone"></iconify-icon></span><b>Mi PIN</b><small>Cámbialo cuando quieras</small></a>
+        <a href="#pin"><span class="ico"><iconify-icon icon="solar:user-heart-bold-duotone"></iconify-icon></span><b>Mi perfil <span class="punto" id="puntoPerfil" hidden></span></b><small>Tu PIN y tus detallitos 📦</small></a>
       </nav>
       <div id="instalarApp"></div>
     </div>
@@ -233,7 +247,34 @@
 
     <div class="vista" id="v-pin" hidden>
       <a class="volver" href="#">← Nuestro rincón</a>
-      <div class="caja">
+      <div class="caja" id="dirCaja">
+        <h2 style="font-size:22px">Mis detallitos 📦</h2>
+        <div id="dirAvisos"></div>
+        <p class="sub-c">¿Quieres que te puedan mandar detallitos físicos? Elige quién puede ver tu dirección:</p>
+        <div class="opciones" id="dirModo">
+          <label><input type="radio" name="dmodo" value="No"> No quiero recibir detallitos</label>
+          <label><input type="radio" name="dmodo" value="Solo admins"> Solo las admins</label>
+          <label><input type="radio" name="dmodo" value="Preguntar"> Cualquier Señora, pero que me pregunten primero</label>
+          <label><input type="radio" name="dmodo" value="Cualquier Señora"> Cualquier Señora, directo</label>
+        </div>
+        <div id="dirForm" hidden>
+          <div class="campo"><label for="d_recibe">¿A nombre de quién?</label><input class="dir-in" id="d_recibe" maxlength="80" autocomplete="name"></div>
+          <div class="campo"><label for="d_calle">Calle y número</label><input class="dir-in" id="d_calle" maxlength="120" placeholder="Calle, número exterior e interior" autocomplete="address-line1"></div>
+          <div class="campo"><label for="d_colonia">Colonia</label><input class="dir-in" id="d_colonia" maxlength="80"></div>
+          <div class="dos"><div class="campo"><label for="d_cp">Código postal</label><input class="dir-in" id="d_cp" inputmode="numeric" maxlength="5" autocomplete="postal-code"></div><div class="campo"><label for="d_ciudad">Ciudad</label><input class="dir-in" id="d_ciudad" maxlength="60"></div></div>
+          <div class="campo"><label for="d_estado">Estado</label><input class="dir-in" id="d_estado" maxlength="60"></div>
+          <div class="campo"><label for="d_refs">Referencias <small style="color:var(--gris)">(opcional)</small></label><input class="dir-in" id="d_refs" maxlength="200" placeholder="Entre qué calles, color de la casa…"></div>
+        </div>
+        <p class="sub-c" style="margin-top:12px;font-size:13px">🔒 Solo se usa para mandarte detallitos. Si eliges "No quiero", se borra.</p>
+        <button class="btn btn-rosa ancho" id="btnDir" style="margin-top:12px">Guardar</button>
+        <p class="msg" id="msgDir"></p>
+      </div>
+      <div class="caja" style="margin-top:14px">
+        <h2 style="font-size:22px">Mandar un detallito 🎁</h2>
+        <p class="sub-c">Busca a una amiga y te damos su dirección. Ella no sabrá que fuiste tú 🤫</p>
+        <button class="btn btn-rosa ancho" id="btnMandar" style="margin-top:12px">🎁 Buscar a una amiga</button>
+      </div>
+      <div class="caja" style="margin-top:14px">
         <h2 style="font-size:22px">Cambia tu PIN 🔑</h2>
         <p style="color:var(--gris);margin:4px 0 0">Elige 4 números que recuerdes. No uses el de tu tarjeta.</p>
         <div class="campo"><label for="pinAct">Tu PIN o código actual</label><input class="pin" id="pinAct" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
@@ -331,6 +372,7 @@
       } catch (e) {}
       ver(pagina());
       revisarApp();
+      if (r.buzon) $("puntoPerfil").hidden = false;
     }).catch(function (e) { $("yo").textContent = ""; alert(e.message); });
   }
   var VISTAS = ["inicio", "mapa", "cumples", "pasaporte", "pin"];
@@ -341,6 +383,7 @@
     if (t === "mapa") pintarMapa();
     if (t === "cumples") pintarCumples();
     if (t === "pasaporte") pintarPasaporte();
+    if (t === "pin") cargarDir();
   }
   // Si llega directo a una parte (por link o desde el menú) le decimos qué va a ver al entrar
   function textoEntrar() {
@@ -362,7 +405,7 @@
     reunion: "cup-hot", virtual: "laptop-minimalistic", regalos: "gift", photocards: "gallery", trivia: "lightbulb-bolt", armyga: "crown-star",
     concierto: "microphone-large", solista: "microphone-3", cumplechicos: "balloon", album: "vinyl-record", cine: "clapperboard-play", festa: "confetti",
     corea: "flag", viaje: "airplane", persona: "users-group-two-rounded", otroestado: "map",
-    primerviaje: "home-smile", app: "smartphone", bitmty261226: "gift",
+    primerviaje: "home-smile", app: "smartphone", bitmty261226: "gift", saengil: "gift",
     gracias: "letter", dia: "sun-2", reir: "emoji-funny-circle", apoyo: "hand-heart", porquesi: "hearts" };
   function icono(s) {
     var n = ICONOS[s.id] ? "solar:" + ICONOS[s.id] + "-bold" : (/^[a-z-]+:[a-z0-9-]+$/.test(s.e) ? s.e : "");
@@ -585,6 +628,97 @@
     $("cumples").innerHTML = '<h3><span class="em">🎂</span> Este mes · ' + MESES[m - 1] + "</h3>" + lista(m, true) +
       '<h3><span class="em">🎈</span> El próximo · ' + MESES[m2 - 1] + "</h3>" + lista(m2, false);
   }
+
+  // ── 📦 Mis detallitos (dirección para recibir regalitos)
+  var dirDatos = null, DCAMPOS = ["recibe", "calle", "colonia", "cp", "ciudad", "estado", "refs"];
+  function modoElegido() { var x = document.querySelector('input[name=dmodo]:checked'); return x ? x.value : ""; }
+  function pintarDir() {
+    var r = dirDatos; if (!r) return;
+    var av = "";
+    if (r.avisos) av += '<div class="aviso-d">💌 ' + (r.avisos === 1 ? "Una Señora pidió tu dirección." : r.avisos + " Señoras pidieron tu dirección.") + "</div>";
+    (r.pendientes || []).forEach(function (p) {
+      av += '<div class="aviso-d" data-p="' + esc(p.id) + '">🎁 Una Señora quiere mandarte un detallito. ¿Le compartes tu dirección?' +
+        '<div class="fila"><button class="btn btn-gris" data-r="no">Ahora no</button><button class="btn btn-rosa" data-r="si">Sí, compartir</button></div></div>';
+    });
+    $("dirAvisos").innerHTML = av;
+    var modo = r.modo || "No";
+    [].forEach.call(document.querySelectorAll("input[name=dmodo]"), function (x) { x.checked = x.value === modo; });
+    var d = r.dir || r.sugerida || {};
+    DCAMPOS.forEach(function (k) { $("d_" + k).value = d[k] || ""; });
+    $("dirForm").hidden = modo === "No";
+    $("puntoPerfil").hidden = true;
+  }
+  function cargarDir() {
+    $("msgDir").textContent = ""; $("msgDir").className = "msg";
+    if (EJEMPLO) { dirDatos = { modo: "No", sugerida: { recibe: "Ana López", ciudad: "Monterrey", estado: "Nuevo León" }, avisos: 1, pendientes: [{ id: "1" }] }; return pintarDir(); }
+    $("dirAvisos").innerHTML = '<p class="sub-c">Cargando…</p>';
+    api({ accion: "senora_dir" }).then(function (r) { dirDatos = r; pintarDir(); }).catch(function (e) { $("dirAvisos").innerHTML = '<p class="msg">' + esc(e.message) + "</p>"; });
+  }
+  $("dirModo").addEventListener("change", function () { $("dirForm").hidden = modoElegido() === "No"; });
+  $("d_cp").addEventListener("input", function () { this.value = this.value.replace(/\D/g, ""); });
+  $("btnDir").addEventListener("click", function () {
+    var modo = modoElegido(), b = this, dir = {};
+    $("msgDir").className = "msg";
+    if (!modo) return ($("msgDir").textContent = "Elige una opción.");
+    DCAMPOS.forEach(function (k) { dir[k] = $("d_" + k).value.trim(); });
+    if (EJEMPLO) { $("msgDir").className = "ok"; $("msgDir").textContent = "¡Guardada! 💜 (vista previa)"; return; }
+    b.disabled = true; b.textContent = "Guardando…";
+    api({ accion: "senora_dir_guardar", modo: modo, dir: dir }).then(function (r) {
+      dirDatos.modo = r.modo; dirDatos.dir = r.dir;
+      $("msgDir").className = "ok";
+      $("msgDir").textContent = r.modo === "No" ? "Listo. No tenemos guardada tu dirección 💜" : "¡Guardada! Ya te pueden mandar detallitos 💜";
+    }).catch(function (e) { $("msgDir").textContent = e.message; })
+      .then(function () { b.disabled = false; b.textContent = "Guardar"; });
+  });
+  $("dirAvisos").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-r]"); if (!b) return;
+    var caja = b.closest("[data-p]"), si = b.dataset.r === "si";
+    if (EJEMPLO) { caja.remove(); return; }
+    [].forEach.call(caja.querySelectorAll("button"), function (x) { x.disabled = true; });
+    api({ accion: "senora_dir_responder", id: caja.dataset.p, si: si }).then(function (r) {
+      dirDatos = r; pintarDir();
+      $("msgDir").className = "ok"; $("msgDir").textContent = si ? "¡Listo! Ya puede ver tu dirección 🎁" : "Listo, no se la compartimos 💜";
+    }).catch(function (e) { $("msgDir").textContent = e.message; });
+  });
+
+  // ── 🎁 Mandar un detallito a una amiga
+  var dirAmigas = null;
+  function abrirMandar() {
+    hojita('<h3>Mandar un detallito 🎁</h3><p id="mQuedan">Cargando…</p>' +
+      '<input class="buscar" id="mBus" placeholder="Busca a una Señora…" autocomplete="off"><div class="amigas" id="mLista"><p>Cargando…</p></div>' +
+      '<p class="msg" id="mMsg" style="margin:0 0 10px"></p><button class="btn btn-gris ancho" data-cerrar="1">Cerrar</button>');
+    function pintar() {
+      var q = $("mBus").value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      var l = (dirAmigas.amigas || []).filter(function (a) { return (a.n + " " + a.c).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").indexOf(q) > -1; });
+      $("mLista").innerHTML = l.length ? l.map(function (a) {
+        var est = a.e === "si" ? " · ✅" : a.e === "esperando" ? " · ⏳ esperando" : a.p ? " · le preguntamos" : "";
+        return '<button data-k="' + esc(a.k) + '">' + esc(a.n) + "<small>" + esc(a.c + est) + "</small></button>";
+      }).join("") : "<p>No encontré a nadie. Solo salen las que aceptan detallitos de otras Señoras 💜</p>";
+    }
+    function pedir(a, b) {
+      b.disabled = true; $("mMsg").textContent = "";
+      api({ accion: "senora_dir_pedir", para: a.k }).then(function (r) {
+        dirAmigas = null;
+        if (r.esperando) return hojita("<h3>¡Le preguntamos! ⏳</h3><p>Le avisamos a " + esc(r.n) + " que una Señora quiere mandarle algo, sin decirle quién. Cuando diga que sí, aquí vas a poder ver su dirección.</p>" + '<button class="btn btn-rosa ancho" data-cerrar="1">Listo</button>');
+        var d = r.dir, txt = [d.recibe, d.calle, "Col. " + d.colonia, "C.P. " + d.cp, d.ciudad + ", " + d.estado].join("\n") + (d.refs ? "\nReferencias: " + d.refs : "");
+        hojita("<h3>Dirección de " + esc(r.n) + ' 📦</h3><pre class="dir-txt">' + esc(txt) + "</pre><p>Shh… ella no sabe que fuiste tú 🤫</p>" +
+          '<div class="fila"><button class="btn btn-gris" id="mCopiar">📋 Copiar</button><button class="btn btn-rosa" data-cerrar="1">Listo</button></div>');
+        $("mCopiar").onclick = function () { var c = this; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { c.textContent = "¡Copiada! 📋"; }).catch(function () { window.prompt("Copia la dirección:", txt); }); };
+      }).catch(function (e) { b.disabled = false; $("mMsg").textContent = e.message; });
+    }
+    $("mBus").oninput = function () { if (dirAmigas) pintar(); };
+    $("mLista").onclick = function (e) {
+      var b = e.target.closest("button"); if (!b || !dirAmigas) return;
+      var a = dirAmigas.amigas.filter(function (x) { return x.k === b.dataset.k; })[0]; if (a) pedir(a, b);
+    };
+    if (EJEMPLO) { dirAmigas = { amigas: [], quedan: 3, alMes: 3 }; $("mQuedan").textContent = "Vista previa."; return pintar(); }
+    api({ accion: "senora_dir_amigas" }).then(function (r) {
+      dirAmigas = r; if ($("velo").hidden || !$("mLista")) return;
+      $("mQuedan").textContent = "Puedes pedir " + r.quedan + " de " + r.alMes + " direcciones este mes. Ella no sabrá que fuiste tú 🤫";
+      pintar();
+    }).catch(function (e) { $("mLista").innerHTML = "<p>" + esc(e.message) + "</p>"; });
+  }
+  $("btnMandar").addEventListener("click", abrirMandar);
 
   // ── Mi PIN
   $("btnPin").addEventListener("click", function () {
