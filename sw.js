@@ -1,6 +1,9 @@
 /* App de Señoras del Bangtan: guarda una copia de las páginas para que abran rápido
    y se vean aunque falle el internet. Siempre intenta primero la versión nueva. */
-var CACHE = "sdb-v1";
+// Avisos al celular (OneSignal): este mismo archivo también recibe las notificaciones
+importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
+
+var CACHE = "sdb-v2";
 var BASICO = ["/", "/assets/style.css", "/assets/nav.js", "/assets/logo.png"];
 
 self.addEventListener("install", function (e) {
