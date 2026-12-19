@@ -512,14 +512,17 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
     $("lista").innerHTML = '<div class="caja"><label class="lbl" style="margin-top:0" for="avTxt">📣 Nuevo aviso</label>' +
       '<textarea id="avTxt" maxlength="180" rows="3" placeholder="🎬 Watch party RUN BTS EP.2 · sábado 8 p.m. en Discord"></textarea>' +
       '<label class="lbl" for="avHasta">Se muestra hasta</label><input type="date" id="avHasta" value="' + en7 + '" min="' + hoy + '">' +
+      '<label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:600;cursor:pointer"><input type="checkbox" id="avPush" style="width:20px;height:20px;accent-color:var(--morado)"> 📲 También mandarlo como notificación al celular</label>' +
       '<button class="btn btn-rosa ancho" id="avOk" style="margin-top:12px">Publicar aviso 📣</button>' +
-      '<p class="tip">Les sale arriba en Nuestro Rincón cuando entran. Cada una lo puede cerrar con la ✕.</p></div>' +
+      '<p class="tip">Les sale arriba en Nuestro Rincón cuando entran. Cada una lo puede cerrar con la ✕. Si marcas lo del celular, también les llega como notificación (solo a las que activaron los avisos en Mi perfil).</p></div>' +
       '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">Avisos</label><div id="avLista"><p class="tip">Cargando…</p></div></div>';
     $("avOk").onclick = function () {
       var b = this, t = $("avTxt").value.trim();
       if (t.length < 3) return aviso("Escribe el aviso");
       b.disabled = true; b.textContent = "Publicando…";
-      api({ accion: "admin_aviso_nuevo", texto: t, hasta: $("avHasta").value }).then(function (r) { $("avTxt").value = ""; listaAvisos(r.avisos); aviso("¡Aviso publicado! 📣"); })
+      var pu = $("avPush").checked;
+      if (pu && !confirm("¿Mandar este aviso como notificación al celular de todas las que activaron los avisos?\n\n" + t)) { b.disabled = false; b.textContent = "Publicar aviso 📣"; return; }
+      api({ accion: "admin_aviso_nuevo", texto: t, hasta: $("avHasta").value, push: pu }).then(function (r) { $("avTxt").value = ""; $("avPush").checked = false; listaAvisos(r.avisos); aviso(pu ? "¡Aviso publicado y enviado al celular! 📣📲" : "¡Aviso publicado! 📣"); })
         .catch(function (e) { aviso(e.message); }).then(function () { b.disabled = false; b.textContent = "Publicar aviso 📣"; });
     };
     $("avLista").onclick = function (e) {
