@@ -389,6 +389,13 @@
       .then(function (r) { if (r.salir) { salir(); throw new Error(r.error); } if (!r.ok) throw new Error(r.error || "Algo falló"); return r; });
   }
 
+  // Si llegó desde un juego (?volver=/chismografo/), al entrar la regresamos allá
+  function irVolver() {
+    var v = new URLSearchParams(location.search).get("volver") || "";
+    if (!/^\/[a-z0-9\/_-]*$/i.test(v) || v.indexOf("//") > -1) return false;
+    location.replace(v); return true;
+  }
+
   // ── Entrar
   ["num", "pin", "pinAct", "pinN1", "pinN2"].forEach(function (id) { $(id).addEventListener("input", function () { this.value = this.value.replace(/\D/g, ""); }); });
   $("pin").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btnEntrar").click(); });
@@ -398,7 +405,7 @@
     if (pin.length !== 4) return ($("msg").textContent = "Tu PIN tiene 4 números.");
     $("msg").textContent = ""; b.disabled = true; b.textContent = "Entrando…";
     api({ accion: "senora_entrar", num: ("000" + num).slice(-4), pin: pin })
-      .then(function (r) { token = r.token; try { localStorage.setItem("sdb_senora", token); } catch (e) {} $("pin").value = ""; abrir(); })
+      .then(function (r) { token = r.token; try { localStorage.setItem("sdb_senora", token); } catch (e) {} $("pin").value = ""; if (!irVolver()) abrir(); })
       .catch(function (e) { $("msg").textContent = e.message; })
       .then(function () { b.disabled = false; b.innerHTML = '<iconify-icon icon="solar:login-3-bold"></iconify-icon> Entrar'; });
   });
@@ -861,7 +868,7 @@
       .then(function () { b.disabled = false; b.textContent = "Guardar mi PIN"; });
   });
 
-  if (token && (EJEMPLO || Number(token.split(".")[1]) > Date.now())) abrir(); else salir();
+  if (token && (EJEMPLO || Number(token.split(".")[1]) > Date.now())) { if (!irVolver()) abrir(); } else salir();
 })();
 </script>
 </body>
