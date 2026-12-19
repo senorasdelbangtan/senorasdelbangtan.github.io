@@ -317,6 +317,11 @@
 
     <div class="vista" id="v-pin" hidden>
       <a class="volver" href="#">← Nuestro Rincón</a>
+      <div class="caja" id="cajaPush">
+        <h2 style="font-size:22px">Avisos al celular 🔔</h2>
+        <p class="sub-c" id="pushTxt">Para que te llegue un aviso cuando te regalen un sellito, te confirmen un pago del Saeng-il o haya noticias de la comunidad.</p>
+        <button class="btn btn-rosa ancho" id="btnPush" style="margin-top:12px"><iconify-icon icon="solar:bell-bing-bold"></iconify-icon> Activar avisos</button>
+      </div>
       <div class="caja">
         <h2 style="font-size:22px">Mis redes 📱</h2>
         <p class="sub-c">Para que las Señoras te sigan. Pon solo las que quieras, sin la @. Salen en <a href="#senoras">Las Señoras</a>.</p>
@@ -448,7 +453,37 @@
       .catch(function (e) { $("msg").textContent = e.message; })
       .then(function () { b.disabled = false; b.innerHTML = '<iconify-icon icon="solar:login-3-bold"></iconify-icon> Entrar'; });
   });
-  function salir() { token = ""; datos = null; try { localStorage.removeItem("sdb_senora"); } catch (e) {} $("adentro").hidden = true; $("entrar").hidden = false; textoEntrar(); }
+  // ---------- Avisos al celular (push)
+  var PUSH_TXT = "Para que te llegue un aviso cuando te regalen un sellito, te confirmen un pago del Saeng-il o haya noticias de la comunidad.";
+  function pintarPush() {
+    var b = $("btnPush"), t = $("pushTxt");
+    if (!window.sdbPush) { setTimeout(pintarPush, 700); return; }
+    var esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    var enApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    if (esIOS && !enApp) { t.textContent = "En iPhone los avisos solo llegan desde la app: primero agrega Señoras del Bangtan a tu pantalla de inicio (Compartir → Agregar a inicio), ábrela desde ahí y vuelve aquí."; b.hidden = true; return; }
+    sdbPush.estado().then(function (e) {
+      b.hidden = false; b.disabled = false; b.style.cssText = "margin-top:12px";
+      if (e === "si") {
+        t.textContent = "✅ Ya te llegan los avisos en este celular.";
+        b.style.cssText = "margin-top:12px;background:#fff;color:var(--morado);border:1.5px solid var(--borde);box-shadow:none";
+        b.innerHTML = '<iconify-icon icon="solar:bell-off-bold"></iconify-icon> Apagar avisos'; b.dataset.q = "apagar";
+      } else if (e === "no") {
+        t.textContent = "Bloqueaste los avisos en este celular. Para prenderlos, entra a los ajustes del navegador (o de la app) y permite las notificaciones de senorasdelbangtan.github.io."; b.hidden = true;
+      } else if (e === "nada") {
+        t.textContent = "Este navegador no puede recibir avisos. Prueba desde Chrome o desde la app."; b.hidden = true;
+      } else {
+        t.textContent = PUSH_TXT;
+        b.innerHTML = '<iconify-icon icon="solar:bell-bing-bold"></iconify-icon> Activar avisos'; b.dataset.q = "activar";
+      }
+    });
+  }
+  $("btnPush").addEventListener("click", function () {
+    var b = this; b.disabled = true;
+    sdbPush[b.dataset.q === "apagar" ? "apagar" : "activar"]().then(pintarPush, pintarPush);
+  });
+  window.addEventListener("sdb-push", function () { if (!$("v-pin").hidden) pintarPush(); });
+
+  function salir() { token = ""; datos = null; try { localStorage.removeItem("sdb_senora"); } catch (e) {} try { if (window.sdbPush) sdbPush.salir(); } catch (e) {} $("adentro").hidden = true; $("entrar").hidden = false; textoEntrar(); }
   $("salir").addEventListener("click", salir);
 
   // ── Adentro
@@ -476,7 +511,7 @@
     if (t === "mapa") pintarMapa();
     if (t === "cumples") pintarCumples();
     if (t === "pasaporte") pintarPasaporte();
-    if (t === "pin") { cargarDir(); cargarRedes(); }
+    if (t === "pin") { cargarDir(); cargarRedes(); pintarPush(); }
     if (t === "senoras") pintarSenoras();
     if (t === "club") pintarClubR();
   }
