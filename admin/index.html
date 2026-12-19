@@ -101,6 +101,10 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 .res .acc .btn{white-space:nowrap;padding:8px 12px;font-size:13px}
 .app-cuenta{margin:4px 0 0;font-weight:700;color:var(--morado-txt)}
 .app-cuenta b{font-size:26px;color:var(--morado)}
+.dir{padding:12px 0;border-bottom:1px solid var(--borde)}
+.dir-cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.dir-cab small{color:var(--gris);font-weight:600;font-size:12px;text-align:right}
+.dir pre{white-space:pre-wrap;font:600 14px Manrope,sans-serif;color:var(--morado-txt);margin:6px 0 8px}
 .cod-chico{font-weight:800;letter-spacing:3px;color:var(--morado);font-size:17px}
 </style>
 </head>
@@ -273,7 +277,8 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
   function pintarCodigos() {
     $("lista").innerHTML = '<div class="caja"><label class="lbl" for="buscar" style="margin-top:0">¿A quién buscamos?</label>' +
       '<input type="search" id="buscar" placeholder="Nombre o número SdB" autocomplete="off"><div id="resultados"></div>' +
-      '<p class="tip"><b>🔑 Código nuevo:</b> cuando una Señora olvide su PIN (el anterior deja de servir).<br><b>🚪 Fuera del grupo:</b> su pasaporte se va a la papelera y ya no puede entrar. Conserva su número.</p></div>';
+      '<p class="tip"><b>🔑 Código nuevo:</b> cuando una Señora olvide su PIN (el anterior deja de servir).<br><b>🚪 Fuera del grupo:</b> su pasaporte se va a la papelera y ya no puede entrar. Conserva su número.</p>' +
+      '<button class="btn btn-claro ancho" id="verDirs" style="margin-top:10px">📦 Ver direcciones para detallitos</button><div id="dirs"></div></div>';
     var t;
     $("buscar").addEventListener("input", function () {
       var q = this.value; clearTimeout(t);
@@ -295,6 +300,25 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
         b.closest(".res").outerHTML = '<div class="hecha" style="text-align:center">Código nuevo de ' + esc(b.dataset.nombre) + '<div class="codigo">' + esc(r.codigo) + "</div>" +
           '<a class="btn btn-wa ancho" style="margin-top:4px" href="' + esc(r.link) + '" target="_blank" rel="noopener"><iconify-icon icon="solar:chat-round-dots-bold"></iconify-icon> Enviar por WhatsApp</a></div>';
       }).catch(function (e) { b.textContent = "🔑 Código nuevo"; aviso(e.message); });
+    });
+    $("verDirs").addEventListener("click", function () {
+      var b = this; b.disabled = true; b.textContent = "Cargando…";
+      api({ accion: "admin_direcciones" }).then(function (r) {
+        b.remove();
+        $("dirs").innerHTML = '<label class="lbl">📦 Direcciones (' + r.lista.length + ")</label>" +
+          (r.lista.length ? r.lista.map(function (x) {
+            var t = [x.recibe, x.calle, "Col. " + x.colonia, "C.P. " + x.cp, x.ciudad + ", " + x.estado].join("\n") + (x.refs ? "\nReferencias: " + x.refs : "");
+            return '<div class="dir"><div class="dir-cab"><b>' + esc(x.nombre) + "</b><small>" + esc(x.num + " · " + x.modo) + "</small></div><pre>" + esc(t) + '</pre><button class="btn btn-gris" data-copiar-dir="' + esc(t) + '">📋 Copiar</button></div>';
+          }).join("") : '<p class="tip">Todavía nadie ha guardado su dirección.</p>') +
+          (r.hist.length ? '<label class="lbl">🕵️ Quién pidió direcciones</label><p class="tip" style="margin-top:0">Solo lo ven las admins. Ellas nunca saben quién fue.</p><div class="conteo">' + r.hist.map(function (h) {
+            return "<div>" + esc(h.de + " → " + h.para) + ' <small style="color:var(--gris);font-weight:600">' + esc(h.que + " · " + h.f) + "</small></div>";
+          }).join("") + "</div>" : "");
+      }).catch(function (e) { b.disabled = false; b.textContent = "📦 Ver direcciones para detallitos"; aviso(e.message); });
+    });
+    $("dirs").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-copiar-dir]"); if (!c) return;
+      var t = c.getAttribute("data-copiar-dir");
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso("Dirección copiada 📋"); }).catch(function () { window.prompt("Copia la dirección:", t); });
     });
     function sacar(f) {
       var nom = f.dataset.nombre;
