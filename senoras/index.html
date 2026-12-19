@@ -192,6 +192,29 @@
 .dir-txt{white-space:pre-wrap;font:700 15px Manrope,sans-serif;color:var(--morado-txt);background:#F8F4FF;border-radius:14px;padding:12px 14px;margin:8px 0 10px}
 .punto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E0457B;margin-left:4px;vertical-align:middle}
 .punto[hidden]{display:none}
+.rincon a:last-child:nth-child(odd){grid-column:1/-1}
+.cab-dir h2{margin:6px 0 0;font-size:24px;color:var(--morado-osc)}
+#sChips{margin-top:10px}
+#sChips button[style]{box-shadow:inset 0 -4px 0 var(--bias)}
+.senoras{display:grid;gap:12px;margin-top:12px}
+@media (min-width:640px){.senoras{grid-template-columns:1fr 1fr}}
+.sen{display:flex;gap:14px;align-items:flex-start;background:#fff;border:2px solid var(--borde);border-top:6px solid var(--bias);border-radius:22px;padding:16px;box-shadow:var(--sombra)}
+.sen.yo{background:#FBF8FF}
+.sen .av{width:52px;height:52px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font:800 22px Manrope,sans-serif;color:var(--morado-osc);background:var(--bias)}
+.sen .info{min-width:0;flex:1}
+.sen b{display:block;color:var(--morado-osc);font-size:17px}
+.sen .tu{font-size:11px;background:var(--morado);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
+.sen .lug{display:block;color:var(--gris);font-weight:600;font-size:13.5px;margin-top:2px}
+.sen .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sen .tag{font-size:12px;font-weight:700;color:var(--morado-txt);background:#F3EEFB;border-radius:999px;padding:4px 9px}
+.sen .tag.b{background:color-mix(in srgb,var(--bias) 45%,#fff)}
+.sen .redes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sen .redes a,.sen .redes .wv{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#F1E9FF;color:#7A4BCB;font:800 17px Manrope,sans-serif}
+.sen .redes a:hover,.sen .redes .wv:hover{background:var(--morado);color:#fff}
+.sen .agrega{display:inline-block;margin-top:10px;font-weight:800;font-size:13px;color:var(--morado);text-decoration:none}
+.red{display:flex;gap:10px;align-items:center;margin-top:10px}
+.red iconify-icon{font-size:24px;color:#7A4BCB;flex-shrink:0;width:28px}
+.red .wvi{font:800 19px Manrope,sans-serif;color:#7A4BCB;width:28px;text-align:center;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -223,8 +246,9 @@
       <nav class="rincon">
         <a href="#mapa"><span class="ico"><iconify-icon icon="solar:map-point-wave-bold-duotone"></iconify-icon></span><b>Mapa</b><small>¿Dónde estamos las Señoras?</small></a>
         <a href="#cumples"><span class="ico"><iconify-icon icon="solar:cake-bold-duotone"></iconify-icon></span><b>Cumpleaños</b><small>Quién cumple este mes y el próximo</small></a>
+        <a href="#senoras"><span class="ico"><iconify-icon icon="solar:users-group-rounded-bold-duotone"></iconify-icon></span><b>Las Señoras</b><small>Conócelas y síguelas 💜</small></a>
         <a href="#pasaporte"><span class="ico"><iconify-icon icon="solar:passport-bold-duotone"></iconify-icon></span><b>Mi pasaporte</b><small>Tu número y tus datos de Señora</small></a>
-        <a href="#pin"><span class="ico"><iconify-icon icon="solar:user-heart-bold-duotone"></iconify-icon></span><b>Mi perfil <span class="punto" id="puntoPerfil" hidden></span></b><small>Tu PIN y tus detallitos 📦</small></a>
+        <a href="#pin"><span class="ico"><iconify-icon icon="solar:user-heart-bold-duotone"></iconify-icon></span><b>Mi perfil <span class="punto" id="puntoPerfil" hidden></span></b><small>Tu PIN, tus redes y detallitos</small></a>
       </nav>
       <div id="instalarApp"></div>
     </div>
@@ -240,6 +264,14 @@
       <div class="mes" id="cumples"></div>
     </div>
 
+    <div class="vista" id="v-senoras" hidden>
+      <a class="volver" href="#">← Nuestro rincón</a>
+      <div class="cab-dir"><h2>Las Señoras 💜</h2><p class="sub-c" id="dirTot"></p></div>
+      <input class="buscar" id="sBus" placeholder="Busca por nombre, ciudad o bias…" autocomplete="off" style="margin-top:12px">
+      <div class="chips" id="sChips"></div>
+      <div class="senoras" id="senorasLista"><p class="sub-c">Cargando… 💜</p></div>
+    </div>
+
     <div class="vista" id="v-pasaporte" hidden>
       <a class="volver" href="#">← Nuestro rincón</a>
       <div id="pasaporte"></div>
@@ -247,7 +279,22 @@
 
     <div class="vista" id="v-pin" hidden>
       <a class="volver" href="#">← Nuestro rincón</a>
-      <div class="caja" id="dirCaja">
+      <div class="caja">
+        <h2 style="font-size:22px">Mis redes 📱</h2>
+        <p class="sub-c">Para que las Señoras te sigan. Pon solo las que quieras, sin la @.</p>
+        <div class="red"><iconify-icon icon="mdi:instagram"></iconify-icon><input class="dir-in" id="r_ig" placeholder="Instagram" maxlength="80" autocomplete="off" autocapitalize="off"></div>
+        <div class="red"><iconify-icon icon="ic:baseline-tiktok"></iconify-icon><input class="dir-in" id="r_tt" placeholder="TikTok" maxlength="80" autocomplete="off" autocapitalize="off"></div>
+        <div class="red"><iconify-icon icon="ri:twitter-x-fill"></iconify-icon><input class="dir-in" id="r_x" placeholder="X (Twitter)" maxlength="80" autocomplete="off" autocapitalize="off"></div>
+        <div class="red"><iconify-icon icon="mdi:facebook"></iconify-icon><input class="dir-in" id="r_fb" placeholder="Facebook" maxlength="80" autocomplete="off" autocapitalize="off"></div>
+        <div class="red"><span class="wvi">W</span><input class="dir-in" id="r_wv" placeholder="Weverse (tu apodo)" maxlength="40" autocomplete="off"></div>
+        <div class="opciones">
+          <label><input type="radio" name="rver" value="Todas las Señoras"> Que las vean todas las Señoras</label>
+          <label><input type="radio" name="rver" value="Solo admins"> Solo las admins</label>
+        </div>
+        <button class="btn btn-rosa ancho" id="btnRedes" style="margin-top:12px">Guardar mis redes</button>
+        <p class="msg" id="msgRedes"></p>
+      </div>
+      <div class="caja" id="dirCaja" style="margin-top:14px">
         <h2 style="font-size:22px">Mis detallitos 📦</h2>
         <div id="dirAvisos"></div>
         <p class="sub-c">¿Quieres que te puedan mandar detallitos físicos? Elige quién puede ver tu dirección:</p>
@@ -375,7 +422,7 @@
       if (r.buzon) $("puntoPerfil").hidden = false;
     }).catch(function (e) { $("yo").textContent = ""; alert(e.message); });
   }
-  var VISTAS = ["inicio", "mapa", "cumples", "pasaporte", "pin"];
+  var VISTAS = ["inicio", "mapa", "cumples", "senoras", "pasaporte", "pin"];
   function pagina() { var t = location.hash.slice(1); return VISTAS.indexOf(t) > 0 ? t : "inicio"; }
   window.addEventListener("hashchange", function () { if (datos) { ver(pagina()); window.scrollTo(0, 0); } else textoEntrar(); });
   function ver(t) {
@@ -383,7 +430,8 @@
     if (t === "mapa") pintarMapa();
     if (t === "cumples") pintarCumples();
     if (t === "pasaporte") pintarPasaporte();
-    if (t === "pin") cargarDir();
+    if (t === "pin") { cargarDir(); cargarRedes(); }
+    if (t === "senoras") pintarSenoras();
   }
   // Si llega directo a una parte (por link o desde el menú) le decimos qué va a ver al entrar
   function textoEntrar() {
@@ -679,6 +727,89 @@
       dirDatos = r; pintarDir();
       $("msgDir").className = "ok"; $("msgDir").textContent = si ? "¡Listo! Ya puede ver tu dirección 🎁" : "Listo, no se la compartimos 💜";
     }).catch(function (e) { $("msgDir").textContent = e.message; });
+  });
+
+  // ── 📱 Mis redes
+  var RCAMPOS = ["ig", "tt", "x", "fb", "wv"];
+  function ponRedes(r) {
+    RCAMPOS.forEach(function (k) { $("r_" + k).value = (r.redes || {})[k] || ""; });
+    [].forEach.call(document.querySelectorAll("input[name=rver]"), function (x) { x.checked = x.value === (r.ver || "Todas las Señoras"); });
+  }
+  function cargarRedes() {
+    $("msgRedes").textContent = ""; $("msgRedes").className = "msg";
+    if (EJEMPLO) return ponRedes({ ver: "Todas las Señoras", redes: {} });
+    api({ accion: "senora_redes" }).then(ponRedes).catch(function (e) { $("msgRedes").textContent = e.message; });
+  }
+  $("btnRedes").addEventListener("click", function () {
+    var b = this, redes = {}, v = document.querySelector("input[name=rver]:checked");
+    RCAMPOS.forEach(function (k) { redes[k] = $("r_" + k).value.trim(); });
+    $("msgRedes").className = "msg";
+    if (EJEMPLO) { $("msgRedes").className = "ok"; $("msgRedes").textContent = "¡Guardadas! 💜 (vista previa)"; return; }
+    b.disabled = true; b.textContent = "Guardando…";
+    api({ accion: "senora_redes_guardar", ver: v ? v.value : "Todas las Señoras", redes: redes }).then(function (r) {
+      ponRedes(r); dirSen = null;
+      $("msgRedes").className = "ok";
+      $("msgRedes").textContent = r.ver === "Solo admins" ? "¡Guardadas! Solo las ven las admins 💜" : "¡Guardadas! Ya salen en Las Señoras 💜";
+    }).catch(function (e) { $("msgRedes").textContent = e.message; })
+      .then(function () { b.disabled = false; b.textContent = "Guardar mis redes"; });
+  });
+
+  // ── 💜 Las Señoras (directorio)
+  var dirSen = null, filtroBias = "";
+  var BIAS = [["OT7", /ot7/i, "#D9C8FF"], ["RM", /\b(rm|namjoon|nam joon)\b/i, "#9BB8FF"], ["Jin", /\b(jin|seokjin)\b/i, "#FF9ECB"], ["SUGA", /\b(suga|yoongi|agust ?d)\b/i, "#7FE3D0"],
+    ["j-hope", /(j-?hope|hoseok|hobi)/i, "#FFB36B"], ["Jimin", /\bjimin\b/i, "#FFE37A"], ["V", /\b(v|taehyung|tae)\b/i, "#A6E07A"], ["Jungkook", /(jung ?kook|\bjk\b|kookie)/i, "#C7A6FF"]];
+  function biasDe(b) { for (var i = 0; i < BIAS.length; i++) if (BIAS[i][1].test(b || "")) return BIAS[i]; return null; }
+  var REDES_L = { ig: ["mdi:instagram", "Instagram", "https://instagram.com/"], tt: ["ic:baseline-tiktok", "TikTok", "https://www.tiktok.com/@"],
+    x: ["ri:twitter-x-fill", "X", "https://x.com/"], fb: ["mdi:facebook", "Facebook", "https://facebook.com/"] };
+  function sinAc(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function tarjetaSen(x) {
+    var bi = biasDe(x.b), col = bi ? bi[2] : "#D9C8FF", redes = "", lugar = x.c || x.es;
+    if (x.r) {
+      Object.keys(REDES_L).forEach(function (k) {
+        if (x.r[k]) redes += '<a href="' + REDES_L[k][2] + encodeURIComponent(x.r[k]) + '" target="_blank" rel="noopener" aria-label="' + REDES_L[k][1] + '" title="' + REDES_L[k][1] + '"><iconify-icon icon="' + REDES_L[k][0] + '"></iconify-icon></a>';
+      });
+      if (x.r.wv) redes += '<button class="wv" data-wv="' + esc(x.r.wv) + '" aria-label="Weverse" title="Weverse">W</button>';
+    }
+    return '<article class="sen' + (x.yo ? " yo" : "") + '" style="--bias:' + col + '">' +
+      '<div class="av">' + esc((x.n || "?").charAt(0).toUpperCase()) + "</div>" +
+      '<div class="info"><b>' + esc(x.n) + (x.yo ? ' <small class="tu">tú</small>' : "") + "</b>" +
+      (lugar ? '<span class="lug">📍 ' + esc(lugar) + "</span>" : "") +
+      '<div class="tags">' + (x.b ? '<span class="tag b">💜 ' + esc(x.b) + "</span>" : "") +
+        (x.a ? '<span class="tag">ARMY desde ' + esc(x.a) + "</span>" : "") +
+        (x.cu ? '<span class="tag">🎂 ' + x.cu[0] + " de " + MESES[x.cu[1] - 1] + "</span>" : "") +
+        (x.se ? '<span class="tag">🛂 ' + x.se + (x.se === 1 ? " sellito" : " sellitos") + "</span>" : "") + "</div>" +
+      (redes ? '<div class="redes">' + redes + "</div>" : (x.yo ? '<a class="agrega" href="#pin">＋ Agrega tus redes</a>' : "")) +
+      "</div></article>";
+  }
+  function pintarSenoras() {
+    if (!dirSen) {
+      if (EJEMPLO) dirSen = [{ k: "a", n: "Ana", yo: true, c: "Monterrey", b: "Jimin", a: "2017", cu: [14, 3], se: 6, r: { ig: "ana.army", wv: "AnaPurple" } },
+        { k: "b", n: "Lupita", c: "CDMX", b: "Jung Kook", a: "2015", se: 3 }, { k: "c", n: "Vale", c: "Monterrey", b: "OT7", a: "2020", se: 2, r: { tt: "vale" } }];
+      else {
+        $("senorasLista").innerHTML = '<p class="sub-c">Cargando… 💜</p>';
+        return api({ accion: "senora_directorio" }).then(function (r) { dirSen = r.senoras; if (!$("v-senoras").hidden) pintarSenoras(); })
+          .catch(function (e) { $("senorasLista").innerHTML = '<p class="msg">' + esc(e.message) + "</p>"; });
+      }
+    }
+    var q = sinAc($("sBus").value);
+    var l = dirSen.filter(function (x) {
+      var bi = biasDe(x.b);
+      if (filtroBias && (!bi || bi[0] !== filtroBias)) return false;
+      return sinAc(x.n + " " + x.c + " " + x.es + " " + x.b).indexOf(q) > -1;
+    }).sort(function (a, b) { return (b.yo ? 1 : 0) - (a.yo ? 1 : 0); });
+    $("dirTot").textContent = dirSen.length + " Señoras en la comunidad";
+    $("sChips").innerHTML = ['<button data-b=""' + (filtroBias ? "" : ' class="on"') + ">Todas</button>"].concat(BIAS.map(function (B) {
+      return '<button data-b="' + B[0] + '"' + (filtroBias === B[0] ? ' class="on"' : "") + ' style="--bias:' + B[2] + '">' + B[0] + "</button>";
+    })).join("");
+    $("senorasLista").innerHTML = l.length ? l.map(tarjetaSen).join("") : '<p class="sub-c">No encontré a nadie 💜</p>';
+  }
+  $("sBus").addEventListener("input", function () { if (dirSen) pintarSenoras(); });
+  $("sChips").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || !dirSen) return; filtroBias = b.dataset.b; pintarSenoras(); });
+  $("senorasLista").addEventListener("click", function (e) {
+    var w = e.target.closest("[data-wv]"); if (!w) return;
+    var t = w.dataset.wv;
+    hojita('<h3>Weverse 💜</h3><p>Su apodo en Weverse:</p><pre class="dir-txt">' + esc(t) + '</pre><div class="fila"><button class="btn btn-gris" id="wvC">📋 Copiar</button><button class="btn btn-rosa" data-cerrar="1">Listo</button></div>');
+    $("wvC").onclick = function () { var c = this; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { c.textContent = "¡Copiado! 📋"; }).catch(function () { window.prompt("Copia el apodo:", t); }); };
   });
 
   // ── 🎁 Mandar un detallito a una amiga
