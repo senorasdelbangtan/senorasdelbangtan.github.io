@@ -124,6 +124,11 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
 .comp b,.cumple-c b{color:var(--morado-osc)}
 .comp small,.cumple-c small{display:block;color:var(--gris);font-weight:600;margin-top:2px}
 .cumple-c .dias{float:right;font-weight:800;color:#D6458F;font-size:13px}
+.btn-si{background:#fff;color:#1E7946;border-color:#9BDDB5}
+.btn-si:hover{background:#F1FBF5}
+.comp .monto{float:right;font-weight:800;color:#D6458F}
+.paga{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.paga span{background:var(--lila-suave);border-radius:99px;padding:3px 9px;font-size:12.5px;font-weight:700;color:var(--morado-txt)}
 .botones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .botones .btn{padding:8px 12px;font-size:13px}
 .foto-c img{max-width:100%;max-height:420px;border-radius:12px;margin-top:8px;border:2px solid var(--borde)}
@@ -458,9 +463,11 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
     var proximas = M.filter(function (x) { return x.dias !== null && x.dias <= 31; }).sort(function (a, b) { return a.dias - b.dias; });
     $("lista").innerHTML =
       '<div class="caja"><label class="lbl" style="margin-top:0">📸 Comprobantes por revisar (' + P.length + ")</label>" +
+        (P.length ? '<p class="tip" style="margin-top:0">Abre la captura y revisa en la cuenta de Shelsea que sí llegó el depósito por ese monto. Si llegó, toca <b>✅ Sí llegó</b> y a la Señora le sale pagado. Si no, toca <b>❌ No coincide</b> y escribe qué pasó: ella lo verá para mandar otra captura.</p>' : "") +
         (P.length ? P.map(function (p) {
-          return '<div class="comp" data-arch="' + esc(p.archivo) + '"><b>' + esc(p.nombre) + "</b><small>" + esc(p.cs.map(etiquetaC).join(", ") + " · subido " + p.f) + "</small>" +
-            '<div class="foto-c"></div><div class="botones"><button class="btn btn-gris" data-ver="1">👀 Ver captura</button><button class="btn ok" data-ok="1">✅ Recibido</button><button class="btn btn-gris" data-no="1">❌ No coincide</button></div></div>';
+          return '<div class="comp" data-arch="' + esc(p.archivo) + '"><b>' + esc(p.nombre) + '</b><span class="monto">$' + (p.total || 0) + "</span>" +
+            '<div class="paga">' + p.cs.map(function (c) { return "<span>" + esc(etiquetaC(c)) + "</span>"; }).join("") + "</div><small>Subido el " + esc(p.f) + "</small>" +
+            '<div class="foto-c"></div><div class="botones"><button class="btn btn-claro" data-ver="1">👀 Ver captura</button><button class="btn btn-si" data-ok="1">✅ Sí llegó</button><button class="btn btn-claro" data-no="1">❌ No coincide</button></div></div>';
         }).join("") : '<p class="tip" style="margin-top:0">Todo al día 💜</p>') + "</div>" +
       '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">🎂 Cumpleaños del club (próximos 31 días)</label>' +
         (proximas.length ? proximas.map(function (x) {
@@ -478,7 +485,7 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
         : '<p class="tip" style="margin-top:0">Todavía no hay socias. Para inscribir a alguien: 🔎 Buscar → Ver ficha → 🎁 Inscribir.</p>') +
       '<p class="tip">Cuenta que ven las socias para depositar: ' + esc([club.deposito.banco, club.deposito.titular, club.deposito.cuenta].join(" · ")) + "</p></div>";
   }
-  function etiquetaC(c) { var m = /^\d{4}-(\d{2})$/.exec(c); return m ? ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"][+m[1] - 1] : c; }
+  function etiquetaC(c) { var m = /^\d{4}-(\d{2})/.exec(c); return m ? ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"][+m[1] - 1] : c; }
   $("lista").addEventListener("click", function (e) {
     if (tab !== "club") return;
     var cc = e.target.closest("[data-copiar-cta]");
@@ -494,7 +501,7 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
       var ok = !!b.dataset.ok, motivo = "";
       if (!ok) { motivo = window.prompt("¿Qué no coincide? (lo verá la Señora)", "El monto o la fecha no coinciden"); if (motivo === null) return; }
       [].forEach.call(comp.querySelectorAll("button"), function (x) { x.disabled = true; });
-      api({ accion: "admin_club_revisar", archivo: arch, ok: ok, motivo: motivo }).then(function (r) { club = r; pintarClub(); aviso(ok ? "Pago confirmado ✅" : "Le avisamos que no coincide"); })
+      api({ accion: "admin_club_revisar", archivo: arch, ok: ok, motivo: motivo }).then(function (r) { club = r; pintarClub(); aviso(ok ? "Pago confirmado ✅" : "Le va a salir que no coincidió"); })
         .catch(function (err) { aviso(err.message); pintarClub(); });
     }
   });
