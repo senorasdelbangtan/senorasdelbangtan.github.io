@@ -193,6 +193,36 @@
 .punto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E0457B;margin-left:4px;vertical-align:middle}
 .punto[hidden]{display:none}
 .rincon a:last-child:nth-child(odd){grid-column:1/-1}
+.aviso-r{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(135deg,#FFF0F8,#F3ECFF);border:2px solid #F2C6E0;border-radius:18px;padding:12px 14px;margin-bottom:12px;font-weight:700;color:var(--morado-txt);line-height:1.4}
+.aviso-r .em{font-size:20px}
+.aviso-r button{all:unset;cursor:pointer;margin-left:auto;color:var(--gris);font-size:16px;padding:0 4px}
+.club-cab{text-align:center;margin:4px 0 14px}
+.club-cab h2{margin:0;font-size:24px;color:var(--morado-osc)}
+.club-cab .sym{color:var(--morado)}
+.club-cab p{margin:6px auto 0;max-width:460px;color:var(--gris);font-weight:600}
+.tit-c{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font-size:18px;color:var(--morado-osc)}
+.tit-c span{font-size:14px;color:#D6458F}
+.barra-c{height:10px;border-radius:99px;background:#F3EEFB;overflow:hidden;margin-bottom:12px}
+.barra-c i{display:block;height:100%;background:linear-gradient(90deg,#B69BF2,#F29BC9);border-radius:99px}
+.cmeses{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.cmes{position:relative;border:2px solid var(--borde);border-radius:14px;padding:8px 10px;background:#fff}
+.cmes b{display:block;font-size:13px;color:var(--morado-txt)}
+.cmes small{color:var(--gris);font-weight:700;font-size:12px}
+.cmes i{position:absolute;top:6px;right:8px;font-style:normal;font-size:14px}
+.cmes.si{background:#F1FBF5;border-color:#9BDDB5}
+.cmes.rev{background:#FFF8E6;border-color:#FFE0A3}
+.cmes.no{background:#FFF0F0;border-color:#F5B5B5}
+.dep{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#F8F4FF;border-radius:16px;padding:12px 14px}
+.dep small{flex-basis:100%;color:var(--gris);font-weight:700}
+.dep b{font-size:18px;letter-spacing:1px;color:var(--morado-osc);flex:1}
+.cpagar{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin:10px 0}
+.cpagar label{display:flex;gap:8px;align-items:center;padding:9px 10px;border:2px solid var(--borde);border-radius:12px;font-weight:700;color:var(--morado-txt);cursor:pointer}
+.cpagar label:has(input:checked){border-color:var(--morado);background:#F6F0FF}
+.cpagar small{margin-left:auto;color:var(--gris)}
+.cpagar input{accent-color:var(--morado)}
+.total-c{font-weight:800;color:#D6458F;margin:0 0 8px}
+.subir-c{cursor:pointer;text-align:center}
+.prev-c{max-width:100%;max-height:300px;border-radius:12px;margin-top:10px;border:2px solid var(--borde)}
 .cab-dir h2{margin:6px 0 0;font-size:24px;color:var(--morado-osc)}
 #sChips{margin-top:10px}
 #sChips button[style]{box-shadow:inset 0 -4px 0 var(--bias)}
@@ -243,10 +273,12 @@
     <!-- Inicio del rincón -->
     <div class="vista" id="v-inicio">
       <div class="bienvenida" id="bienvenida" hidden><img src="/assets/mascota/viajera.webp" alt="" width="249" height="400"><div><b>¡Bienvenida a bordo, <i id="bienNombre" style="font-style:normal"></i>! ✈️</b><span>Este es tu rincón, solo para Señoras 💜</span></div></div>
+      <div id="avisosRincon"></div>
       <nav class="rincon">
         <a href="#mapa"><span class="ico"><iconify-icon icon="solar:map-point-wave-bold-duotone"></iconify-icon></span><b>Mapa</b><small>¿Dónde estamos las Señoras?</small></a>
         <a href="#cumples"><span class="ico"><iconify-icon icon="solar:cake-bold-duotone"></iconify-icon></span><b>Cumpleaños</b><small>Quién cumple este mes y el próximo</small></a>
         <a href="#senoras"><span class="ico"><iconify-icon icon="solar:users-group-rounded-bold-duotone"></iconify-icon></span><b>Las Señoras</b><small>Conócelas y síguelas 💜</small></a>
+        <a href="#club"><span class="ico"><iconify-icon icon="solar:gift-bold-duotone"></iconify-icon></span><b>Saeng-il Club</b><small>El club de cumpleaños 🎂</small></a>
         <a href="#pasaporte"><span class="ico"><iconify-icon icon="solar:passport-bold-duotone"></iconify-icon></span><b>Mi pasaporte</b><small>Tu número y tus datos de Señora</small></a>
         <a href="#pin"><span class="ico"><iconify-icon icon="solar:user-heart-bold-duotone"></iconify-icon></span><b>Mi perfil <span class="punto" id="puntoPerfil" hidden></span></b><small>Tu PIN, tus redes y detallitos</small></a>
       </nav>
@@ -270,6 +302,11 @@
       <div class="cab-dir"><h2>Las Señoras 💜</h2><p class="sub-c" id="dirTot"></p></div>
       <input class="buscar" id="sBus" placeholder="Busca por nombre, ciudad o bias…" autocomplete="off" style="margin-top:12px">
       <div class="senoras" id="senorasLista"><p class="sub-c">Cargando… 💜</p></div>
+    </div>
+
+    <div class="vista" id="v-club" hidden>
+      <a class="volver" href="#">← Nuestro Rincón</a>
+      <div id="club"></div>
     </div>
 
     <div class="vista" id="v-pasaporte" hidden>
@@ -427,9 +464,10 @@
       ver(pagina());
       revisarApp();
       if (r.buzon) $("puntoPerfil").hidden = false;
+      pintarAvisosR(r.avisos || []);
     }).catch(function (e) { $("yo").textContent = ""; alert(e.message); });
   }
-  var VISTAS = ["inicio", "mapa", "cumples", "senoras", "pasaporte", "pin"];
+  var VISTAS = ["inicio", "mapa", "cumples", "senoras", "club", "pasaporte", "pin"];
   function pagina() { var t = location.hash.slice(1); return VISTAS.indexOf(t) > 0 ? t : "inicio"; }
   window.addEventListener("hashchange", function () { if (datos) { ver(pagina()); window.scrollTo(0, 0); } else textoEntrar(); });
   function ver(t) {
@@ -439,6 +477,7 @@
     if (t === "pasaporte") pintarPasaporte();
     if (t === "pin") { cargarDir(); cargarRedes(); }
     if (t === "senoras") pintarSenoras();
+    if (t === "club") pintarClubR();
   }
   // Si llega directo a una parte (por link o desde el menú) le decimos qué va a ver al entrar
   function textoEntrar() {
@@ -813,6 +852,108 @@
     hojita('<h3>Weverse 💜</h3><p>Su apodo en Weverse:</p><pre class="dir-txt">' + esc(t) + '</pre><div class="fila"><button class="btn btn-gris" id="wvC">📋 Copiar</button><button class="btn btn-rosa" data-cerrar="1">Listo</button></div>');
     $("wvC").onclick = function () { var c = this; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { c.textContent = "¡Copiado! 📋"; }).catch(function () { window.prompt("Copia el apodo:", t); }); };
   });
+
+  // ── 📣 Avisos de las admins (banner arriba de Nuestro Rincón)
+  function cerrados() { try { return JSON.parse(localStorage.getItem("sdb_avisos_cerrados") || "[]"); } catch (e) { return []; } }
+  function pintarAvisosR(l) {
+    var c = cerrados(), v = l.filter(function (a) { return c.indexOf(a.id) < 0; });
+    $("avisosRincon").innerHTML = v.map(function (a) {
+      return '<div class="aviso-r"><span class="em">📣</span><span>' + esc(a.t) + '</span><button data-cerrar-aviso="' + esc(a.id) + '" aria-label="Cerrar aviso">✕</button></div>';
+    }).join("");
+  }
+  $("avisosRincon").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cerrar-aviso]"); if (!b) return;
+    var c = cerrados(); c.push(b.dataset.cerrarAviso);
+    try { localStorage.setItem("sdb_avisos_cerrados", JSON.stringify(c.slice(-50))); } catch (er) {}
+    b.closest(".aviso-r").remove();
+  });
+
+  // ── 🎁 Saeng-il Club
+  var clubD = null, fotoClub = "";
+  function pintarClubR(recargar) {
+    if (EJEMPLO && !clubD) clubD = { socia: true, anio: 2027, deposito: { banco: "Banco de ejemplo", titular: "Shelsea", cuenta: "0000 0000 0000 0000 00", nota: "En el concepto pon tu nombre y el mes 💜" },
+      conceptos: ["Inscripción 2027", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"].map(function (l, i) { return { c: i ? "2027-" + String(i).padStart(2, "0") : l, l: l, m: i ? 50 : 100, e: i === 0 ? "Confirmado" : i === 1 ? "En revisión" : "", mo: "" }; }), cuenta: {} };
+    if (!clubD || recargar) {
+      $("club").innerHTML = '<p class="sub-c">Cargando… 🎁</p>';
+      return api({ accion: "senora_club" }).then(function (r) { clubD = r; if (!$("v-club").hidden) pintarClubR(); })
+        .catch(function (e) { $("club").innerHTML = '<p class="msg">' + esc(e.message) + "</p>"; });
+    }
+    var cab = '<div class="club-cab"><h2>Saeng-il Club <span class="sym">⟭⟬</span> 🎁</h2><p>El club de cumpleaños de las Señoras: una cuota al mes y, cuando cumples, ¡te llega tu regalo! 🎂</p></div>';
+    if (!clubD.socia) {
+      $("club").innerHTML = cab + '<div class="caja"><p class="sub-c" style="margin:0">Las inscripciones abren cada <b>diciembre</b>. Si te quieres unir, escríbele a una admin 💜</p></div>';
+      return;
+    }
+    var C = clubD.conceptos, pagados = C.filter(function (x) { return x.e === "Confirmado"; }).length, D = clubD.deposito, mia = clubD.cuenta || {};
+    var libres = C.filter(function (x) { return !x.e || x.e === "No coincide"; });
+    $("club").innerHTML = cab +
+      '<div class="caja"><h3 class="tit-c">Tus pagos ' + clubD.anio + '<span>' + pagados + " de " + C.length + "</span></h3>" +
+        '<div class="barra-c"><i style="width:' + Math.round(pagados / C.length * 100) + '%"></i></div><div class="cmeses">' +
+        C.map(function (x) {
+          var ic = x.e === "Confirmado" ? "✅" : x.e === "En revisión" ? "⏳" : x.e === "No coincide" ? "❌" : "";
+          return '<div class="cmes' + (x.e === "Confirmado" ? " si" : x.e === "En revisión" ? " rev" : x.e === "No coincide" ? " no" : "") + '"><b>' + esc(x.l) + "</b><small>$" + x.m + "</small>" + (ic ? "<i>" + ic + "</i>" : "") + "</div>";
+        }).join("") + "</div>" +
+        C.filter(function (x) { return x.e === "No coincide"; }).map(function (x) { return '<p class="msg" style="margin-top:8px">❌ ' + esc(x.l) + ": " + esc(x.mo || "no coincide") + ". Sube otra captura.</p>"; }).join("") +
+        '<p class="sub-c" style="font-size:13px;margin-top:10px">✅ pagado · ⏳ lo está revisando una admin · ❌ algo no coincidió</p></div>' +
+      '<div class="caja" style="margin-top:14px"><h3 class="tit-c">💸 ¿Dónde deposito?</h3>' +
+        '<div class="dep"><small>' + esc(D.banco) + " · " + esc(D.titular) + "</small><b>" + esc(D.cuenta) + '</b><button class="btn btn-gris" id="cCopiar">📋 Copiar</button></div>' +
+        (D.nota ? '<p class="sub-c" style="font-size:13.5px">' + esc(D.nota) + "</p>" : "") + "</div>" +
+      (libres.length ? '<div class="caja" style="margin-top:14px"><h3 class="tit-c">📸 Subir comprobante</h3><p class="sub-c">¿Qué estás pagando? Puedes marcar varios.</p><div class="cpagar">' +
+        libres.map(function (x) { return '<label><input type="checkbox" value="' + esc(x.c) + '" data-m="' + x.m + '"> ' + esc(x.l) + " <small>$" + x.m + "</small></label>"; }).join("") + "</div>" +
+        '<p class="total-c" id="cTotal"></p>' +
+        '<label class="btn btn-gris ancho subir-c"><input type="file" id="cFoto" accept="image/*" hidden> 🖼️ Elegir captura</label><div id="cPrev"></div>' +
+        '<p class="sub-c" style="font-size:13px">Si tu captura muestra tu número de cuenta completo, puedes taparlo. Solo la ven las admins y se borra al mes de revisarla.</p>' +
+        '<button class="btn btn-rosa ancho" id="cEnviar" style="margin-top:10px">Enviar comprobante 💜</button><p class="msg" id="cMsg"></p></div>' : "") +
+      '<div class="caja" style="margin-top:14px"><h3 class="tit-c">🎂 ¿Dónde recibes tu regalo?</h3><p class="sub-c">Cuando sea tu cumple, aquí te depositamos. Solo la ven las admins.</p>' +
+        '<div class="campo"><label for="gBanco">Banco</label><input class="dir-in" id="gBanco" maxlength="40" value="' + esc(mia.banco || "") + '"></div>' +
+        '<div class="campo"><label for="gTitular">A nombre de</label><input class="dir-in" id="gTitular" maxlength="60" value="' + esc(mia.titular || "") + '"></div>' +
+        '<div class="campo"><label for="gCuenta">CLABE (18 números) o tarjeta (16)</label><input class="dir-in" id="gCuenta" inputmode="numeric" maxlength="22" value="' + esc(mia.cuenta || "") + '"></div>' +
+        '<button class="btn btn-rosa ancho" id="gGuardar" style="margin-top:12px">Guardar</button><p class="msg" id="gMsg"></p></div>';
+    fotoClub = "";
+    $("cCopiar").onclick = function () { var b = this, t = String(D.cuenta).replace(/\s/g, ""); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = "¡Copiada! 📋"; }).catch(function () { window.prompt("Copia la cuenta:", t); }); };
+    $("gGuardar").onclick = function () {
+      var b = this; $("gMsg").className = "msg"; $("gMsg").textContent = "";
+      if (EJEMPLO) { $("gMsg").className = "ok"; $("gMsg").textContent = "¡Guardada! 💜 (vista previa)"; return; }
+      b.disabled = true; b.textContent = "Guardando…";
+      api({ accion: "senora_club_cuenta", banco: $("gBanco").value, titular: $("gTitular").value, cuenta: $("gCuenta").value }).then(function (r) { clubD = r; pintarClubR(); setTimeout(function () { if ($("gMsg")) { $("gMsg").className = "ok"; $("gMsg").textContent = "¡Guardada! 💜"; } }, 0); })
+        .catch(function (e) { $("gMsg").textContent = e.message; b.disabled = false; b.textContent = "Guardar"; });
+    };
+    if (!libres.length) return;
+    function total() {
+      var t = 0; [].forEach.call(document.querySelectorAll(".cpagar input:checked"), function (x) { t += +x.dataset.m; });
+      $("cTotal").textContent = t ? "Total: $" + t : "";
+    }
+    document.querySelector(".cpagar").addEventListener("change", total);
+    $("cFoto").addEventListener("change", function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      $("cPrev").innerHTML = '<p class="sub-c">Preparando la captura…</p>';
+      var rd = new FileReader();
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var k = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+          cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          fotoClub = cv.toDataURL("image/jpeg", 0.82);
+          $("cPrev").innerHTML = '<img class="prev-c" src="' + fotoClub + '" alt="Tu captura">';
+        };
+        img.onerror = function () { $("cPrev").innerHTML = '<p class="msg">No pude leer esa imagen. Prueba con otra.</p>'; };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+    $("cEnviar").onclick = function () {
+      var b = this, cs = [].map.call(document.querySelectorAll(".cpagar input:checked"), function (x) { return x.value; });
+      $("cMsg").textContent = "";
+      if (!cs.length) return ($("cMsg").textContent = "Marca qué estás pagando.");
+      if (!fotoClub) return ($("cMsg").textContent = "Elige la captura de tu depósito.");
+      if (EJEMPLO) { $("cMsg").className = "ok"; $("cMsg").textContent = "¡Enviado! (vista previa)"; return; }
+      b.disabled = true; b.textContent = "Enviando…";
+      api({ accion: "senora_club_subir", conceptos: cs, foto: fotoClub }).then(function (r) {
+        clubD = r; pintarClubR();
+        hojita("<h3>¡Comprobante enviado! 💜</h3><p>Una admin lo va a revisar y te sale ✅ cuando quede confirmado.</p>" + '<button class="btn btn-rosa ancho" data-cerrar="1">Listo</button>');
+      }).catch(function (e) { $("cMsg").textContent = e.message; b.disabled = false; b.textContent = "Enviar comprobante 💜"; });
+    };
+  }
 
   // ── 🎁 Mandar un detallito a una amiga
   var dirAmigas = null;
