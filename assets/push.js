@@ -37,6 +37,7 @@
         });
       } catch (e) {}
       res(OneSignal);
+      setTimeout(function () { window.dispatchEvent(new Event("sdb-push")); }, 0);
     });
   });
 
