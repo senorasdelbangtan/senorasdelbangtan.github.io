@@ -268,7 +268,6 @@
       <a class="volver" href="#">← Nuestro rincón</a>
       <div class="cab-dir"><h2>Las Señoras 💜</h2><p class="sub-c" id="dirTot"></p></div>
       <input class="buscar" id="sBus" placeholder="Busca por nombre, ciudad o bias…" autocomplete="off" style="margin-top:12px">
-      <div class="chips" id="sChips"></div>
       <div class="senoras" id="senorasLista"><p class="sub-c">Cargando… 💜</p></div>
     </div>
 
@@ -794,17 +793,12 @@
     var q = sinAc($("sBus").value);
     var l = dirSen.filter(function (x) {
       var bi = biasDe(x.b);
-      if (filtroBias && (!bi || bi[0] !== filtroBias)) return false;
-      return sinAc(x.n + " " + x.c + " " + x.es + " " + x.b).indexOf(q) > -1;
+      return sinAc(x.n + " " + x.c + " " + x.es + " " + x.b + " " + (bi ? bi[0] : "")).indexOf(q) > -1;
     }).sort(function (a, b) { return (b.yo ? 1 : 0) - (a.yo ? 1 : 0); });
     $("dirTot").textContent = dirSen.length + " Señoras en la comunidad";
-    $("sChips").innerHTML = ['<button data-b=""' + (filtroBias ? "" : ' class="on"') + ">Todas</button>"].concat(BIAS.map(function (B) {
-      return '<button data-b="' + B[0] + '"' + (filtroBias === B[0] ? ' class="on"' : "") + ' style="--bias:' + B[2] + '">' + B[0] + "</button>";
-    })).join("");
     $("senorasLista").innerHTML = l.length ? l.map(tarjetaSen).join("") : '<p class="sub-c">No encontré a nadie 💜</p>';
   }
   $("sBus").addEventListener("input", function () { if (dirSen) pintarSenoras(); });
-  $("sChips").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || !dirSen) return; filtroBias = b.dataset.b; pintarSenoras(); });
   $("senorasLista").addEventListener("click", function (e) {
     var w = e.target.closest("[data-wv]"); if (!w) return;
     var t = w.dataset.wv;
