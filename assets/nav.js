@@ -77,6 +77,8 @@
   // ---------- App (webapp): ícono en el celular, abre rápido y en pantalla completa
   var esApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
+  // Avisos al celular (solo piden permiso desde Mi perfil)
+  if (!document.querySelector('script[src="/assets/push.js"]')) { var pj = document.createElement("script"); pj.src = "/assets/push.js"; pj.defer = true; document.head.append(pj); }
 
   // Si abren la app y ya entraron con su PIN, va directo a Nuestro Rincón
   if (esApp && aqui === "/" && /[?&]app=1/.test(location.search)) {
