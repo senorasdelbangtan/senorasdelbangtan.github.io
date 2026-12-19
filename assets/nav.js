@@ -35,7 +35,7 @@
     { nombre: "Actividades", url: "/actividades/" },
     { nombre: "Reglas",      url: "/reglas/" },
     { nombre: "Juegos",      url: "/juegos/" },
-    { nombre: "Nuestro rincón", url: "/senoras/", privada: true },
+    { nombre: "Nuestro Rincón", url: "/senoras/", privada: true },
     { nombre: "Admins", url: "/admin/", admins: true }
   ];
 
@@ -71,14 +71,14 @@
   menu.addEventListener("click", function () { menu.classList.remove("abierto"); });
 
   var footer = document.createElement("footer");
-  footer.innerHTML = '<span class="pie-sdb">Señoras del Bangtan <span class="sym">⟭⟬</span></span><span class="pie-miia">Hecho con 💜 por Miia</span>';
+  footer.innerHTML = '<span class="pie-sdb">Señoras del Bangtan <span class="sym">⟭⟬</span></span><span class="pie-miia">Hecho con 💜 por Miia</span><a class="pie-priv" href="/privacidad/" style="display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#8a7aa8">Aviso de privacidad</a>';
   document.body.append(footer);
 
   // ---------- App (webapp): ícono en el celular, abre rápido y en pantalla completa
   var esApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
 
-  // Si abren la app y ya entraron con su PIN, va directo a Nuestro rincón
+  // Si abren la app y ya entraron con su PIN, va directo a Nuestro Rincón
   if (esApp && aqui === "/" && /[?&]app=1/.test(location.search)) {
     var tk = ""; try { tk = localStorage.getItem("sdb_senora") || ""; } catch (e) {}
     if (Number(tk.split(".")[1] || 0) > Date.now()) location.replace("/senoras/");
@@ -102,7 +102,7 @@
     };
     cont.innerHTML =
       '<div class="app-tarjeta"><div class="app-cab"><img class="app-masc" src="/assets/mascota/celular.webp" alt=""><div><b>Instala la app de Señoras del Bangtan</b>' +
-      "<small>Tenla en tu pantalla de inicio y entra a Nuestro rincón con un toque.</small></div></div>" +
+      "<small>Tenla en tu pantalla de inicio y entra a Nuestro Rincón con un toque.</small></div></div>" +
       '<div class="app-tabs"><button data-so="ios">iPhone</button><button data-so="android">Android</button></div>' +
       '<ol class="app-pasos"></ol>' +
       '<div class="app-acc"><button class="btn btn-rosa" id="appInstalar" style="display:none">Instalar</button><button class="btn btn-claro" id="appListo">Ahora no</button></div></div>';
