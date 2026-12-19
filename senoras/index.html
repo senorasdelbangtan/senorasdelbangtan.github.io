@@ -198,20 +198,20 @@
 #sChips button[style]{box-shadow:inset 0 -4px 0 var(--bias)}
 .senoras{display:grid;gap:12px;margin-top:12px}
 @media (min-width:640px){.senoras{grid-template-columns:1fr 1fr}}
-.sen{display:flex;gap:14px;align-items:flex-start;background:#fff;border:2px solid var(--borde);border-top:6px solid var(--bias);border-radius:22px;padding:16px;box-shadow:var(--sombra)}
-.sen.yo{background:#FBF8FF}
-.sen .av{width:52px;height:52px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font:800 22px Manrope,sans-serif;color:var(--morado-osc);background:var(--bias)}
-.sen .info{min-width:0;flex:1}
-.sen b{display:block;color:var(--morado-osc);font-size:17px}
-.sen .tu{font-size:11px;background:var(--morado);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
-.sen .lug{display:block;color:var(--gris);font-weight:600;font-size:13.5px;margin-top:2px}
-.sen .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.sen .tag{font-size:12px;font-weight:700;color:var(--morado-txt);background:#F3EEFB;border-radius:999px;padding:4px 9px}
-.sen .tag.b{background:color-mix(in srgb,var(--bias) 45%,#fff)}
-.sen .redes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.sen .redes a,.sen .redes .wv{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#F1E9FF;color:#7A4BCB;font:800 17px Manrope,sans-serif}
-.sen .redes a:hover,.sen .redes .wv:hover{background:var(--morado);color:#fff}
-.sen .agrega{display:inline-block;margin-top:10px;font-weight:800;font-size:13px;color:var(--morado);text-decoration:none}
+.senc{display:flex;gap:14px;align-items:flex-start;background:#fff;border:2px solid var(--borde);border-top:6px solid var(--bias);border-radius:22px;padding:16px;box-shadow:var(--sombra)}
+.senc.yo{background:#FBF8FF}
+.senc .av{width:52px;height:52px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font:800 22px Manrope,sans-serif;color:var(--morado-osc);background:var(--bias)}
+.senc .info{min-width:0;flex:1}
+.senc b{display:block;color:var(--morado-osc);font-size:17px}
+.senc .tu{font-size:11px;background:var(--morado);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
+.senc .lug{display:block;color:var(--gris);font-weight:600;font-size:13.5px;margin-top:2px}
+.senc .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.senc .tag{font-size:12px;font-weight:700;color:var(--morado-txt);background:#F3EEFB;border-radius:999px;padding:4px 9px}
+.senc .tag.b{background:color-mix(in srgb,var(--bias) 45%,#fff)}
+.senc .redes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.senc .redes a,.senc .redes .wv{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#F1E9FF;color:#7A4BCB;font:800 17px Manrope,sans-serif}
+.senc .redes a:hover,.senc .redes .wv:hover{background:var(--morado);color:#fff}
+.senc .agrega{display:inline-block;margin-top:10px;font-weight:800;font-size:13px;color:var(--morado);text-decoration:none}
 .red{display:flex;gap:10px;align-items:center;margin-top:10px}
 .red iconify-icon{font-size:24px;color:#7A4BCB;flex-shrink:0;width:28px}
 .red .wvi{font:800 19px Manrope,sans-serif;color:#7A4BCB;width:28px;text-align:center;flex-shrink:0}
@@ -770,7 +770,7 @@
       });
       if (x.r.wv) redes += '<button class="wv" data-wv="' + esc(x.r.wv) + '" aria-label="Weverse" title="Weverse">W</button>';
     }
-    return '<article class="sen' + (x.yo ? " yo" : "") + '" style="--bias:' + col + '">' +
+    return '<article class="senc' + (x.yo ? " yo" : "") + '" style="--bias:' + col + '">' +
       '<div class="av">' + esc((x.n || "?").charAt(0).toUpperCase()) + "</div>" +
       '<div class="info"><b>' + esc(x.n) + (x.yo ? ' <small class="tu">tú</small>' : "") + "</b>" +
       (lugar ? '<span class="lug">📍 ' + esc(lugar) + "</span>" : "") +
