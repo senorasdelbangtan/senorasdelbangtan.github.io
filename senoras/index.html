@@ -119,8 +119,22 @@
 .sello .x{position:absolute;top:-8px;right:-6px;background:var(--oscuro);color:#fff;border-radius:99px;font-size:11px;font-weight:600;padding:2px 8px;box-shadow:0 2px 6px -2px #0004;text-shadow:none}
 .sello .de{position:absolute;bottom:-19px;left:50%;transform:translateX(-50%) rotate(calc(var(--giro) * -1));white-space:nowrap;font-size:11px;font-weight:600;color:var(--oscuro);max-width:130px;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
 .sello.puede:not(.si):after{content:"toca para sellar";position:absolute;bottom:-17px;font-size:9.5px;font-weight:600;color:var(--oscuro);white-space:nowrap}
-.sello.estampa{animation:estampa .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes estampa{0%{transform:rotate(var(--giro)) scale(1.9);opacity:0}60%{transform:rotate(var(--giro)) scale(.92);opacity:1}100%{transform:rotate(var(--giro)) scale(1)}}
+.sello.estampa{animation:golpe .9s cubic-bezier(.2,.9,.3,1) both;z-index:3}
+@keyframes golpe{0%{transform:translateY(-70px) scale(2.4) rotate(calc(var(--giro) - 18deg));opacity:0}45%{transform:translateY(0) scale(.86) rotate(var(--giro));opacity:1}62%{transform:scale(1.08) rotate(var(--giro))}80%{transform:scale(.97) rotate(var(--giro))}100%{transform:scale(1) rotate(var(--giro));opacity:1}}
+.tinta-s{position:absolute;inset:-8px;border-radius:50%;background:var(--pastel);pointer-events:none;animation:tinta .9s ease-out both;z-index:2}
+@keyframes tinta{0%{transform:scale(.4);opacity:0}45%{transform:scale(.6);opacity:.5}100%{transform:scale(1.8);opacity:0}}
+.chispa-s{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;z-index:4;animation:chispa 1.1s ease-out both}
+@keyframes chispa{0%,45%{transform:translate(0,0) scale(.4);opacity:0}55%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.sellitos.golpe{animation:temblor .9s ease-out}
+@keyframes temblor{0%,40%,100%{transform:translate(0,0)}48%{transform:translate(0,5px)}56%{transform:translate(0,-3px)}64%{transform:translate(0,1px)}}
+.sacude{animation:sacude .5s ease-in-out}
+@keyframes sacude{0%,100%{transform:translateX(0)}15%{transform:translateX(-10px)}30%{transform:translateX(9px)}45%{transform:translateX(-7px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.cod-error{margin:4px 0 12px!important;padding:12px 14px;border-radius:12px;background:#FFE3EF;color:#A3164F!important;font-size:16px!important;font-weight:800;line-height:1.35}
+.cod-mal{border:2px solid #E0457B!important;background:#FFF2F7!important}
+.toast-s{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#3D2470;color:#fff;padding:14px 20px;border-radius:16px;font-weight:700;z-index:60;box-shadow:0 12px 30px -12px #3D2470;max-width:88vw;text-align:center}
+.sellos-nuevos{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#EFE6FF;color:#3D2470;font-weight:700;margin:0 0 14px;text-decoration:none}
+.sellos-nuevos b{flex:1}
+@media (prefers-reduced-motion: reduce){.sello.estampa,.sellitos.golpe,.sacude{animation:none}.tinta-s,.chispa-s{display:none}}
 .nav-hoja{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
 .nav-hoja button{border:0;background:#fff;color:var(--morado);width:44px;height:44px;border-radius:50%;font:800 20px Manrope,sans-serif;cursor:pointer;box-shadow:var(--sombra)}
 .nav-hoja button:disabled{opacity:.35;cursor:default}
@@ -275,6 +289,7 @@
     <div class="vista" id="v-inicio">
       <div class="bienvenida" id="bienvenida" hidden><img src="/assets/mascota/viajera.webp" alt="" width="249" height="400"><div><b>¡Bienvenida a bordo, <i id="bienNombre" style="font-style:normal"></i>! ✈️</b><span>Este es tu rincón, solo para Señoras 💜</span></div></div>
       <div id="avisosRincon"></div>
+      <div id="sellosNuevos" hidden></div>
       <nav class="rincon">
         <a href="#mapa"><span class="ico"><iconify-icon icon="solar:map-point-wave-bold-duotone"></iconify-icon></span><b>Mapa</b><small>¿Dónde estamos las Señoras?</small></a>
         <a href="#cumples"><span class="ico"><iconify-icon icon="solar:cake-bold-duotone"></iconify-icon></span><b>Cumpleaños</b><small>Quién cumple este mes y el próximo</small></a>
@@ -517,6 +532,7 @@
       revisarApp();
       if (r.buzon) $("puntoPerfil").hidden = false;
       pintarAvisosR(r.avisos || []);
+      pintarNuevos();
     }).catch(function (e) { $("yo").textContent = ""; alert(e.message); });
   }
   var VISTAS = ["inicio", "mapa", "cumples", "senoras", "club", "pasaporte", "pin"];
@@ -526,7 +542,8 @@
     VISTAS.forEach(function (k) { $("v-" + k).hidden = k !== t; });
     if (t === "mapa") pintarMapa();
     if (t === "cumples") pintarCumples();
-    if (t === "pasaporte") pintarPasaporte();
+    if (t === "pasaporte") { pintarPasaporte(); setTimeout(revisarNuevos, 450); }
+    if (t === "inicio") pintarNuevos();
     if (t === "pin") { cargarDir(); cargarRedes(); pintarPush(); }
     if (t === "senoras") pintarSenoras();
     if (t === "club") pintarClubR();
@@ -675,13 +692,61 @@
     b.disabled = true; b.textContent = quitar ? "Quitando…" : "Estampando…";
     api({ accion: "senora_sellar", id: s.id, quitar: quitar }).then(function (r) {
       datos.sellos = r.sellos; cerrarHojita(); if (!quitar) recienEstampado = s.id; pintarPasaporte();
+      if (!quitar) { chispas(s.id); marcarVisto(s.id); }
     }).catch(function (e) { b.disabled = false; b.textContent = "Intentar otra vez"; alert(e.message); });
   }
 
   // ── Códigos secretos (sellitos de juntadas) y sellito de la app
   document.addEventListener("click", function (e) { if (e.target.closest("#btnCodigo")) abrirCodigo(); });
+  // ── Sellitos nuevos y animación de estampado
+  var enFila = false;
+  function claveVistos() { return "sdb_sellos_vistos_" + (String(token || "").split(".")[0]); }
+  function vistos() { try { return JSON.parse(localStorage.getItem(claveVistos()) || "null"); } catch (e) { return null; } }
+  function guardarVistos(v) { try { localStorage.setItem(claveVistos(), JSON.stringify(v)); } catch (e) {} }
+  function pendientes() {
+    if (!datos || !datos.sellos || EJEMPLO) return [];
+    var mios = datos.sellos.mios || {}, v = vistos();
+    if (!v) { // primera vez en este celular: solo se festejan los de los últimos 2 días
+      v = {}; Object.keys(mios).forEach(function (k) { var f = Date.parse(mios[k].f || ""); if (!(Date.now() - f < 2 * 864e5)) v[k] = mios[k].n; }); guardarVistos(v);
+    }
+    return Object.keys(mios).filter(function (k) { return mios[k].n > (v[k] || 0) && datos.sellos.cat.some(function (x) { return x.id === k; }); });
+  }
+  function marcarVisto(id) { var v = vistos() || {}, m = (datos.sellos.mios || {})[id]; if (m) { v[id] = m.n; guardarVistos(v); } }
+  function pintarNuevos() {
+    var c = $("sellosNuevos"); if (!c) return; var p = pendientes();
+    c.hidden = !p.length;
+    c.innerHTML = p.length ? '<a class="sellos-nuevos" href="#pasaporte"><span style="font-size:24px">💌</span><b>' + (p.length === 1 ? "Tienes un sellito nuevo" : "Tienes " + p.length + " sellitos nuevos") + "</b><span>Verlos →</span></a>" : "";
+  }
+  function toastS(txt) { var t = document.createElement("div"); t.className = "toast-s"; t.setAttribute("role", "status"); t.textContent = txt; document.body.append(t); setTimeout(function () { t.remove(); }, 3200); }
+  function chispas(id) {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var b = $("libro") && $("libro").querySelector('.sello[data-s="' + id.replace(/"/g, "") + '"]'); if (!b) return;
+    var g = b.closest(".sellitos"); if (g) { g.classList.remove("golpe"); void g.offsetWidth; g.classList.add("golpe"); }
+    var ti = document.createElement("span"); ti.className = "tinta-s"; b.append(ti);
+    [[-70, -36], [70, -40], [-56, 46], [58, 50], [0, -74], [-84, 6], [84, 8], [0, 76]].forEach(function (d, i) {
+      var c = document.createElement("span"); c.className = "chispa-s";
+      c.style.cssText = "background:" + (i % 2 ? "#FFADD6" : "#B48CFF") + ";--dx:" + d[0] + "px;--dy:" + d[1] + "px"; b.append(c);
+    });
+    setTimeout(function () { b.querySelectorAll(".tinta-s,.chispa-s").forEach(function (x) { x.remove(); }); }, 1300);
+  }
+  // Uno tras otro: pasa a la hoja de cada sellito, lo estampa y sigue con el siguiente
+  function estamparEnFila(ids, fin) {
+    if (!ids.length) { enFila = false; pintarNuevos(); if (fin) fin(); return; }
+    enFila = true;
+    var id = ids[0];
+    if (!irAlSello(id)) { marcarVisto(id); return estamparEnFila(ids.slice(1), fin); }
+    setTimeout(function () {
+      chispas(id); marcarVisto(id);
+      setTimeout(function () { estamparEnFila(ids.slice(1), fin); }, 1500);
+    }, 60);
+  }
+  function revisarNuevos() {
+    if (enFila || $("v-pasaporte").hidden) return;
+    var p = pendientes(); if (!p.length) return;
+    estamparEnFila(p, function () { toastS(p.length === 1 ? "¡Tu sellito nuevo ya está en tu pasaporte! 💜" : "¡Tus " + p.length + " sellitos nuevos ya están en tu pasaporte! 💜"); });
+  }
   function festejar(s, txt) {
-    hojita('<h3 class="tit-s"><span class="em">' + icono(s) + "</span>" + esc(s.n) + "</h3><p>" + txt + '</p><button class="btn btn-rosa ancho" data-cerrar="1">Qué bonito 💜</button>');
+    hojita('<h3 class="tit-s"><span class="em">' + icono(s) + "</span>" + esc(s.n) + "</h3><p>" + txt + '</p><a class="btn btn-rosa ancho" href="#pasaporte" data-cerrar="1">Verlo en mi pasaporte 🛂</a>');
   }
   function irAlSello(id) {
     var S = datos.sellos, s = S.cat.filter(function (x) { return x.id === id; })[0];
@@ -699,14 +764,20 @@
     var inp = $("cIn");
     setTimeout(function () { inp.focus(); }, 50);
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") $("cOk").click(); });
+    inp.addEventListener("input", function () { inp.classList.remove("cod-mal"); $("cMsg").className = "msg"; $("cMsg").textContent = ""; });
+    function errorCodigo(t) {
+      var m = $("cMsg"); m.textContent = /no existe|no es|inválid|incorrect|no encontr/i.test(t) ? "Ese código no existe 🙈 Revisa que esté bien escrito." : t;
+      m.className = "msg cod-error"; inp.classList.add("cod-mal"); inp.classList.remove("sacude"); void inp.offsetWidth; inp.classList.add("sacude");
+    }
     $("cOk").onclick = function () {
       var b = this, cod = inp.value.trim();
-      if (!cod) return ($("cMsg").textContent = "Escribe tu código.");
+      if (!cod) return errorCodigo("Escribe tu código primero.");
       b.disabled = true; b.textContent = "Revisando…"; $("cMsg").textContent = "";
       api({ accion: "senora_codigo", codigo: cod }).then(function (r) {
-        datos.sellos = r.sellos;
-        festejar(irAlSello(r.id) || r, "¡Se estampó en tu pasaporte! 💜");
-      }).catch(function (e) { b.disabled = false; b.textContent = "Canjear 🛂"; $("cMsg").textContent = e.message; });
+        datos.sellos = r.sellos; cerrarHojita();
+        if (!$("v-pasaporte").hidden) estamparEnFila([r.id], function () { toastS("¡Se estampó en tu pasaporte! 💜"); });
+        else { pintarNuevos(); location.hash = "pasaporte"; }
+      }).catch(function (e) { b.disabled = false; b.textContent = "Canjear 🛂"; errorCodigo(e.message); });
     };
   }
   // 📲 Si abrió el sitio desde la app instalada, se gana su sellito (una sola vez)
@@ -717,7 +788,7 @@
       api({ accion: "senora_app" }).then(function (r) {
         datos.sellos = r.sellos;
         if (!r.nuevo) return;
-        var s = irAlSello("app");
+        var s = datos.sellos.cat.filter(function (x) { return x.id === "app"; })[0]; pintarNuevos();
         if (s) festejar(s, "Gracias por llevarnos contigo en tu cel. Este sellito ya está en tu pasaporte 📲💜");
       }).catch(function () {});
     } catch (e) {}
