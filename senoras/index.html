@@ -514,21 +514,27 @@
   });
   window.addEventListener("sdb-push", function () { if (!$("v-pin").hidden) pintarPush(); });
 
-  function salir() { token = ""; datos = null; try { localStorage.removeItem("sdb_senora"); } catch (e) {} try { if (window.sdbPush) sdbPush.salir(); } catch (e) {} $("adentro").hidden = true; $("entrar").hidden = false; textoEntrar(); }
+  function salir() { token = ""; datos = null; try { localStorage.removeItem("sdb_senora"); Object.keys(localStorage).forEach(function (k) { if (k.indexOf("sdb_cache_") === 0) localStorage.removeItem(k); }); } catch (e) {} try { if (window.sdbPush) sdbPush.salir(); } catch (e) {} $("adentro").hidden = true; $("entrar").hidden = false; textoEntrar(); }
   $("salir").addEventListener("click", salir);
 
   // ── Adentro
   function abrir() {
     $("entrar").hidden = true; $("adentro").hidden = false; $("notaEj").hidden = !EJEMPLO;
     $("yo").textContent = "…";
+    // Para que abra al instante: primero se muestra lo guardado de la última vez y luego se actualiza
+    var claveC = "sdb_cache_" + String(token || "").split(".")[0], previo = null;
+    try { previo = EJEMPLO ? null : JSON.parse(localStorage.getItem(claveC) || "null"); } catch (e) {}
+    if (previo) { datos = previo; $("yo").textContent = previo.nombre; ver(pagina()); pintarAvisosR(previo.avisos || []); pintarNuevos(); }
     api({ accion: "senora_datos" }).then(function (r) {
+      var igual = previo && JSON.stringify(previo) === JSON.stringify(r);
       datos = r; $("yo").textContent = r.nombre;
+      try { if (!EJEMPLO) localStorage.setItem(claveC, JSON.stringify(r)); } catch (e) {}
       // La bienvenida de la mascota sale las primeras 3 veces que entra
       try {
         var vistas = Number(localStorage.getItem("sdb_bienvenida") || 0);
         if (vistas < 3) { $("bienNombre").textContent = r.nombre; $("bienvenida").hidden = false; localStorage.setItem("sdb_bienvenida", String(vistas + 1)); }
       } catch (e) {}
-      ver(pagina());
+      if (!igual && !(previo && pagina() === "pin")) ver(pagina());
       revisarApp();
       if (r.buzon) $("puntoPerfil").hidden = false;
       pintarAvisosR(r.avisos || []);
