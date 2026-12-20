@@ -126,4 +126,15 @@
     };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tarjetaApp); else tarjetaApp();
+
+  // 💬 En el celular, los enlaces de WhatsApp abren la app directo (sin la página intermedia)
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="api.whatsapp.com/send"], a[href*="wa.me/"]');
+    if (!a || !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+    try {
+      var u = new URL(a.href), tel = u.searchParams.get("phone") || u.pathname.replace(/\D/g, ""), txt = u.searchParams.get("text") || "";
+      e.preventDefault();
+      location.href = "whatsapp://send?phone=" + encodeURIComponent(tel) + (txt ? "&text=" + encodeURIComponent(txt) : "");
+    } catch (er) {}
+  }, true);
 })();
