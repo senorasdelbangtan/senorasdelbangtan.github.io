@@ -223,7 +223,8 @@
 .barra-c i{display:block;height:100%;background:linear-gradient(90deg,#B69BF2,#F29BC9);border-radius:99px}
 .cmeses{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
 .cmes{position:relative;border:2px solid var(--borde);border-radius:14px;padding:8px 10px;background:#fff}
-.cmes b{display:block;font-size:13px;color:var(--morado-txt);padding-right:18px;overflow-wrap:anywhere}
+.cmes b{display:block;font-size:13px;color:var(--morado-txt)}
+.cmes:has(i) b{padding-right:18px}
 .cmes small{color:var(--gris);font-weight:700;font-size:12px}
 .cmes i{position:absolute;top:6px;right:8px;font-style:normal;font-size:14px}
 .cmes.si{background:#F1FBF5;border-color:#9BDDB5}
