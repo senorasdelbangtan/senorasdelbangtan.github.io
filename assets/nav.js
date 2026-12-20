@@ -100,7 +100,7 @@
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     var pasos = {
       ios: "<li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadrito con la flecha ⬆️).</li><li>Elige <b>“Agregar a inicio”</b>.</li><li>Toca <b>Agregar</b> y listo 💜</li>",
-      android: "<li>Si aquí abajo aparece el botón <b>Instalar</b>, tócalo y listo.</li><li>Si no aparece, abre el menú de tu navegador: los puntitos <b>⋮</b>, las rayitas <b>☰</b> o tu foto de perfil.</li><li>Elige <b>“Instalar app”</b>, <b>“Agregar a pantalla de inicio”</b> o <b>“Agregar a… → Pantalla de inicio”</b> (así sale en Opera).</li><li>¡Listo! 💜</li>"
+      android: "<li>Si aquí abajo aparece el botón <b>Instalar</b>, tócalo y listo.</li><li>Si no aparece, abre el menú de tu navegador: los puntitos <b>⋮</b>, las rayitas <b>☰</b> o tu foto de perfil.</li><li>Elige <b>“Instalar app”</b> o <b>“Agregar”</b> / <b>“Añadir a pantalla de inicio”</b> (según tu navegador, puede estar dentro de <b>“Agregar a…”</b> o <b>“Añadir a…”</b>).</li><li>Si no te aparece el ícono, revisa en los <b>Ajustes</b> del celular → <b>Aplicaciones</b> → tu navegador, que tenga permiso de <b>crear accesos directos en la pantalla de inicio</b>.</li><li>¡Listo! 💜</li>"
     };
     cont.innerHTML =
       '<div class="app-tarjeta"><div class="app-cab"><img class="app-masc" src="/assets/mascota/celular.webp" alt=""><div><b>Instala la app de Señoras del Bangtan</b>' +
