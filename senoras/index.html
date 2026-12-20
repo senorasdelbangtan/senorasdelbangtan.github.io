@@ -455,6 +455,15 @@
   });
   // ---------- Avisos al celular (push)
   var PUSH_TXT = "Para que te llegue un aviso cuando te regalen un sellito, te confirmen un pago del Saeng-il o haya noticias de la comunidad.";
+  function navegadorNombre() {
+    var u = navigator.userAgent;
+    if (/OPR\//.test(u)) return "Opera";
+    if (/SamsungBrowser/.test(u)) return "Samsung Internet";
+    if (/EdgA\//.test(u)) return "Edge";
+    if (/Firefox\//.test(u)) return "Firefox";
+    if (/Chrome\//.test(u)) return "Chrome";
+    return "tu navegador";
+  }
   function pintarPush() {
     var b = $("btnPush"), t = $("pushTxt");
     if (!window.sdbPush) { setTimeout(pintarPush, 700); return; }
@@ -468,7 +477,14 @@
         b.style.cssText = "margin-top:12px;background:#fff;color:var(--morado);border:1.5px solid var(--borde);box-shadow:none";
         b.innerHTML = '<iconify-icon icon="solar:bell-off-bold"></iconify-icon> Apagar avisos'; b.dataset.q = "apagar";
       } else if (e === "no") {
-        t.textContent = "Bloqueaste los avisos en este celular. Para prenderlos, entra a los ajustes del navegador (o de la app) y permite las notificaciones de senorasdelbangtan.github.io."; b.hidden = true;
+        var nav = navegadorNombre();
+        t.innerHTML = "Los avisos están apagados en este celular. Así los prendes:" +
+          '<ol style="margin:10px 0 0 20px;line-height:1.6">' +
+          "<li>Abre los <b>Ajustes</b> del celular → <b>Aplicaciones</b> → <b>" + nav + "</b>.</li>" +
+          "<li>Entra a <b>Notificaciones</b> y prende <b>Permitir notificaciones</b>.</li>" +
+          "<li>Si ya estaban prendidas: abre " + nav + " (el navegador, no la app de SdB), entra a esta página, toca el candado 🔒 junto a la dirección o el menú → <b>Configuración del sitio</b>, y en <b>Notificaciones</b> elige <b>Permitir</b>.</li>" +
+          "<li>Regresa aquí y toca el botón de abajo 💜</li></ol>";
+        b.innerHTML = '<iconify-icon icon="solar:refresh-bold"></iconify-icon> Ya lo cambié, revisar'; b.dataset.q = "activar";
       } else if (e === "nada") {
         t.textContent = "Aquí no se pueden recibir avisos. Pasa si estás en modo incógnito o si abriste el enlace desde WhatsApp, Instagram o Facebook. Ábrelo desde la app de SdB o en tu navegador normal (Chrome, Opera, Samsung Internet, Firefox o Edge)."; b.hidden = true;
       } else {
