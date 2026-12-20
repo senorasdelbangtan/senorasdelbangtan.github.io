@@ -319,18 +319,21 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
       '<p class="tip"><b>🔑 Código nuevo:</b> cuando una Señora olvide su PIN (el anterior deja de servir).<br><b>🚪 Fuera del grupo:</b> su pasaporte se va a la papelera y ya no puede entrar. Conserva su número.</p>' +
       '<button class="btn btn-claro ancho" id="verDirs" style="margin-top:10px">📦 Ver direcciones para detallitos</button><div id="dirs"></div>' +
       '<button class="btn btn-claro ancho" id="verRedes" style="margin-top:10px">📱 Ver redes de las Señoras</button><div id="redesL"></div></div>';
-    var t;
-    $("buscar").addEventListener("input", function () {
-      var q = this.value; clearTimeout(t);
-      t = setTimeout(function () {
-        if (q.trim().length < 2) return ($("resultados").innerHTML = "");
-        api({ accion: "admin_buscar", q: q }).then(function (r) {
-          $("resultados").innerHTML = r.res.length ? r.res.map(function (x) {
-            return '<div class="res"><div><b>' + esc(x.nombre) + "</b><small>" + esc(x.numero + (x.ciudad ? " · " + x.ciudad : "")) + '</small></div><div class="acc"><button class="btn btn-rosa" data-ficha="' + esc(x.id) + '">👤 Ver ficha</button></div></div>';
-          }).join("") : '<p class="tip">No encontré a nadie confirmada con ese nombre.</p>';
-        }).catch(function (e) { aviso(e.message); });
-      }, 350);
-    });
+    // Directorio: todas las confirmadas; el buscador filtra al instante (sin esperar al servidor)
+    function sinAc(x) { return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+    function pintarTodas() {
+      if (!$("resultados")) return;
+      var q = sinAc($("buscar").value).trim();
+      if (!todas) { $("resultados").innerHTML = '<p class="tip">Cargando a las Señoras… 💜</p>'; return; }
+      var l = todas.filter(function (x) { return !q || sinAc(x.nombre + " " + x.numero + " " + x.ciudad + " " + x.bias).indexOf(q) > -1; });
+      $("resultados").innerHTML = '<p class="tip" style="margin:10px 0 4px">' + (q ? l.length + " de " + todas.length + " Señoras" : "Las " + todas.length + " Señoras confirmadas") + "</p>" +
+        (l.length ? l.map(function (x) {
+          return '<div class="res"><div><b>' + esc(x.nombre) + "</b><small>" + esc(x.numero + (x.ciudad ? " · " + x.ciudad : "") + (x.bias ? " · 💜 " + x.bias : "")) + '</small></div><div class="acc"><button class="btn btn-rosa" data-ficha="' + esc(x.id) + '">👤 Ver ficha</button></div></div>';
+        }).join("") : '<p class="tip">No encontré a nadie confirmada con eso.</p>');
+    }
+    $("buscar").addEventListener("input", pintarTodas);
+    pintarTodas();
+    api({ accion: "admin_todas" }).then(function (r) { todas = r.lista; pintarTodas(); }).catch(function (e) { aviso(e.message); });
     $("resultados").addEventListener("click", function (e) {
       var f = e.target.closest("[data-fuera]"); if (f) return sacar(f);
       var fi = e.target.closest("[data-ficha]"); if (fi) return abrirFicha(fi.dataset.ficha, fi);
@@ -452,6 +455,7 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
 
   // ── 🎁 Saeng-il Club
   var club = null;
+  var todas = null;
   function pintarClub(recargar) {
     if (!club || recargar) {
       $("lista").innerHTML = '<p class="vacio">Cargando el Saeng-il Club… 🎁</p>';
@@ -461,6 +465,11 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
     var P = club.pendientes, M = club.miembros;
     var cortas = club.etiquetas.map(function (l, i) { return i ? l.charAt(0) : "Insc"; });
     var proximas = M.filter(function (x) { return x.dias !== null && x.dias <= 31; }).sort(function (a, b) { return a.dias - b.dias; });
+    // Atrasadas: inscripción sin pagar y cada mes del año del club a partir del día 6 sin comprobante
+    var hoyD = new Date(), mesV = hoyD.getFullYear() < club.anio ? 0 : hoyD.getFullYear() > club.anio ? 12 : hoyD.getMonth() + 1 - (hoyD.getDate() <= 5 ? 1 : 0);
+    function vaBien(e) { return e === "Confirmado" || e === "En revisión"; }
+    function debe(x) { var d = []; x.pagos.forEach(function (e, i) { if (!vaBien(e) && (i === 0 || i <= mesV)) d.push(i); }); return d; }
+    var tarde = M.map(function (x) { return { x: x, d: debe(x) }; }).filter(function (o) { return o.d.length; });
     $("lista").innerHTML =
       '<div class="caja"><label class="lbl" style="margin-top:0">📸 Comprobantes por revisar (' + P.length + ")</label>" +
         (P.length ? '<p class="tip" style="margin-top:0">Abre la captura y revisa en la cuenta de Shelsea que sí llegó el depósito por ese monto. Si llegó, toca <b>✅ Sí llegó</b> y a la Señora le sale pagado. Si no, toca <b>❌ No coincide</b> y escribe qué pasó: ella lo verá para mandar otra captura.</p>' : "") +
@@ -478,10 +487,19 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
             '<div class="botones">' + (c.cuenta ? '<button class="btn btn-gris" data-copiar-cta="' + esc(c.cuenta) + '">📋 Copiar cuenta</button>' : "") +
             (x.whatsapp ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + esc(x.whatsapp) + "&text=" + encodeURIComponent(msg) + '">🎂 Felicitar</a>' : "") + "</div></div>";
         }).join("") : '<p class="tip" style="margin-top:0">Nadie del club cumple en el próximo mes.</p>') + "</div>" +
+      '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">⏰ Pagos pendientes (' + tarde.length + ")</label>" +
+        (tarde.length ? tarde.map(function (o) {
+          var x = o.x, meses = o.d.map(function (i) { return club.etiquetas[i]; }).join(", ");
+          var msg = "Hola, " + x.apodo + " 💜 Te recordamos tu pago del Saeng-il Club ⟭⟬: " + meses + ". Puedes subir tu comprobante en Nuestro Rincón → Saeng-il Club. ¡Gracias!";
+          return '<div class="cumple-c"><b>' + esc(x.apodo) + '</b><span class="dias" style="color:#A3164F">' + o.d.length + (o.d.length === 1 ? " pendiente" : " pendientes") + "</span>" +
+            "<small>Falta: " + esc(meses) + "</small>" +
+            '<div class="botones">' + (x.whatsapp ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + esc(x.whatsapp) + "&text=" + encodeURIComponent(msg) + '">💬 Recordarle</a>' : "") + "</div></div>";
+        }).join("") : '<p class="tip" style="margin-top:0">Todas van al corriente 💜</p>') +
+        '<p class="tip">Cuenta como pendiente la inscripción sin pagar y cada mes a partir del día 6 si no ha subido su comprobante.</p></div>' +
       '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">👯 Socias ' + club.anio + " (" + M.length + ')</label>' +
         (M.length ? '<div class="tabla-c"><table><tr><th></th>' + cortas.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr>" +
-          M.map(function (x) { return "<tr><td>" + esc(x.apodo) + "</td>" + x.pagos.map(function (e) { return '<td class="e">' + (e === "Confirmado" ? "✅" : e === "En revisión" ? "⏳" : e === "No coincide" ? "❌" : "·") + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>" +
-          '<p class="tip">✅ pagado · ⏳ en revisión · ❌ no coincide · · pendiente</p>'
+          M.map(function (x) { return "<tr><td>" + esc(x.apodo) + "</td>" + x.pagos.map(function (e, i) { return '<td class="e">' + (e === "Confirmado" ? "✅" : e === "En revisión" ? "⏳" : e === "No coincide" ? "❌" : (i === 0 || i <= mesV) ? "🔴" : "·") + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>" +
+          '<p class="tip">✅ pagado · ⏳ en revisión · ❌ no coincide · 🔴 atrasado · · todavía no toca</p>'
         : '<p class="tip" style="margin-top:0">Todavía no hay socias. Para inscribir a alguien: 🔎 Buscar → Ver ficha → 🎁 Inscribir.</p>') +
       '<p class="tip">Cuenta que ven las socias para depositar: ' + esc([club.deposito.banco, club.deposito.titular, club.deposito.cuenta].join(" · ")) + "</p></div>";
   }
