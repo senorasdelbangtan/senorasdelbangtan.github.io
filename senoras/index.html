@@ -185,6 +185,8 @@
 .cum .dia{width:46px;height:46px;flex:none;border-radius:14px;background:var(--lila-suave);display:grid;place-items:center;font-weight:800;color:var(--morado);font-size:20px;line-height:1}
 .cum b{color:var(--morado-txt);font-size:15px;display:block}
 .cum small{color:var(--gris);font-weight:600}
+.club-b{font-style:normal;font-size:13px;margin-left:2px}
+.nota-club{margin:10px 2px 0;color:var(--gris);font-size:13px;font-weight:600}
 .cum.hoy{background:linear-gradient(140deg,#FFE3F1,#EFE4FF);border-color:#FFADD6}
 .cum.hoy .dia{background:linear-gradient(140deg,#8B5CF6,#D6458F);color:#fff}
 .nadie{color:var(--gris);font-weight:600}
@@ -221,7 +223,7 @@
 .barra-c i{display:block;height:100%;background:linear-gradient(90deg,#B69BF2,#F29BC9);border-radius:99px}
 .cmeses{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
 .cmes{position:relative;border:2px solid var(--borde);border-radius:14px;padding:8px 10px;background:#fff}
-.cmes b{display:block;font-size:13px;color:var(--morado-txt)}
+.cmes b{display:block;font-size:13px;color:var(--morado-txt);padding-right:18px;overflow-wrap:anywhere}
 .cmes small{color:var(--gris);font-weight:700;font-size:12px}
 .cmes i{position:absolute;top:6px;right:8px;font-style:normal;font-size:14px}
 .cmes.si{background:#F1FBF5;border-color:#9BDDB5}
@@ -230,10 +232,11 @@
 .dep{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#F8F4FF;border-radius:16px;padding:12px 14px}
 .dep small{flex-basis:100%;color:var(--gris);font-weight:700}
 .dep b{font-size:18px;letter-spacing:1px;color:var(--morado-osc);flex:1}
-.cpagar{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin:10px 0}
+.cpagar{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:10px 0}
 .cpagar label{display:flex;gap:8px;align-items:center;padding:9px 10px;border:2px solid var(--borde);border-radius:12px;font-weight:700;color:var(--morado-txt);cursor:pointer}
 .cpagar label:has(input:checked){border-color:var(--morado);background:#F6F0FF}
-.cpagar small{margin-left:auto;color:var(--gris)}
+.cpagar span{min-width:0;line-height:1.2}
+.cpagar small{display:block;color:var(--gris);font-size:12.5px}
 .cpagar input{accent-color:var(--morado)}
 .total-c{font-weight:800;color:#D6458F;margin:0 0 8px}
 .subir-c{cursor:pointer;text-align:center}
@@ -845,11 +848,12 @@
       if (!l.length) return '<p class="nadie">Nadie cumple este mes… ¡todavía! 💜</p>';
       return '<div class="cumples">' + l.map(function (c) {
         var esHoy = esteMes && c.d === hoy.getDate();
-        return '<div class="cum' + (esHoy ? " hoy" : "") + '"><span class="dia">' + c.d + "</span><span><b>" + esc(c.n) + "</b><small>" + (esHoy ? "¡Hoy! 🎉" : c.d + " de " + MESES[mes - 1]) + "</small></span></div>";
+        return '<div class="cum' + (esHoy ? " hoy" : "") + '"><span class="dia">' + c.d + "</span><span><b>" + esc(c.n) + (c.c ? ' <i class="club-b" title="Es del Saeng-il Club">🎁</i>' : "") + "</b><small>" + (esHoy ? "¡Hoy! 🎉" : c.d + " de " + MESES[mes - 1]) + "</small></span></div>";
       }).join("") + "</div>";
     }
     $("cumples").innerHTML = '<h3><span class="em">🎂</span> Este mes · ' + MESES[m - 1] + "</h3>" + lista(m, true) +
-      '<h3><span class="em">🎈</span> El próximo · ' + MESES[m2 - 1] + "</h3>" + lista(m2, false);
+      '<h3><span class="em">🎈</span> El próximo · ' + MESES[m2 - 1] + "</h3>" + lista(m2, false) +
+      ((datos.cumples || []).some(function (c) { return c.c; }) ? '<p class="nota-club">🎁 = es del Saeng-il Club ⟭⟬</p>' : "");
   }
 
   // ── 📦 Mis detallitos (dirección para recibir regalitos)
@@ -1027,7 +1031,7 @@
         '<div class="dep"><small>' + esc(D.banco) + " · " + esc(D.titular) + "</small><b>" + esc(D.cuenta) + '</b><button class="btn btn-gris" id="cCopiar">📋 Copiar</button></div>' +
         (D.nota ? '<p class="sub-c" style="font-size:13.5px">' + esc(D.nota) + "</p>" : "") + "</div>" +
       (libres.length ? '<div class="caja" style="margin-top:14px"><h3 class="tit-c">📸 Subir comprobante</h3><p class="sub-c">¿Qué estás pagando? Puedes marcar varios.</p><div class="cpagar">' +
-        libres.map(function (x) { return '<label><input type="checkbox" value="' + esc(x.c) + '" data-m="' + x.m + '"> ' + esc(x.l) + " <small>$" + x.m + "</small></label>"; }).join("") + "</div>" +
+        libres.map(function (x) { return '<label><input type="checkbox" value="' + esc(x.c) + '" data-m="' + x.m + '"><span>' + esc(x.l) + "<small>$" + x.m + "</small></span></label>"; }).join("") + "</div>" +
         '<p class="total-c" id="cTotal"></p>' +
         '<label class="btn btn-gris ancho subir-c"><input type="file" id="cFoto" accept="image/*" hidden> 🖼️ Elegir captura</label><div id="cPrev"></div>' +
         '<p class="sub-c" style="font-size:13px">Si tu captura muestra tu número de cuenta completo, puedes taparlo. Solo la ven las admins y se borra al mes de revisarla.</p>' +
