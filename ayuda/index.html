@@ -38,6 +38,10 @@
 </style>
 </head>
 <body>
+<script>
+  // La ayuda es solo para Señoras con sesión (y admins); si no, se va a Nuestro Rincón para entrar
+  (function () { var ok = false; try { var tk = localStorage.getItem("sdb_senora") || localStorage.getItem("sdb_admin") || ""; ok = +tk.split(".")[1] > Date.now(); } catch (e) {} if (!ok) { document.documentElement.style.visibility = "hidden"; location.replace("/senoras/"); } })();
+</script>
 <main class="ayuda">
   <span class="eyebrow"><iconify-icon icon="solar:question-circle-bold-duotone"></iconify-icon> Ayuda</span>
   <h1>¿Cómo se <span class="mano">hace</span>? 💜</h1>
@@ -49,7 +53,7 @@
       <p>El sitio se puede guardar como app en tu pantalla de inicio. No ocupa espacio ni se descarga de ninguna tienda.</p>
       <div class="dos">
         <div><h4>iPhone</h4><ol><li>Abre el sitio en <b>Safari</b>.</li><li>Toca el botón de <b>Compartir</b> (el cuadrito con la flecha).</li><li>Elige <b>Agregar a pantalla de inicio</b>.</li><li>Toca <b>Agregar</b>.</li></ol></div>
-        <div><h4>Android</h4><ol><li>Abre el sitio en <b>Chrome</b>.</li><li>Toca los <b>tres puntitos</b> de arriba.</li><li>Elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li><li>Confirma.</li></ol></div>
+        <div><h4>Android</h4><ol><li>Abre el sitio en tu navegador.</li><li>Toca el menú (<b>⋮</b>, <b>☰</b> o tu foto de perfil).</li><li>Elige <b>Instalar app</b> o <b>Agregar / Añadir a pantalla de inicio</b>.</li><li>Confirma.</li></ol></div>
       </div>
       <div class="tip">La primera vez que la abras desde el ícono te ganas el sellito <b>📲 Permission to Install</b>.</div>
     </div>
