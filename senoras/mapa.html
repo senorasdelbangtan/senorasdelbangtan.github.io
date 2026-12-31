@@ -219,7 +219,13 @@ function extras(yo){
   }else ex.hidden=true;
   const edos=grupos.filter(g=>g.st!=='Fuera de México'&&g.st!=='Otros lugares'),fuera=grupos.find(g=>g.st==='Fuera de México');
   let txt='';
-  if(edos.length){txt=`💜 ${edos[0].st} es donde hay más ARMYgas (${edos[0].n}) · estamos en ${edos.length} estado${edos.length>1?'s':''}`;if(fuera)txt+=` y ${fuera.n} fuera de México ✈️`;}
+  if(edos.length){
+    // Si hay empate, se nombran todos los estados que tienen la misma cantidad
+    const max=Math.max(...edos.map(g=>g.n)),top=edos.filter(g=>g.n===max).map(g=>g.st);
+    const quien=top.length===1?top[0]:top.slice(0,-1).join(', ')+' y '+top[top.length-1];
+    txt=`💜 ${quien} ${top.length===1?'es donde hay más ARMYgas':'empatan con más ARMYgas'} (${max}${top.length>1?' cada uno':''}) · estamos en ${edos.length} estado${edos.length>1?'s':''}`;
+    if(fuera)txt+=` y ${fuera.n} fuera de México ✈️`;
+  }
   document.getElementById('curioso').textContent=txt;
 }
 sv.addEventListener('click',e=>{if(!movio&&!e.target.closest('.pin'))quitar();});
