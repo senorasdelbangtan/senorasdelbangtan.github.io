@@ -71,7 +71,9 @@
   menu.addEventListener("click", function () { menu.classList.remove("abierto"); });
 
   var footer = document.createElement("footer");
-  footer.innerHTML = '<span class="pie-sdb">Señoras del Bangtan <span class="sym">⟭⟬</span></span><span class="pie-miia">Hecho con 💜 por Miia</span><span style="display:block;margin-top:8px;font-size:12px;font-weight:700"><a href="/ayuda/" style="color:#8a7aa8">Ayuda</a> · <a href="/privacidad/" style="color:#8a7aa8">Aviso de privacidad</a></span>';
+  var dentro = false;
+  try { var tk = localStorage.getItem("sdb_senora") || localStorage.getItem("sdb_admin") || ""; dentro = +tk.split(".")[1] > Date.now(); } catch (e) {}
+  footer.innerHTML = '<span class="pie-sdb">Señoras del Bangtan <span class="sym">⟭⟬</span></span><span class="pie-miia">Hecho con 💜 por Miia</span><span style="display:block;margin-top:8px;font-size:12px;font-weight:700">' + (dentro ? '<a href="/ayuda/" style="color:#8a7aa8">Ayuda</a> · ' : '') + '<a href="/privacidad/" style="color:#8a7aa8">Aviso de privacidad</a></span>';
   document.body.append(footer);
 
   // ---------- App (webapp): ícono en el celular, abre rápido y en pantalla completa
