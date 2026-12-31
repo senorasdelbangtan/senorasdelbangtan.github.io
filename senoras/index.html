@@ -716,8 +716,11 @@
   function pendientes() {
     if (!datos || !datos.sellos || EJEMPLO) return [];
     var mios = datos.sellos.mios || {}, v = vistos();
-    if (!v) { // primera vez en este celular: solo se festejan los de los últimos 2 días
-      v = {}; Object.keys(mios).forEach(function (k) { var f = Date.parse(mios[k].f || ""); if (!(Date.now() - f < 2 * 864e5)) v[k] = mios[k].n; }); guardarVistos(v);
+    if (!v) {
+      // Primera vez en este celular. Si es su primera entrada de todas (el sellito 🛬 Primer viaje es de hace unos minutos),
+      // se estampan TODOS los que ya tiene. Si solo cambió de celular, nada más los de los últimos 2 días.
+      var pv = mios.primerviaje, estreno = !pv || (Date.now() - Date.parse(pv.f || "") < 30 * 60e3);
+      v = {}; if (!estreno) Object.keys(mios).forEach(function (k) { var f = Date.parse(mios[k].f || ""); if (!(Date.now() - f < 2 * 864e5)) v[k] = mios[k].n; }); guardarVistos(v);
     }
     return Object.keys(mios).filter(function (k) { return mios[k].n > (v[k] || 0) && datos.sellos.cat.some(function (x) { return x.id === k; }); });
   }
