@@ -662,7 +662,12 @@
           lib.addEventListener("touchend", function (e) {
             var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
             if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-            setTimeout(function () { if (!flip || hojaActual !== h0) return; if (dx > 0 && hojaActual > 0) flip.flipPrev("top"); else if (dx < 0 && hojaActual < n - 1) flip.flipNext("top"); }, 380);
+            setTimeout(function () {
+              if (!flip || hojaActual !== h0) return;
+              var st = flip.getState ? flip.getState() : "read"; if (st !== "read") return; // la librería ya la está pasando
+              if (flip.getCurrentPageIndex && flip.getCurrentPageIndex() !== h0) return;
+              if (dx > 0 && hojaActual > 0) flip.flipPrev("top"); else if (dx < 0 && hojaActual < n - 1) flip.flipNext("top");
+            }, 150);
           }, { passive: true });
         })();
       } catch (e) { flip = null; $("libreta").classList.add("una"); }
