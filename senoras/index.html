@@ -105,6 +105,7 @@
   font-family:Fredoka,Manrope,sans-serif;border:2.5px dashed var(--pastel);background:#ffffff73;color:var(--oscuro);transition:transform .15s}
 .sello.r{border-radius:22px;width:112px;height:86px}
 .sello:focus-visible{outline:3px solid #7B4FD6;outline-offset:3px}
+.desc-s{margin:-4px 0 12px;color:var(--morado-txt,#4B2A86);font-weight:600;line-height:1.45}
 .sello .em{font-size:26px;line-height:1;color:var(--pastel);display:block}
 .sello .em iconify-icon{display:block}
 .sello .emo{color:transparent;text-shadow:0 0 0 var(--pastel);font-size:24px}
@@ -686,7 +687,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("velo").hidden) cerrarHojita(); });
 
   function tocarSello(s, m) {
-    var t = '<h3 class="tit-s"><span class="em">' + icono(s) + "</span>" + esc(s.n) + "</h3>";
+    var t = '<h3 class="tit-s"><span class="em">' + icono(s) + "</span>" + esc(s.n) + "</h3>" + (s.d ? '<p class="desc-s">' + esc(s.d) + "</p>" : "");
     if (s.c === "Ella") {
       if (!m) return hojita(t + "<p>¿Lo estampas en tu pasaporte?</p>" +
         '<div class="fila"><button class="btn btn-gris" data-cerrar="1">Todavía no</button><button class="btn btn-rosa" id="hEst">Estampar 🛂</button></div>'), $("hEst").onclick = function () { sellar(s, false, this); };
