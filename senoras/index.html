@@ -231,6 +231,8 @@
 .cmes.si{background:#F1FBF5;border-color:#9BDDB5}
 .cmes.rev{background:#FFF8E6;border-color:#FFE0A3}
 .cmes.no{background:#FFF0F0;border-color:#F5B5B5}
+.cmes.toca{background:#FFFBEA;border-color:#F5D76E}
+.cmes.tarde{background:#FFF0F3;border-color:#F3A3B5}
 .dep{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#F8F4FF;border-radius:16px;padding:12px 14px}
 .dep small{flex-basis:100%;color:var(--gris);font-weight:700}
 .dep b{font-size:18px;letter-spacing:1px;color:var(--morado-osc);flex:1}
@@ -1051,17 +1053,26 @@
       $("club").innerHTML = cab + '<div class="caja"><p class="sub-c" style="margin:0">Las inscripciones abren cada <b>diciembre</b>. Si te quieres unir, escríbele a una admin 💜</p></div>';
       return;
     }
+    // 🟡 toca pagar (del 1 al 5 del mes) · 🔴 ya pasó el día 5. La inscripción vence junto con enero.
+    function marcaC(x, i) {
+      if (x.e) return "";
+      var h = new Date(), y = h.getFullYear(), mo = h.getMonth(), d = h.getDate(), A = clubD.anio, vm = i ? i - 1 : 0;
+      var venc = y < A ? -1 : y > A ? 11 : mo - (d <= 5 ? 1 : 0);
+      if (vm <= venc) return "tarde";
+      if ((y === A && vm === mo && d <= 5) || (y + 1 === A && i === 0)) return "toca";
+      return "";
+    }
     var C = clubD.conceptos, pagados = C.filter(function (x) { return x.e === "Confirmado"; }).length, D = clubD.deposito, mia = clubD.cuenta || {};
     var libres = C.filter(function (x) { return !x.e || x.e === "No coincide"; });
     $("club").innerHTML = cab +
       '<div class="caja"><h3 class="tit-c">Tus pagos ' + clubD.anio + '<span>' + pagados + " de " + C.length + "</span></h3>" +
         '<div class="barra-c"><i style="width:' + Math.round(pagados / C.length * 100) + '%"></i></div><div class="cmeses">' +
         C.map(function (x) {
-          var ic = x.e === "Confirmado" ? "✅" : x.e === "En revisión" ? "⏳" : x.e === "No coincide" ? "❌" : "";
-          return '<div class="cmes' + (x.e === "Confirmado" ? " si" : x.e === "En revisión" ? " rev" : x.e === "No coincide" ? " no" : "") + '"><b>' + esc(x.l) + "</b><small>$" + x.m + "</small>" + (ic ? "<i>" + ic + "</i>" : "") + "</div>";
+          var k = marcaC(x, C.indexOf(x)), ic = x.e === "Confirmado" ? "✅" : x.e === "En revisión" ? "⏳" : x.e === "No coincide" ? "❌" : k === "toca" ? "🟡" : k === "tarde" ? "🔴" : "";
+          return '<div class="cmes' + (x.e === "Confirmado" ? " si" : x.e === "En revisión" ? " rev" : x.e === "No coincide" ? " no" : k ? " " + k : "") + '"><b>' + esc(x.l) + "</b><small>$" + x.m + "</small>" + (ic ? "<i>" + ic + "</i>" : "") + "</div>";
         }).join("") + "</div>" +
         C.filter(function (x) { return x.e === "No coincide"; }).map(function (x) { return '<p class="msg" style="margin-top:8px">❌ ' + esc(x.l) + ": " + esc(x.mo || "no coincide") + ". Sube otra captura.</p>"; }).join("") +
-        '<p class="sub-c" style="font-size:13px;margin-top:10px">✅ pagado · ⏳ lo está revisando una admin · ❌ algo no coincidió</p></div>' +
+        '<p class="sub-c" style="font-size:13px;margin-top:10px">✅ pagado · ⏳ lo está revisando una admin · ❌ algo no coincidió · 🟡 toca pagar (antes del día 5) · 🔴 ya se pasó la fecha</p></div>' +
       '<div class="caja" style="margin-top:14px"><h3 class="tit-c">💸 ¿Dónde deposito?</h3>' +
         '<div class="dep"><small>' + esc(D.banco) + " · " + esc(D.titular) + "</small><b>" + esc(D.cuenta) + '</b><button class="btn btn-gris" id="cCopiar">📋 Copiar</button></div>' +
         (D.nota ? '<p class="sub-c" style="font-size:13.5px">' + esc(D.nota) + "</p>" : "") + "</div>" +
