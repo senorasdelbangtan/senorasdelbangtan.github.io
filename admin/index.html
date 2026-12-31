@@ -590,6 +590,7 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
         sell.cat.map(function (c) { return '<button data-id="' + esc(c.id) + '"' + (sellElegido === c.id ? ' class="on"' : "") + ">" + esc(c.e + " " + c.n) + "</button>"; }).join("") + "</div>" +
       '<details class="nuevo" id="sNuevo"><summary>＋ Nuevo sellito (para una actividad nueva)</summary>' +
         '<div class="fila2"><input id="nNom" placeholder="Tae Day" maxlength="40" autocomplete="off"><input id="nEmo" placeholder="🐯" maxlength="8" style="max-width:74px;text-align:center"></div>' +
+        '<textarea id="nDesc" rows="2" maxlength="200" placeholder="¿De qué es? Ej.: Celebraste el cumpleaños de Taehyung con las Señoras." style="width:100%;margin-top:8px"></textarea>' +
         '<label class="chk"><input type="checkbox" id="nRep"> Se puede ganar varias veces (como las watch parties)</label>' +
         '<div class="fila2"><input id="nCod" placeholder="Código secreto (opcional)" maxlength="12" autocomplete="off" style="text-transform:uppercase"></div>' +
         '<p class="tip" style="margin-top:4px">Con código, las que fueron se lo estampan solitas desde su pasaporte. Ej.: MTY26</p>' +
@@ -621,7 +622,7 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
       var b = this, nom = $("nNom").value.trim();
       if (nom.length < 2) return aviso("Escribe el nombre del sellito");
       b.disabled = true; b.textContent = "Creando…";
-      api({ accion: "admin_nuevo_sellito", nombre: nom, emoji: $("nEmo").value.trim(), repite: $("nRep").checked, codigo: $("nCod").value.trim() }).then(function (r) {
+      api({ accion: "admin_nuevo_sellito", nombre: nom, emoji: $("nEmo").value.trim(), repite: $("nRep").checked, codigo: $("nCod").value.trim(), desc: ($("nDesc") ? $("nDesc").value.trim() : "") }).then(function (r) {
         aviso(r.codigo ? "Listo: " + nom + ". El código es " + r.codigo + " 🔑" : "Listo: " + nom + " ya existe. Ahora marca quiénes participaron 💜"); sellElegido = r.codigo ? "" : r.id; pintarSellitos(true);
       }).catch(function (e) { aviso(e.message); b.disabled = false; b.textContent = "Crear sellito"; });
     });
