@@ -655,6 +655,16 @@
           flippingTime: 1250, maxShadowOpacity: 0.3, mobileScrollSupport: true, swipeDistance: 40, showPageCorners: true, disableFlipByClick: true });
         flip.loadFromHTML(paginas);
         flip.on("flip", function (e) { hojaActual = e.data; marcar(); });
+        // Respaldo del deslizar: si la hoja no se pasó sola (sobre todo hacia atrás), la pasamos nosotras
+        (function () {
+          var x0 = 0, y0 = 0, h0 = 0, lib = $("libreta");
+          lib.addEventListener("touchstart", function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; h0 = hojaActual; }, { passive: true });
+          lib.addEventListener("touchend", function (e) {
+            var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            setTimeout(function () { if (!flip || hojaActual !== h0) return; if (dx > 0 && hojaActual > 0) flip.flipPrev("top"); else if (dx < 0 && hojaActual < n - 1) flip.flipNext("top"); }, 380);
+          }, { passive: true });
+        })();
       } catch (e) { flip = null; $("libreta").classList.add("una"); }
     }
     marcar();
@@ -720,7 +730,7 @@
     if (!v) {
       // Primera vez en este celular. Si es su primera entrada de todas (el sellito 🛬 Primer viaje es de hace unos minutos),
       // se estampan TODOS los que ya tiene. Si solo cambió de celular, nada más los de los últimos 2 días.
-      var pv = mios.primerviaje, estreno = !pv || (Date.now() - Date.parse(pv.f || "") < 30 * 60e3);
+      var pv = mios.primerviaje, estreno = window.__estrenar || !pv || (Date.now() - Date.parse(pv.f || "") < 30 * 60e3);
       v = {}; if (!estreno) Object.keys(mios).forEach(function (k) { var f = Date.parse(mios[k].f || ""); if (!(Date.now() - f < 2 * 864e5)) v[k] = mios[k].n; }); guardarVistos(v);
     }
     return Object.keys(mios).filter(function (k) { return mios[k].n > (v[k] || 0) && datos.sellos.cat.some(function (x) { return x.id === k; }); });
@@ -794,6 +804,8 @@
       }).catch(function (e) { b.disabled = false; b.textContent = "Canjear 🛂"; errorCodigo(e.message); });
     };
   }
+  // Para volver a ver la animación de todos los sellitos en este celular: abrir /senoras/?estrenar
+  if (/[?&]estrenar\b/.test(location.search)) { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("sdb_sellos_vistos_") === 0) localStorage.removeItem(k); }); } catch (e) {} window.__estrenar = true; history.replaceState(null, "", location.pathname + location.hash); }
   // 📲 Si abrió el sitio desde la app instalada, se gana su sellito (una sola vez)
   function revisarApp() {
     try {
