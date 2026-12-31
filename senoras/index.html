@@ -666,14 +666,27 @@
               if (!flip || hojaActual !== h0) return;
               var st = flip.getState ? flip.getState() : "read"; if (st !== "read") return; // la librería ya la está pasando
               if (flip.getCurrentPageIndex && flip.getCurrentPageIndex() !== h0) return;
-              if (dx > 0 && hojaActual > 0) flip.flipPrev("top"); else if (dx < 0 && hojaActual < n - 1) flip.flipNext("top");
+              if (dx > 0 && hojaActual > 0) atras(); else if (dx < 0 && hojaActual < n - 1) flip.flipNext("top");
             }, 150);
           }, { passive: true });
         })();
       } catch (e) { flip = null; $("libreta").classList.add("una"); }
     }
     marcar();
-    $("hAnt").onclick = function () { if (flip) flip.flipPrev("bottom"); else { hojaActual--; marcar(); } };
+    // Hacia atrás: la librería a veces no responde en el celular; si no se movió, saltamos a la hoja anterior
+    function atras() {
+      if (hojaActual <= 0) return;
+      if (!flip) { hojaActual--; marcar(); return; }
+      var h = hojaActual;
+      try { flip.flipPrev("top"); } catch (e) {}
+      setTimeout(function () {
+        if (!flip || hojaActual !== h) return;
+        var st = flip.getState ? flip.getState() : "read"; if (st !== "read") return;
+        try { flip.turnToPage(h - 1); } catch (e) {}
+        hojaActual = h - 1; marcar();
+      }, 250);
+    }
+    $("hAnt").onclick = atras;
     $("hSig").onclick = function () { if (flip) flip.flipNext("bottom"); else { hojaActual++; marcar(); } };
     $("chipsHoja").onclick = function (e) {
       var b = e.target.closest("button"); if (!b) return;
