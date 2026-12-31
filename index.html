@@ -67,7 +67,39 @@
       <a class="btn btn-rosa" href="/pasaporte/">Llenar mi Purple Passport <iconify-icon icon="solar:airplane-bold"></iconify-icon></a>
       <a class="btn btn-claro" href="https://www.tiktok.com/@senorasdelbangtan" target="_blank" rel="noopener">Escríbenos en TikTok <iconify-icon icon="solar:chat-round-dots-bold"></iconify-icon></a>
     </div>
+    <button class="vid-card" id="verVideo" type="button">
+      <span class="vid-pic"><img src="/assets/mascota/viajera.webp" alt=""><span class="vid-play">▶</span></span>
+      <span class="vid-txt"><b>Mirá cómo se llena tu Purple Passport</b><small>Video de 2 minutos · página por página 🎬</small></span>
+    </button>
   </section>
+  <div class="vid-velo" id="vidVelo" hidden>
+    <div class="vid-caja"><button class="vid-x" id="vidX" type="button" aria-label="Cerrar video">✕</button>
+      <video id="vidPP" controls playsinline preload="none" src="/assets/video/SdB%20tutorial%204%20-%20El%20Purple%20Passport.mp4"></video></div>
+  </div>
+  <style>
+    .vid-card{display:flex;align-items:center;gap:16px;width:100%;max-width:520px;margin:22px auto 0;padding:14px 18px;border:2px solid var(--lila);border-radius:24px;background:#fff;cursor:pointer;text-align:left;font:inherit;box-shadow:0 10px 26px -16px #6B3FD088}
+    .vid-pic{position:relative;flex:none;width:74px;height:74px;border-radius:20px;background:linear-gradient(150deg,#EADFFF,#FFE3F1);display:grid;place-items:center;overflow:hidden}
+    .vid-pic img{height:68px;margin-top:10px}
+    .vid-play{position:absolute;right:4px;bottom:4px;width:28px;height:28px;border-radius:50%;background:var(--morado);color:#fff;font-size:12px;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+    .vid-txt b{display:block;color:var(--morado);font-size:16.5px;line-height:1.25}
+    .vid-txt small{display:block;color:#7a6c94;font-weight:600;margin-top:4px;font-size:13.5px}
+    @media (min-width:900px){#unete{display:grid;grid-template-columns:1fr 300px;grid-template-rows:1fr auto auto auto 1fr;column-gap:56px}#unete>*{grid-column:1}#unete>h2{grid-row:2}#unete>.sub{grid-row:3}#unete>.acciones{grid-row:4}#unete .vid-card{grid-column:2;grid-row:1/span 5;align-self:center;flex-direction:column;text-align:center;margin:0;padding:24px 22px;gap:14px;max-width:none}#unete .vid-pic{width:200px;height:200px;border-radius:30px}#unete .vid-pic img{height:186px;margin-top:22px}#unete .vid-play{width:52px;height:52px;font-size:20px;right:12px;bottom:12px;box-shadow:0 0 0 4px #fff}#unete .vid-txt b{font-size:18px}}
+    .vid-velo{position:fixed;inset:0;z-index:60;background:rgba(30,16,60,.82);display:grid;place-items:center;padding:16px}
+    .vid-velo[hidden]{display:none}
+    .vid-caja{position:relative;width:min(420px,100%);max-height:92vh}
+    .vid-caja video{display:block;width:100%;aspect-ratio:9/16;object-fit:contain;max-height:88vh;border-radius:22px;background:#000;box-shadow:0 30px 70px -20px #000}
+    .vid-x{position:absolute;top:-14px;right:-6px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--morado);font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px #0005}
+  </style>
+  <script>
+    (function () {
+      var velo = document.getElementById("vidVelo"), v = document.getElementById("vidPP");
+      function cerrar() { velo.hidden = true; try { v.pause(); } catch (e) {} }
+      document.getElementById("verVideo").addEventListener("click", function () { velo.hidden = false; try { v.play(); } catch (e) {} });
+      document.getElementById("vidX").addEventListener("click", cerrar);
+      velo.addEventListener("click", function (e) { if (e.target === velo) cerrar(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !velo.hidden) cerrar(); });
+    })();
+  </script>
 
   <section class="seccion" id="solo-senoras">
     <h2>Solo para Señoras 🔒</h2>
