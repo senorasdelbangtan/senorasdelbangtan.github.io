@@ -635,7 +635,7 @@
             '<span class="em">' + icono(s) + '</span><span class="nm">' + esc(s.n) + "</span>" +
             (m ? '<span class="fe">' + fechaCorta(m.f) + "</span>" : "") +
             (m && m.n > 1 ? '<span class="x">×' + m.n + "</span>" : "") +
-            (m && m.de && m.de.length ? '<span class="de">De: ' + esc(m.de.join(", ")) + "</span>" : "") + "</button>";
+            (m && m.de && m.de.length ? '<span class="de">De: ' + esc(m.de.length > 2 ? m.de.slice(0, 2).join(", ") + " y " + (m.de.length - 2) + " más" : m.de.join(" y ")) + "</span>" : "") + "</button>";
         }).join("") + "</div>" });
     });
     hojaActual = Math.max(0, Math.min(hojaActual, hojas.length - 1));
