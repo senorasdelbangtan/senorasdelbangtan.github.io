@@ -70,6 +70,15 @@ dd{margin:0;color:var(--morado-txt);font-weight:600;overflow-wrap:anywhere}
 .hecha .acc{margin-top:10px}
 .enviada{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:99px;background:#fff;border:2px solid #9BDDB5;color:#1E7946;font-size:13px;font-weight:800}
 .hecha .tip{color:#2E6B48}
+.pasos{display:grid;gap:8px;margin-top:10px}
+.paso{display:flex;gap:10px;padding:12px;border-radius:14px;background:#fff;border:2px solid #CDEFD9;color:var(--morado-txt)}
+.paso .nu{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--lila-suave);color:var(--morado-osc);font-weight:800;font-size:14px}
+.paso.listo .nu{background:#1E7946;color:#fff}
+.paso b{display:block;color:var(--morado-osc);font-size:15px}
+.paso small{display:block;color:var(--gris);font-weight:600;font-size:13px;margin-top:2px}
+.paso .botones{margin-top:8px}
+.paso .enviada{margin-top:8px}
+.mini-x{background:none;border:0;cursor:pointer;font-size:14px;padding:4px;vertical-align:middle}
 .tip{font-size:13px;color:var(--gris);margin:8px 0 0;font-weight:600}
 .cargando{opacity:.55;pointer-events:none}
 .codigo{font-size:40px;font-weight:800;letter-spacing:8px;color:var(--morado);text-align:center;margin:6px 0}
@@ -269,12 +278,21 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
   }
   function fila(k, v) { return v ? "<dt>" + k + "</dt><dd>" + esc(v) + "</dd>" : ""; }
   function hecha(t) {
+    var env = t.enviada, agr = t.agregada;
     return '<div class="hecha">✅ Confirmada' + (t.revisado ? " por " + esc(t.revisado) : "") + (t.numero ? " · " + esc(t.numero) : "") +
-      '<div class="acc">' +
-      '<a class="btn btn-wa" data-enviar href="' + esc(t.bienvenida) + '" target="_blank" rel="noopener"><iconify-icon icon="solar:chat-round-dots-bold"></iconify-icon> ' + (t.enviada ? "Mandar otra vez" : "Mandar bienvenida") + '</a>' +
-      '<button class="btn btn-claro" data-copiar="' + esc(t.presentacion) + '"><iconify-icon icon="solar:copy-bold-duotone"></iconify-icon> Copiar presentación</button></div>' +
-      (t.enviada ? '<span class="enviada">✅ Bienvenida enviada · ' + esc(t.enviada) + "</span>" : "") +
-      '<p class="tip">1. Mándale la bienvenida. 2. Apruébala en la comunidad y agrégala al General (si prefieres agregarla tú directo, borra del mensaje el enlace de la comunidad). 3. Pega la presentación en el General y etiquétala con @.</p></div>';
+      '<div class="pasos">' +
+        '<div class="paso' + (env ? " listo" : "") + '"><span class="nu">' + (env ? "✓" : "1") + '</span><div><b>Mándale la bienvenida</b>' +
+          '<small>Se abre WhatsApp con el mensaje listo: su número, su código y el link de la comunidad.</small>' +
+          '<div class="botones"><a class="btn btn-wa" data-enviar href="' + esc(t.bienvenida) + '" target="_blank" rel="noopener">💬 ' + (env ? "Mandar otra vez" : "Mandar bienvenida") + "</a></div>" +
+          (env ? '<span class="enviada">✅ Enviada · ' + esc(env) + "</span>" : "") + "</div></div>" +
+        '<div class="paso' + (agr ? " listo" : "") + '"><span class="nu">' + (agr ? "✓" : "2") + '</span><div><b>Agrégala a la Comunidad y al General</b>' +
+          '<small>En WhatsApp: abre la Comunidad → Agregar miembros → búscala (guárdala antes como «Nombre - SdB [Ciudad]»). Si WhatsApp no te deja, no pasa nada: ya tiene el link en su bienvenida.</small>' +
+          (agr ? '<span class="enviada">✅ Agregada · ' + esc(agr) + '</span> <button class="mini-x" data-agregada="1" data-quitar="1" title="Desmarcar">↩️</button>'
+               : '<div class="botones">' + (t.comunidad ? '<a class="btn btn-gris" href="' + esc(t.comunidad) + '" target="_blank" rel="noopener">➕ Abrir la comunidad</a>' : "") + '<button class="btn btn-si" data-agregada="1">✅ Ya la agregué</button></div>') + "</div></div>" +
+        '<div class="paso"><span class="nu">3</span><div><b>Preséntala en el General</b>' +
+          '<small>Copia la presentación, pégala en el General y etiquétala con @.</small>' +
+          '<div class="botones"><button class="btn btn-claro" data-copiar="' + esc(t.presentacion) + '">📋 Copiar presentación</button></div></div></div>' +
+      "</div></div>";
   }
 
   // ── Botones de las tarjetas
@@ -284,12 +302,20 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
       var c = env.closest(".tj"), idE = c.dataset.id;
       api({ accion: "admin_enviada", id: idE }).then(function (r) {
         datos.nuevas.forEach(function (x) { if (x.id === idE) x.enviada = r.enviada; });
-        var hh = c.querySelector(".enviada");
-        if (hh) hh.textContent = "✅ Bienvenida enviada · " + r.enviada;
-        else env.closest(".acc").insertAdjacentHTML("afterend", '<span class="enviada">✅ Bienvenida enviada · ' + esc(r.enviada) + "</span>");
-        env.lastChild.textContent = " Mandar otra vez";
+        pintar();
       }).catch(function (er) { aviso(er.message); });
       return; // el enlace sigue y abre WhatsApp
+    }
+    var ag = e.target.closest("[data-agregada]");
+    if (ag) { // paso 2: queda anotado quién la agregó a la comunidad y cuándo
+      var ca = ag.closest(".tj"), idA = ca.dataset.id, quitarA = !!ag.dataset.quitar;
+      if (quitarA && !confirm("¿Desmarco que ya la agregaron a la comunidad?")) return;
+      ag.disabled = true;
+      api({ accion: "admin_agregada", id: idA, quitar: quitarA }).then(function (r) {
+        datos.nuevas.forEach(function (x) { if (x.id === idA) x.agregada = r.agregada; });
+        pintar(); aviso(quitarA ? "Desmarcado" : "Listo, ya está en la comunidad 💜");
+      }).catch(function (er) { ag.disabled = false; aviso(er.message); });
+      return;
     }
     var cp = e.target.closest("[data-copiar]");
     if (cp) {
