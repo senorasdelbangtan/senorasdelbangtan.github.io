@@ -312,6 +312,19 @@
     <div class="vista" id="v-mapa" hidden>
       <a class="volver" href="#">← Nuestro Rincón</a>
       <iframe id="mapa" src="/senoras/mapa.html" title="Mapa de ARMYgas"></iframe>
+      <div class="caja mudanza" style="margin-top:16px">
+        <b style="color:var(--morado-osc);font-size:17px">📍 ¿Te mudaste?</b>
+        <p class="sub-c">Avísanos tu nueva ciudad y una admin te mueve en el mapa.</p>
+        <button class="btn btn-gris ancho" id="mudAbrir">🏠 Sí, me mudé</button>
+        <div id="mudForm" hidden>
+          <input class="buscar" id="mudCiudad" maxlength="60" placeholder="Ciudad o municipio" autocomplete="address-level2" style="margin-top:14px">
+          <input class="buscar" id="mudEstado" maxlength="60" placeholder="Estado (o país si es fuera de México)" autocomplete="address-level1" style="margin-top:10px">
+          <input class="buscar" id="mudNota" maxlength="140" placeholder="Nota para las admins (opcional)" style="margin-top:10px">
+          <p class="sub-c" style="font-size:13px">Solo se muestra tu ciudad, nunca tu dirección.</p>
+          <button class="btn btn-rosa ancho" id="mudEnviar">📍 Avisar a las admins</button>
+          <p class="msg" id="mudMsg"></p>
+        </div>
+      </div>
     </div>
 
     <div class="vista" id="v-cumples" hidden>
@@ -609,7 +622,8 @@
       "</div>" +
       '<p class="ayuda" style="text-align:center;font-family:Manrope,sans-serif">Pasa la hoja para ver tus sellitos ✈️ · ¿Algún dato no está bien? Escríbele a una admin.</p>' }];
     TEMAS.forEach(function (T) {
-      var lista = S.cat.filter(function (s) { return s.t === T.t; });
+      // Los sellitos por código no salen vacíos: solo aparecen cuando ya pusiste su código
+      var lista = S.cat.filter(function (s) { return s.t === T.t && (s.c !== "Código" || (S.mios || {})[s.id]); });
       if (!lista.length) return;
       var extra = "";
       if (T.t === "Cariño") extra = '<div class="regalar"><small>Te quedan <b>' + S.quedan + "</b> de " + S.alMes + " para regalar este mes</small>" +
@@ -873,6 +887,16 @@
     try { $("mapa").contentWindow.postMessage({ sdbMapa: { pins: datos.pins || [], yo: datos.yo || "" } }, location.origin); } catch (e) {}
   }
   $("mapa").addEventListener("load", function () { mapaListo = true; pintarMapa(); });
+  $("mudAbrir").addEventListener("click", function () { $("mudForm").hidden = false; this.hidden = true; $("mudCiudad").focus(); });
+  $("mudEnviar").addEventListener("click", function () {
+    var b = this, ciudad = $("mudCiudad").value.trim(), estado = $("mudEstado").value.trim();
+    $("mudMsg").style.color = ""; $("mudMsg").textContent = "";
+    if (ciudad.length < 2 || estado.length < 2) return ($("mudMsg").textContent = "Escribe tu nueva ciudad y tu estado.");
+    b.disabled = true; b.textContent = "Enviando…";
+    api({ accion: "senora_mudanza", ciudad: ciudad, estado: estado, nota: $("mudNota").value.trim() }).then(function () {
+      $("mudForm").innerHTML = '<p class="sub-c" style="margin-top:14px;color:#1E7946">¡Listo! 💜 Les avisamos a las admins. Cuando te muevan en el mapa te llega un aviso.</p>';
+    }).catch(function (e) { b.disabled = false; b.textContent = "📍 Avisar a las admins"; $("mudMsg").textContent = e.message; });
+  });
   window.addEventListener("message", function (e) {
     if (e.origin === location.origin && e.data && e.data.sdbMapaAlto) $("mapa").style.height = (e.data.sdbMapaAlto + 4) + "px";
   });
