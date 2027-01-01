@@ -286,7 +286,7 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
           '<div class="botones"><a class="btn btn-wa" data-enviar href="' + esc(t.bienvenida) + '" target="_blank" rel="noopener">💬 ' + (env ? "Mandar otra vez" : "Mandar bienvenida") + "</a></div>" +
           (env ? '<span class="enviada">✅ Enviada · ' + esc(env) + "</span>" : "") + "</div></div>" +
         '<div class="paso' + (agr ? " listo" : "") + '"><span class="nu">' + (agr ? "✓" : "2") + '</span><div><b>Agrégala a la Comunidad y al General</b>' +
-          '<small>En WhatsApp: abre la Comunidad → Agregar miembros → búscala (guárdala antes como «Nombre - SdB [Ciudad]»). Si WhatsApp no te deja, no pasa nada: ya tiene el link en su bienvenida.</small>' +
+          '<small>En WhatsApp: abre la Comunidad → Agregar miembros → búscala. Si WhatsApp no te deja, no pasa nada: ya tiene el link en su bienvenida.</small>' +
           (agr ? '<span class="enviada">✅ Agregada · ' + esc(agr) + '</span> <button class="mini-x" data-agregada="1" data-quitar="1" title="Desmarcar">↩️</button>'
                : '<div class="botones">' + (t.comunidad ? '<a class="btn btn-gris" href="' + esc(t.comunidad) + '" target="_blank" rel="noopener">➕ Abrir la comunidad</a>' : "") + '<button class="btn btn-si" data-agregada="1">✅ Ya la agregué</button></div>') + "</div></div>" +
         '<div class="paso"><span class="nu">3</span><div><b>Preséntala en el General</b>' +
