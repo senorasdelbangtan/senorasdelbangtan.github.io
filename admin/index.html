@@ -171,6 +171,7 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
       <button data-t="sellitos"><span class="n">🛂</span>Sellitos</button>
       <button data-t="codigos"><span class="n">📇</span>Directorio</button>
       <button data-t="club"><span class="n">🎁</span>Saeng-il</button>
+      <button data-t="mudanzas"><span class="n" id="nMud">📍</span>Mudanzas</button>
       <button data-t="avisos"><span class="n">📣</span>Avisos</button>
       <button data-t="historial"><span class="n">🕒</span>Historial</button>
     </div>
@@ -236,6 +237,7 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
     if (tab === "sellitos") return pintarSellitos();
     if (tab === "club") return pintarClub();
     if (tab === "avisos") return pintarAvisos();
+    if (tab === "mudanzas") return pintarMudanzas();
     if (tab === "historial") return pintarHistorial();
     var l = datos[tab] || [];
     if (!l.length) {
@@ -614,6 +616,38 @@ input[type=date]{width:100%;box-sizing:border-box;font:700 15px Manrope,sans-ser
       api({ accion: "admin_club_revisar", archivo: arch, ok: ok, motivo: motivo }).then(function (r) { club = r; pintarClub(); aviso(ok ? "Pago confirmado ✅" : "Le va a salir que no coincidió"); })
         .catch(function (err) { aviso(err.message); pintarClub(); });
     }
+  });
+
+  // ── 📍 Mudanzas: las Señoras avisan su nueva ciudad; al aprobar se actualiza la hoja y el mapa se mueve solo
+  var mud = null;
+  function pintarMudanzas(recargar) {
+    if (!mud || recargar) {
+      $("lista").innerHTML = '<p class="vacio">Cargando mudanzas… 📍</p>';
+      return api({ accion: "admin_mudanzas" }).then(function (r) { mud = r; if (tab === "mudanzas") pintarMudanzas(); })
+        .catch(function (e) { $("lista").innerHTML = '<p class="vacio">' + esc(e.message) + "</p>"; });
+    }
+    $("nMud").textContent = mud.pendientes.length || "📍";
+    $("lista").innerHTML = '<div class="caja"><label class="lbl" style="margin-top:0">📍 Avisos de mudanza (' + mud.pendientes.length + ")</label>" +
+      (mud.pendientes.length ? '<p class="tip" style="margin-top:0">Revisa que la ciudad y el estado estén bien escritos (puedes corregirlos) y toca <b>✅ Actualizar mapa</b>. Se cambia su ciudad en la hoja y el mapa la mueve solo.</p>' +
+        mud.pendientes.map(function (x) {
+          return '<div class="cumple-c" data-fila="' + x.fila + '"><b>' + esc(x.apodo) + '</b><span class="dias" style="color:var(--gris)">' + esc(x.f) + "</span>" +
+            "<small>Antes: " + esc(x.antes || "—") + "</small>" + (x.nota ? "<small>Nota: " + esc(x.nota) + "</small>" : "") +
+            '<div class="form-c"><label class="lbl" style="margin-top:0">Nueva ciudad</label><input type="search" data-c value="' + esc(x.ciudad) + '" maxlength="60" style="font-size:15px;padding:10px 12px">' +
+            '<label class="lbl">Estado (o país)</label><input type="search" data-e value="' + esc(x.estado) + '" maxlength="60" style="font-size:15px;padding:10px 12px"></div>' +
+            '<div class="botones"><button class="btn btn-si" data-mud-ok>✅ Actualizar mapa</button><button class="btn btn-claro" data-mud-no>Descartar</button></div></div>';
+        }).join("") : '<p class="tip" style="margin-top:0">Nadie ha avisado de una mudanza 💜</p>') + "</div>" +
+      (mud.hechas.length ? '<div class="caja" style="margin-top:12px"><label class="lbl" style="margin-top:0">🕒 Últimas revisadas</label>' +
+        mud.hechas.map(function (x) { return '<div class="cumple-c"><b>' + esc(x.apodo) + "</b><small>" + esc(x.ciudad + ", " + x.estado) + " · " + (x.e === "Actualizada" ? "✅ actualizada" : "descartada") + " por " + esc(x.rev) + (x.revF ? " el " + esc(x.revF) : "") + "</small></div>"; }).join("") + "</div>" : "");
+  }
+  $("lista").addEventListener("click", function (e) {
+    if (tab !== "mudanzas") return;
+    var b = e.target.closest("[data-mud-ok],[data-mud-no]"); if (!b) return;
+    var c = b.closest("[data-fila]"), ok = b.hasAttribute("data-mud-ok"), ciudad = c.querySelector("[data-c]").value.trim(), estado = c.querySelector("[data-e]").value.trim();
+    if (ok && (ciudad.length < 2 || estado.length < 2)) return aviso("Falta la ciudad o el estado");
+    if (!confirm(ok ? "¿Muevo a esta Señora a " + ciudad + ", " + estado + "?" : "¿Descarto este aviso? Su ciudad se queda igual.")) return;
+    [].forEach.call(c.querySelectorAll("button"), function (x) { x.disabled = true; });
+    api({ accion: "admin_mudanza", fila: +c.dataset.fila, ok: ok, ciudad: ciudad, estado: estado }).then(function (r) { mud = r; pintarMudanzas(); aviso(ok ? "Listo, ya está en su nueva ciudad 📍" : "Aviso descartado"); })
+      .catch(function (err) { aviso(err.message); pintarMudanzas(true); });
   });
 
   // ── 📣 Avisos (banner en Nuestro Rincón)
